@@ -596,6 +596,11 @@ class PressPrimer_Quiz_Admin {
 				'premiumReports'    => $premium_reports,
 				'mathEnabled'       => pressprimer_quiz_math_enabled(),
 				'canExportAttempts' => $can_export_attempts,
+				// The date presets count days on the site's clock: its zone
+				// (a name, or an offset such as "+05:00"), and the offset now
+				// in seconds for browsers that can't read the zone.
+				'timezone'          => wp_timezone_string(),
+				'utcOffset'         => wp_timezone()->getOffset( new DateTimeImmutable( 'now' ) ),
 			]
 		);
 	}

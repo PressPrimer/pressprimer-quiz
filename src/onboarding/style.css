@@ -515,6 +515,83 @@
 	flex: 0 1 280px;
 }
 
+/* The welcome's offer to connect an AI provider first (no key saved). */
+.ppq-onboarding-ai-offer {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	max-width: 460px;
+	margin: 6px auto 2px;
+	padding: 12px 14px;
+	border: 1px solid #e0e7ff;
+	border-radius: 10px;
+	background: #f8faff;
+	text-align: left;
+}
+
+.ppq-onboarding-ai-offer__icon {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 8px;
+	background: #eef2ff;
+	color: #4f46e5;
+	font-size: 16px;
+}
+
+.ppq-onboarding-ai-offer__text {
+	display: block;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #50575e;
+}
+
+.ppq-onboarding-ai-offer__text strong {
+	display: block;
+	margin-bottom: 2px;
+	font-size: 14px;
+	color: #1d2327;
+}
+
+/* On its own line, under the sentence. */
+.ppq-onboarding-modal .ppq-onboarding-ai-offer__button {
+	display: flex;
+	width: fit-content;
+	align-items: center;
+	gap: 4px;
+	height: auto;
+	margin-top: 6px;
+	padding: 0;
+	color: #0d9488;
+	font-weight: 600;
+}
+
+.ppq-onboarding-modal .ppq-onboarding-ai-offer__button:hover {
+	color: #0f766e;
+}
+
+/* Short screens (a 1366 × 768 laptop): a lower band and tighter body keep
+   the whole welcome, with the AI offer, in view without scrolling. */
+@media screen and (max-height: 720px) {
+	.ppq-onboarding-modal--welcome .ppq-onboarding-hero {
+		height: 108px;
+	}
+
+	.ppq-onboarding-modal--welcome .ppq-onboarding-hero__mascot-wrap {
+		width: 92px;
+		height: 92px;
+		margin-top: -46px;
+	}
+
+	.ppq-onboarding-modal--welcome .ppq-onboarding-modal__body {
+		padding-top: 20px;
+		padding-bottom: 20px;
+	}
+}
+
 /* Next steps (finish) */
 .ppq-next-steps {
 	display: grid;
@@ -949,6 +1026,26 @@ body.ppq-tour-spotlight .ppq-apply-template-menu [data-menu-id$="preset:standard
 }
 
 /* The step moves on by itself: no Next to look for. */
+/* A warning from the screen (a key the provider refused). */
+.ppq-tooltip__alert {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0 0 10px;
+	padding: 8px 10px;
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: #9a3412;
+	background: #fff7ed;
+	border-radius: 8px;
+}
+
+.ppq-tooltip__alert .anticon {
+	flex: 0 0 auto;
+	margin-top: 2px;
+	color: #ea580c;
+}
+
 .ppq-tooltip__auto {
 	display: flex;
 	align-items: flex-start;

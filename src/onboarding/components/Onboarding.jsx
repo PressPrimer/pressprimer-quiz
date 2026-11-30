@@ -198,6 +198,9 @@ const Onboarding = ({ initialData = {} }) => {
 	// A modal step that follows an advance waits a moment.
 	const [modalHeld, setModalHeld] = useState(false);
 
+	// A warning the screen raised for this step (a refused key).
+	const [stepAlert, setStepAlert] = useState('');
+
 	const sticky = useRef({});
 	// Rows that appear only when needed (showIf), once they have.
 	const shown = useRef({});
@@ -259,6 +262,7 @@ const Onboarding = ({ initialData = {} }) => {
 		setStepComplete(false);
 		setTasks([]);
 		setTargetSelector(undefined);
+		setStepAlert('');
 		setModalHeld(!!step && STEP_TYPE.MODAL === step.type && advancedByAction.current);
 		advancedByAction.current = false;
 
@@ -357,6 +361,23 @@ const Onboarding = ({ initialData = {} }) => {
 
 		return () => listeners.forEach(([event, handler]) => document.removeEventListener(event, handler));
 	}, [isActive, step, run, advance, recordRun]);
+
+	/**
+	 * Warnings the screen raises for the step (alertOn)
+	 */
+	useEffect(() => {
+		if (!isActive || !step || !step.alertOn) {
+			return undefined;
+		}
+
+		const listeners = step.alertOn.map((def) => {
+			const onEvent = () => setStepAlert(def.text);
+			document.addEventListener(def.event, onEvent);
+			return [def.event, onEvent];
+		});
+
+		return () => listeners.forEach(([event, handler]) => document.removeEventListener(event, handler));
+	}, [isActive, step]);
 
 	/**
 	 * Read the checklist and choose the spotlight's target
@@ -560,6 +581,8 @@ const Onboarding = ({ initialData = {} }) => {
 				path={ai.enabled ? TOUR_PATH.AI : TOUR_PATH.MANUAL}
 				provider={ai.provider || ''}
 				onStart={viaCard((path) => startTour(path))}
+				// Without a key, an admin who has one can connect it first.
+				onSetUpAi={!ai.enabled && ai.canSetUp ? viaCard(() => startTour(TOUR_PATH.AI_KEY)) : null}
 				onSkip={skipTour}
 			/>
 		);
@@ -658,6 +681,7 @@ const Onboarding = ({ initialData = {} }) => {
 			currentStep={stepNumber}
 			totalSteps={totalSteps}
 			autoNote={canNext ? '' : step.autoNote || ''}
+			alert={stepAlert}
 			altAction={alt}
 			onTaskClick={onTaskClick}
 			onPrev={onPrev}

@@ -20,13 +20,16 @@ import {
 	getStepNumber,
 	getTotalSteps,
 	getUsableStepId,
+	isAiPath,
 } from '../tourSteps';
 import {
 	clearSetupSession,
 	consumeAdvancePending,
 	consumeJustDone,
+	readSwitchedFrom,
 	writeAdvancePending,
 	writeJustDone,
+	writeSwitchedFrom,
 } from '../setupSession';
 
 /**
@@ -228,12 +231,21 @@ const useOnboarding = (initialData = {}) => {
 	 * Go to the previous step
 	 *
 	 * After "Write a question myself instead", Back returns to the AI step
-	 * it left (the run has its bank), not to the welcome.
+	 * it left (connecting a provider, or generating), not to the welcome.
 	 */
 	const prevStep = useCallback(() => {
-		if ('write-question' === stepId && TOUR_PATH.MANUAL === path && run.bank_id) {
-			goTo('generate', 'progress', { path: TOUR_PATH.AI }, run);
-			return;
+		if ('write-question' === stepId && TOUR_PATH.MANUAL === path) {
+			const from = readSwitchedFrom();
+			if (from && isAiPath(from.path) && getStepNumber(from.stepId, from.path)) {
+				goTo(from.stepId, 'progress', { path: from.path }, run);
+				return;
+			}
+			// Without the marker (another session), a run with a bank came
+			// from generating.
+			if (run.bank_id) {
+				goTo('generate', 'progress', { path: TOUR_PATH.AI }, run);
+				return;
+			}
 		}
 
 		const prevId = getAdjacentStepId(stepId, path, -1);
@@ -278,8 +290,9 @@ const useOnboarding = (initialData = {}) => {
 			return;
 		}
 
+		writeSwitchedFrom(stepId, path);
 		goTo(to, 'progress', { path: newPath }, run);
-	}, [run, goTo]);
+	}, [stepId, path, run, goTo]);
 
 	/**
 	 * Keep run fields without moving

@@ -13,7 +13,8 @@
  * server, which validates them; only these markers live in session storage:
  * the pending advance, the message the next step shows for the last one,
  * the step the admin had to travel to (its checklist keeps the way there),
- * and whether a phone-sized screen has hidden the tour for this visit.
+ * the AI step a switch to writing a question left (Back returns there), and
+ * whether a phone-sized screen has hidden the tour for this visit.
  *
  * @package PressPrimer_Quiz
  * @since 3.2.0
@@ -23,6 +24,7 @@ const ADVANCE_PENDING_KEY = 'pressprimerQuizSetupAdvancePending';
 const JUST_DONE_KEY = 'pressprimerQuizSetupJustDone';
 const TRAVELED_KEY = 'pressprimerQuizSetupTraveled';
 const PHONE_HIDDEN_KEY = 'pressprimerQuizSetupPhoneHidden';
+const SWITCHED_FROM_KEY = 'pressprimerQuizSetupSwitchedFrom';
 
 // Consumed at most once per page load; the memo keeps the answer stable
 // for later callers after the marker is removed.
@@ -139,6 +141,34 @@ export const hasTraveled = (stepId) => {
 };
 
 /**
+ * Remember the step and path a switch to writing a question left
+ *
+ * @param {string} stepId Step id.
+ * @param {string} path   TOUR_PATH value.
+ */
+export const writeSwitchedFrom = (stepId, path) => {
+	try {
+		window.sessionStorage.setItem(SWITCHED_FROM_KEY, JSON.stringify({ stepId, path }));
+	} catch (e) {
+		// Session storage unavailable: Back falls back to the run's records.
+	}
+};
+
+/**
+ * The step and path a switch to writing a question left
+ *
+ * @return {{stepId: string, path: string}|null} Or null when there's none.
+ */
+export const readSwitchedFrom = () => {
+	try {
+		const parsed = JSON.parse(window.sessionStorage.getItem(SWITCHED_FROM_KEY) || 'null');
+		return parsed && typeof parsed.stepId === 'string' && typeof parsed.path === 'string' ? parsed : null;
+	} catch (e) {
+		return null;
+	}
+};
+
+/**
  * Hide the tour on phone-sized screens for the rest of this visit
  */
 export const hidePhoneTour = () => {
@@ -170,6 +200,7 @@ export const clearSetupSession = () => {
 		window.sessionStorage.removeItem(ADVANCE_PENDING_KEY);
 		window.sessionStorage.removeItem(JUST_DONE_KEY);
 		window.sessionStorage.removeItem(TRAVELED_KEY);
+		window.sessionStorage.removeItem(SWITCHED_FROM_KEY);
 	} catch (e) {
 		// Nothing to clear.
 	}

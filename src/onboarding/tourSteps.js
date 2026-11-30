@@ -55,6 +55,8 @@
  * - doneMessage: ( detail ) => string, shown on the next step after it
  * - autoNote: Says the step moves on by itself, and when
  * - altAction: { label, hereLabel, type: 'next' | 'switch-path', path, to }
+ * - alertOn: [ { event, text } ], a screen event that puts a warning on the
+ *   card until the step changes (a key the provider refused)
  * - reloadsAfterAdvance: The screen reloads or redirects right after the
  *   event, so the advance is marked pending and the next load reconciles it
  *
@@ -75,11 +77,23 @@ export const STEP_TYPE = {
 
 /**
  * Question paths
+ *
+ * AI_KEY is the AI path for a site without a key yet: it starts by
+ * connecting a provider (offered on the welcome).
  */
 export const TOUR_PATH = {
 	MANUAL: 'manual',
 	AI: 'ai',
+	AI_KEY: 'ai_key',
 };
+
+/**
+ * Whether a path generates its questions with AI
+ *
+ * @param {string} path TOUR_PATH value.
+ * @return {boolean} True for AI and AI_KEY.
+ */
+export const isAiPath = (path) => TOUR_PATH.AI === path || TOUR_PATH.AI_KEY === path;
 
 /**
  * Build a screen predicate for a step's matches
@@ -115,6 +129,7 @@ const QUESTIONS = 'pressprimer-quiz-questions';
 const BANKS = 'pressprimer-quiz-banks';
 const QUIZZES = 'pressprimer-quiz-quizzes';
 const REPORTS = 'pressprimer-quiz-reports';
+const SETTINGS = 'pressprimer-quiz-settings';
 
 /**
  * Whether the admin menu is folded to icons (folded by the admin, or by
@@ -286,6 +301,37 @@ const pickedRunQuestions = (run) => {
 		: isShown(`${PICKER} .ant-table-row-selected`);
 };
 
+// The AI settings on this page: a provider was picked, or a provider with a
+// key is ready (a key saved, or a provider chosen that has one).
+let providerPickedHere = false;
+let aiReadyHere = false;
+document.addEventListener('ppq-ai-provider-changed', (event) => {
+	providerPickedHere = true;
+	aiReadyHere = aiReadyHere || !!(event.detail && event.detail.configured);
+});
+document.addEventListener('ppq-ai-key-saved', () => {
+	aiReadyHere = true;
+});
+// Clicking the provider that's already chosen changes nothing on screen, but
+// the admin has made their choice.
+document.addEventListener(
+	'click',
+	(event) => {
+		if (event.target instanceof window.Element && event.target.closest('.ppq-ai-provider-switch')) {
+			providerPickedHere = true;
+		}
+	},
+	true
+);
+
+/**
+ * Whether the site has an AI key for the active provider (at page load, or
+ * saved since)
+ *
+ * @return {boolean} True when it does.
+ */
+const aiReady = () => aiReadyHere || !!window.pressprimerQuizOnboardingData?.ai?.enabled;
+
 // The quiz this page's editor just saved. After a first save the editor
 // stays on action=new while its save hooks finish, and only then swaps the
 // address for action=edit&quiz=N: that editor already holds the run's quiz.
@@ -328,6 +374,81 @@ export const TOUR_STEPS = [
 		id: 'welcome',
 		type: STEP_TYPE.MODAL,
 		title: __("Let's build your first quiz", 'pressprimer-quiz'),
+	},
+
+	// 2. Connect an AI provider (AI_KEY: no key yet, and the admin chose AI)
+	{
+		id: 'connect-ai',
+		type: STEP_TYPE.SPOTLIGHT,
+		paths: [TOUR_PATH.AI_KEY],
+		title: __('Connect an AI provider', 'pressprimer-quiz'),
+		content: __('Generating questions needs an API key from OpenAI or Anthropic. You’ll paste it in Settings, then the tour generates questions with it.', 'pressprimer-quiz'),
+		route: () => ({
+			slug: SETTINGS,
+			label: __('Settings', 'pressprimer-quiz'),
+			entry: {
+				label: __('Click Integrations', 'pressprimer-quiz'),
+				hint: __('It’s in the list on the left.', 'pressprimer-quiz'),
+				selector: '.ppq-settings-tab[data-tab="integrations"]',
+				position: 'right',
+			},
+		}),
+		selector: '.ppq-ai-provider-settings',
+		position: 'right',
+		tasks: [
+			{
+				id: 'provider',
+				label: __('Choose your AI provider', 'pressprimer-quiz'),
+				hint: __('Pick the company your key is from.', 'pressprimer-quiz'),
+				selector: '.ppq-ai-provider-switch',
+				position: 'right',
+				// The switch always has a value: picking one, or moving on to
+				// the key, counts.
+				done: () => providerPickedHere || !!readValue('.ppq-api-key-input'),
+			},
+			{
+				id: 'key',
+				label: __('Paste your API key', 'pressprimer-quiz'),
+				hint: __('No key yet? The link under the box opens your provider’s site, where you can create one.', 'pressprimer-quiz'),
+				selector: '.ppq-api-key-input',
+				position: 'bottom',
+				holdWhileTyping: true,
+				done: () => !!readValue('.ppq-api-key-input'),
+			},
+			{
+				id: 'save',
+				label: __('Click Save Key', 'pressprimer-quiz'),
+				hint: __('Your key is checked with the provider before it’s saved.', 'pressprimer-quiz'),
+				selector: '.ppq-api-key-save',
+				position: 'bottom',
+			},
+		],
+		// The Integrations tab of Settings (the tabs switch without a page load).
+		matches: (urlParams) =>
+			onScreen(SETTINGS)(urlParams)
+			&& ('integrations' === urlParams.get('tab') || isShown('.ppq-settings-tab--active[data-tab="integrations"]')),
+		advanceOn: [
+			{ event: 'ppq-ai-key-saved' },
+			// A provider that already has a key is ready too.
+			{ event: 'ppq-ai-provider-changed', when: (detail) => !!detail.configured },
+		],
+		alertOn: [
+			{
+				event: 'ppq-ai-key-refused',
+				text: __('Your provider didn’t accept that key. Check it and click Save Key again, or write a question yourself instead.', 'pressprimer-quiz'),
+			},
+		],
+		complete: aiReady,
+		doneMessage: (detail) =>
+			detail.saved ? __('API key saved.', 'pressprimer-quiz') : __('AI provider connected.', 'pressprimer-quiz'),
+		autoNote: __('The tour moves on by itself when your key is saved.', 'pressprimer-quiz'),
+		altAction: {
+			label: __('Write a question myself instead', 'pressprimer-quiz'),
+			hereLabel: __('Write a question here instead', 'pressprimer-quiz'),
+			type: 'switch-path',
+			path: TOUR_PATH.MANUAL,
+			to: 'write-question',
+		},
 	},
 
 	// 2. Write one question (no AI key)
@@ -415,11 +536,11 @@ export const TOUR_STEPS = [
 		reloadsAfterAdvance: true,
 	},
 
-	// 2. Create a question bank (AI key set)
+	// 2/3. Create a question bank (the AI paths)
 	{
 		id: 'create-bank',
 		type: STEP_TYPE.SPOTLIGHT,
-		paths: [TOUR_PATH.AI],
+		paths: [TOUR_PATH.AI, TOUR_PATH.AI_KEY],
 		title: __('Create a question bank', 'pressprimer-quiz'),
 		content: __('A bank holds related questions so you can reuse them across quizzes. Name this one after your course or topic, then click Create Bank.', 'pressprimer-quiz'),
 		routeContent: () =>
@@ -475,11 +596,11 @@ export const TOUR_STEPS = [
 		reloadsAfterAdvance: true,
 	},
 
-	// 3. Generate questions (AI key set)
+	// 3/4. Generate questions (the AI paths)
 	{
 		id: 'generate',
 		type: STEP_TYPE.SPOTLIGHT,
-		paths: [TOUR_PATH.AI],
+		paths: [TOUR_PATH.AI, TOUR_PATH.AI_KEY],
 		title: __('Generate questions with AI', 'pressprimer-quiz'),
 		content: __('Paste a paragraph or two from your course and click Generate Questions. Look them over, keep the ones you like, and click Add Selected Questions to Bank.', 'pressprimer-quiz'),
 		routeContent: __('Questions are generated inside your bank. Open it from Question Banks in the admin menu.', 'pressprimer-quiz'),
@@ -562,7 +683,7 @@ export const TOUR_STEPS = [
 		},
 	},
 
-	// 3/4. Start from a template
+	// 3/4/5. Start from a template (manual / AI / AI_KEY)
 	{
 		id: 'template',
 		type: STEP_TYPE.SPOTLIGHT,
@@ -628,7 +749,7 @@ export const TOUR_STEPS = [
 		},
 	},
 
-	// 4/5. Name it and save
+	// 4/5/6. Name it and save
 	{
 		id: 'name-save',
 		type: STEP_TYPE.SPOTLIGHT,
@@ -678,13 +799,13 @@ export const TOUR_STEPS = [
 		autoNote: __('The tour moves on by itself when you save the quiz.', 'pressprimer-quiz'),
 	},
 
-	// 5/6. Add your questions
+	// 5/6/7. Add your questions
 	{
 		id: 'add-questions',
 		type: STEP_TYPE.SPOTLIGHT,
 		title: __('Add your questions', 'pressprimer-quiz'),
 		content: (run) =>
-			TOUR_PATH.AI === run.path
+			isAiPath(run.path)
 				? __('Click Add Questions, select the questions you generated, and add them.', 'pressprimer-quiz')
 				: __('Click Add Questions, select the question you wrote, and add it.', 'pressprimer-quiz'),
 		routeContent: __('This step is in your quiz. Open it from Quizzes in the admin menu.', 'pressprimer-quiz'),
@@ -711,7 +832,7 @@ export const TOUR_STEPS = [
 			{
 				id: 'pick',
 				label: (run) =>
-					TOUR_PATH.AI === run.path
+					isAiPath(run.path)
 						? __('Tick the questions you generated', 'pressprimer-quiz')
 						: __('Tick the question you wrote', 'pressprimer-quiz'),
 				hint: __('The newest questions are at the top.', 'pressprimer-quiz'),
@@ -764,7 +885,7 @@ export const TOUR_STEPS = [
 		autoNote: __('The tour moves on by itself when you add a question.', 'pressprimer-quiz'),
 	},
 
-	// 6/7. Put it on a page (and take it)
+	// 6/7/8. Put it on a page (and take it)
 	{
 		id: 'page',
 		type: STEP_TYPE.MODAL,
@@ -773,7 +894,7 @@ export const TOUR_STEPS = [
 		requiresStep: 'template',
 	},
 
-	// 7/8. Your attempt is in Reports
+	// 7/8/9. Your attempt is in Reports
 	{
 		id: 'results',
 		type: STEP_TYPE.SPOTLIGHT,
@@ -822,7 +943,7 @@ export const TOUR_STEPS = [
 		matches: (urlParams) => onScreen(REPORTS)(urlParams) && 'recent-attempts' === urlParams.get('report'),
 	},
 
-	// 8/9. You're all set
+	// 8/9/10. You're all set
 	{
 		id: 'complete',
 		type: STEP_TYPE.MODAL,
@@ -836,7 +957,7 @@ export const TOUR_STEPS = [
  * @param {Object} run Run record.
  * @return {string} TOUR_PATH value.
  */
-export const getPath = (run) => (run && run.path === TOUR_PATH.AI ? TOUR_PATH.AI : TOUR_PATH.MANUAL);
+export const getPath = (run) => (run && isAiPath(run.path) ? run.path : TOUR_PATH.MANUAL);
 
 /**
  * The steps of one path, in order

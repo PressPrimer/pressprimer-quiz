@@ -312,6 +312,8 @@ const SettingsPage = ({ settingsData = {} }) => {
 						<button
 							key={tab.id}
 							type="button"
+							// The setup tour points at Integrations.
+							data-tab={tab.id}
 							className={`ppq-settings-tab ${activeTab === tab.id ? 'ppq-settings-tab--active' : ''}`}
 							onClick={() => setActiveTab(tab.id)}
 						>

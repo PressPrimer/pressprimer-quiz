@@ -153,6 +153,7 @@ class Test_Onboarding extends TestCase {
 
 		$this->assertSame( 'welcome', $onboarding->get_step_id( 9 ), 'Nothing stored' );
 
+		$this->assertTrue( $onboarding->update_step_id( 'connect-ai', 9 ), 'Connecting a provider' );
 		$this->assertTrue( $onboarding->update_step_id( 'add-questions', 9 ) );
 		$this->assertSame( 'add-questions', $onboarding->get_step_id( 9 ) );
 
@@ -206,6 +207,7 @@ class Test_Onboarding extends TestCase {
 		);
 
 		$this->assertSame( '', PressPrimer_Quiz_Onboarding::sanitize_run( array( 'path' => 'teacher' ) )['path'], 'Unknown path' );
+		$this->assertSame( 'ai_key', PressPrimer_Quiz_Onboarding::sanitize_run( array( 'path' => 'ai_key' ) )['path'], 'Connecting a provider first' );
 		$this->assertSame( array(), PressPrimer_Quiz_Onboarding::sanitize_run( array( 'question_ids' => '2' ) )['question_ids'], 'A string is not a list' );
 	}
 

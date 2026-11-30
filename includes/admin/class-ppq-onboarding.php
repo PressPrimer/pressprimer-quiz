@@ -83,6 +83,7 @@ class PressPrimer_Quiz_Onboarding {
 	 */
 	const STEP_IDS = array(
 		'welcome',
+		'connect-ai',
 		'write-question',
 		'create-bank',
 		'generate',
@@ -95,12 +96,14 @@ class PressPrimer_Quiz_Onboarding {
 	);
 
 	/**
-	 * The question paths.
+	 * The question paths: writing one question, generating them with the
+	 * site's AI key, or connecting a provider first and then generating
+	 * (offered on the welcome when no key is saved).
 	 *
 	 * @since 3.2.0
 	 * @var string[]
 	 */
-	const PATHS = array( 'manual', 'ai' );
+	const PATHS = array( 'manual', 'ai', 'ai_key' );
 
 	/**
 	 * Nonce action for the progress handlers.
@@ -1070,6 +1073,7 @@ class PressPrimer_Quiz_Onboarding {
 			return array(
 				'enabled'  => false,
 				'provider' => '',
+				'canSetUp' => false,
 			);
 		}
 
@@ -1080,6 +1084,9 @@ class PressPrimer_Quiz_Onboarding {
 		return array(
 			'enabled'  => ! empty( $status['configured'] ),
 			'provider' => isset( $labels[ $provider ] ) ? (string) $labels[ $provider ] : '',
+			// Without a key, the welcome offers to connect one first: keys
+			// are saved in Settings, so only for users who can change them.
+			'canSetUp' => current_user_can( 'pressprimer_quiz_manage_settings' ),
 		);
 	}
 

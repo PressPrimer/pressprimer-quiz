@@ -583,6 +583,8 @@ class PressPrimer_Quiz_Admin {
 			'pressprimer-quiz-banks',
 			'pressprimer-quiz-quizzes',
 			'pressprimer-quiz-reports',
+			// Connecting an AI provider (the AI path without a key).
+			'pressprimer-quiz-settings',
 		];
 
 		if ( 'pressprimer-quiz' !== $page && ! ( in_array( $page, $step_screens, true ) && $onboarding->should_show_onboarding() ) ) {

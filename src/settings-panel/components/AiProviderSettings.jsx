@@ -85,6 +85,16 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
 	const [ validating, setValidating ] = useState( false );
 	const [ validationResult, setValidationResult ] = useState( null );
 
+	/**
+	 * Tell the page (the setup tour) what happened to the key.
+	 *
+	 * @param {string} name   Event name.
+	 * @param {Object} detail Event detail.
+	 */
+	const announce = ( name, detail ) => {
+		document.dispatchEvent( new window.CustomEvent( name, { detail: { provider: providerId, ...detail } } ) );
+	};
+
 	const handleSave = async () => {
 		const trimmed = ( newKey || '' ).trim();
 		if ( ! trimmed ) {
@@ -104,8 +114,10 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
 			setValidationResult( null );
 			onStatusChange( { configured: true, masked_key: res.masked_key || '' } );
 			onConfigured();
+			announce( 'ppq-ai-key-saved', { configured: true, saved: true } );
 		} catch ( error ) {
 			message.error( error.message || __( 'Failed to save API key.', 'pressprimer-quiz' ) );
+			announce( 'ppq-ai-key-refused', { code: error.code || '' } );
 		} finally {
 			setSaving( false );
 		}
@@ -213,6 +225,7 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
 			>
 				<Space.Compact style={ { width: '100%', maxWidth: 500 } }>
 					<Input
+						className="ppq-api-key-input"
 						type={ showKey ? 'text' : 'password' }
 						value={ newKey }
 						onChange={ ( e ) => setNewKey( e.target.value ) }
@@ -224,7 +237,7 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
 						onClick={ () => setShowKey( ! showKey ) }
 						aria-label={ showKey ? __( 'Hide API key', 'pressprimer-quiz' ) : __( 'Show API key', 'pressprimer-quiz' ) }
 					/>
-					<Button type="primary" onClick={ handleSave } loading={ saving }>
+					<Button type="primary" className="ppq-api-key-save" onClick={ handleSave } loading={ saving }>
 						{ __( 'Save Key', 'pressprimer-quiz' ) }
 					</Button>
 				</Space.Compact>
@@ -526,6 +539,12 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 				data: { provider: next },
 			} );
 			message.success( __( 'Provider updated.', 'pressprimer-quiz' ) );
+			// The setup tour moves on when the chosen provider already has a key.
+			document.dispatchEvent(
+				new window.CustomEvent( 'ppq-ai-provider-changed', {
+					detail: { provider: next, configured: !! ( providers[ next ] && providers[ next ].status && providers[ next ].status.configured ) },
+				} )
+			);
 		} catch ( error ) {
 			message.error( error.message || __( 'Failed to update provider.', 'pressprimer-quiz' ) );
 			onChange( { ...ai, activeProvider: previous } );
@@ -548,7 +567,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 	};
 
 	return (
-		<div className="ppq-settings-section">
+		<div className="ppq-settings-section ppq-ai-provider-settings">
 			<Title level={ 4 } className="ppq-settings-section-title">
 				{ __( 'AI Provider', 'pressprimer-quiz' ) }
 			</Title>
@@ -559,6 +578,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 			<Form layout="vertical">
 				<Form.Item label={ __( 'AI Provider', 'pressprimer-quiz' ) } style={ { marginBottom: 24 } }>
 					<Radio.Group
+						className="ppq-ai-provider-switch"
 						value={ active }
 						onChange={ handleProviderChange }
 						disabled={ savingProvider }

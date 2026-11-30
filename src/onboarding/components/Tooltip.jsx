@@ -25,6 +25,7 @@ import {
 	LeftOutlined,
 	RightOutlined,
 	SyncOutlined,
+	WarningOutlined,
 } from '@ant-design/icons';
 import ProgressBar from './ProgressBar';
 import ResumedNote from './ResumedNote';
@@ -69,6 +70,7 @@ const typingStart = (element) => {
  * @param {number}      props.currentStep        Current step number
  * @param {number}      props.totalSteps         Total number of steps
  * @param {string}      props.autoNote           The step moves on by itself: when ('' for none)
+ * @param {string}      props.alert              A warning from the screen (a refused key; '' for none)
  * @param {Object|null} props.altAction          { label, onClick }: another way on
  * @param {Function}    props.onTaskClick        Point at a checklist row's target
  * @param {Function}    props.onPrev             Previous step handler (null: no Back)
@@ -95,6 +97,7 @@ const Tooltip = ({
 	currentStep,
 	totalSteps,
 	autoNote = '',
+	alert = '',
 	altAction = null,
 	onTaskClick,
 	onPrev,
@@ -293,6 +296,13 @@ const Tooltip = ({
 						</li>
 					))}
 				</ol>
+			)}
+
+			{alert && (
+				<p className="ppq-tooltip__alert" role="alert">
+					<WarningOutlined aria-hidden="true" />
+					<span>{alert}</span>
+				</p>
 			)}
 
 			{autoNote && (

@@ -23,6 +23,7 @@ import {
 	GlobalOutlined,
 	PlayCircleOutlined,
 	ProfileOutlined,
+	RightOutlined,
 	RobotOutlined,
 } from '@ant-design/icons';
 import TourModal from './TourModal';
@@ -36,11 +37,12 @@ import { TOUR_PATH } from '../tourSteps';
  * @param {string}   props.path     The question path (TOUR_PATH)
  * @param {string}   props.provider The AI provider's name ('' when unknown)
  * @param {Function} props.onStart  Start tour callback
+ * @param {Function} props.onSetUpAi Start by connecting an AI provider (null: not offered)
  * @param {Function} props.onSkip   Close callback (receives the "Don't show this again" flag)
  * @param {boolean}  props.phone    A phone-sized screen: the tour waits for a computer
  * @param {Function} props.onHide   Hide it for this visit (phone)
  */
-const WelcomeModal = ({ title, path, provider = '', onStart, onSkip, phone = false, onHide }) => {
+const WelcomeModal = ({ title, path, provider = '', onStart, onSetUpAi = null, onSkip, phone = false, onHide }) => {
 	const data = window.pressprimerQuizOnboardingData || {};
 	// Filtered: none under white-label unless a custom one is set (A21).
 	const logoUrl = data.logoUrl || '';
@@ -155,6 +157,20 @@ const WelcomeModal = ({ title, path, provider = '', onStart, onSkip, phone = fal
 							>
 								{__("Let's Go!", 'pressprimer-quiz')}
 							</Button>
+
+							{onSetUpAi && (
+								<div className="ppq-onboarding-ai-offer">
+									<span className="ppq-onboarding-ai-offer__icon" aria-hidden="true"><RobotOutlined /></span>
+									<span className="ppq-onboarding-ai-offer__text">
+										<strong>{__('Have an OpenAI or Anthropic API key?', 'pressprimer-quiz')}</strong>
+										{__('Set it up first and the tour will generate your questions with AI. The provider bills you for what you use.', 'pressprimer-quiz')}
+										<Button type="link" onClick={onSetUpAi} className="ppq-onboarding-ai-offer__button">
+											{__('Set up AI first', 'pressprimer-quiz')}
+											<RightOutlined />
+										</Button>
+									</span>
+								</div>
+							)}
 
 							<Button
 								type="link"

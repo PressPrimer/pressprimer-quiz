@@ -875,15 +875,16 @@ class PressPrimer_Quiz_Questions_List_Table extends WP_List_Table {
 			$where_values[]  = $get_bank;
 		}
 
-		// Filter by author
+		// Filter by author. Users without manage_all see only their own
+		// questions, whatever ?author= says (it used to replace that limit,
+		// showing other authors' questions). The Author filter is theirs.
 		$get_author = isset( $_GET['author'] ) ? absint( wp_unslash( $_GET['author'] ) ) : 0;
-		if ( $get_author > 0 ) {
-			$where_clauses[] = 'author_id = %d';
-			$where_values[]  = $get_author;
-		} elseif ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			// Non-admins see only their own questions
+		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
 			$where_clauses[] = 'author_id = %d';
 			$where_values[]  = get_current_user_id();
+		} elseif ( $get_author > 0 ) {
+			$where_clauses[] = 'author_id = %d';
+			$where_values[]  = $get_author;
 		}
 
 		// Search

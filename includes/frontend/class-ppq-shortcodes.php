@@ -401,7 +401,7 @@ class PressPrimer_Quiz_Shortcodes {
 	 *
 	 * Displays a list of the current user's quiz attempts.
 	 *
-	 * Usage: [ppq_my_attempts per_page="20"]
+	 * Usage: [pressprimer_quiz_my_attempts per_page="20"]
 	 *
 	 * @since 1.0.0
 	 *

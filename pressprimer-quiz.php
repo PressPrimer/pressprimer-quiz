@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       PressPrimer Quiz
- * Plugin URI:        https://pressprimer.com/quiz
+ * Plugin URI:        https://pressprimer.com/pressprimer-quiz/
  * Description:       Enterprise-grade quiz and assessment platform for educators with AI question generation, LMS integration, and modern themes.
  * Version:           3.2.0-dev
  * Requires at least: 6.4

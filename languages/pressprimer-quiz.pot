@@ -36,7 +36,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: pressprimer-quiz.php
-msgid "https://pressprimer.com/quiz"
+msgid "https://pressprimer.com/pressprimer-quiz/"
 msgstr ""
 
 #. Description of the plugin

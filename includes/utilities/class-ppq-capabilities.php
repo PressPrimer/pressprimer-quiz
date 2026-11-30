@@ -85,27 +85,38 @@ class PressPrimer_Quiz_Capabilities {
 	 * Creates a custom PressPrimer Teacher role with appropriate capabilities.
 	 * Teachers can manage their own content and view their own students' results.
 	 *
+	 * Runs on every activation. An existing role is kept, and only free's
+	 * missing capabilities are added: the add-ons (Educator, School,
+	 * Enterprise, PressPrimer Assignment) add their own capabilities to this
+	 * role, and before 3.2.0 re-creating it removed them.
+	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Keeps an existing role and the capabilities others added.
 	 */
 	public static function create_teacher_role() {
-		// Remove role first if it exists (in case of capability changes)
-		remove_role( 'pressprimer_quiz_teacher' );
+		$capabilities = [
+			// Basic WordPress capabilities
+			'read'                              => true,
 
-		// Create the role with base capabilities
-		// Note: Role name not translated as it's stored in database and translation runs too early during activation
-		add_role(
-			'pressprimer_quiz_teacher',
-			'PressPrimer Teacher',
-			[
-				// Basic WordPress capabilities
-				'read'                              => true,
+			// PressPrimer Quiz capabilities
+			'pressprimer_quiz_manage_own'       => true,  // Manage own quizzes, questions, banks
+			'pressprimer_quiz_view_results_own' => true,  // View results for own students
+			'pressprimer_quiz_take_quiz'        => true,  // Take quizzes
+		];
 
-				// PressPrimer Quiz capabilities
-				'pressprimer_quiz_manage_own'       => true,  // Manage own quizzes, questions, banks
-				'pressprimer_quiz_view_results_own' => true,  // View results for own students
-				'pressprimer_quiz_take_quiz'        => true,  // Take quizzes
-			]
-		);
+		$teacher = get_role( 'pressprimer_quiz_teacher' );
+
+		if ( ! $teacher ) {
+			// Note: Role name not translated as it's stored in database and translation runs too early during activation
+			add_role( 'pressprimer_quiz_teacher', 'PressPrimer Teacher', $capabilities );
+			return;
+		}
+
+		foreach ( array_keys( $capabilities ) as $capability ) {
+			if ( ! $teacher->has_cap( $capability ) ) {
+				$teacher->add_cap( $capability );
+			}
+		}
 	}
 
 	/**

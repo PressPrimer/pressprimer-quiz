@@ -196,6 +196,25 @@ function pressprimer_quiz_remove_capabilities() {
 	}
 
 	remove_role( 'pressprimer_quiz_teacher' );
+
+	// The LMS roles the integrations grant free's capabilities to: LearnDash
+	// group leaders, Tutor LMS instructors (Tutor can rename the role),
+	// LifterLMS instructors and assistants, and LearnPress instructors.
+	$lms_roles = array( 'group_leader', 'tutor_instructor', 'instructor', 'instructors_assistant', 'lp_teacher' );
+	if ( function_exists( 'tutor' ) && ! empty( tutor()->instructor_role ) ) {
+		$lms_roles[] = (string) tutor()->instructor_role;
+	}
+
+	foreach ( array_unique( $lms_roles ) as $role_name ) {
+		$role = get_role( $role_name );
+		if ( ! $role ) {
+			continue;
+		}
+
+		$role->remove_cap( 'pressprimer_quiz_manage_own' );
+		$role->remove_cap( 'pressprimer_quiz_view_results_own' );
+		$role->remove_cap( 'pressprimer_quiz_take_quiz' );
+	}
 }
 
 /**

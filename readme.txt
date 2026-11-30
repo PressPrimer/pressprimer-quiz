@@ -14,7 +14,7 @@ Quizzes and online exams for educators, with AI question generation, question ba
 
 **PressPrimer Quiz** is a free quiz and online exam plugin for educators. Build quizzes from reusable question banks, or generate questions from your own text, PDFs, or Word documents with your OpenAI or Anthropic API key. Add quizzes to lessons in LearnDash, Tutor LMS, LifterLMS, or LearnPress, or to any page with a block or shortcode. Students get feedback on their answers as they go or after they submit, and you see reports on scores, pass rates, and time spent.
 
-**This isn't a crippled trial.** The free version is genuinely useful forever with unlimited quizzes, unlimited questions, AI generation, LMS integration, and three professional themes. We earn upgrades by delivering specialized features, not by hobbling what you get for free.
+**This isn't a limited trial.** The free version is genuinely useful forever with unlimited quizzes, unlimited questions, AI generation, LMS integration, and three professional themes. We earn upgrades by delivering specialized features, not by hobbling what you get for free.
 
 https://www.youtube.com/watch?v=YHyooYXKLo0
 
@@ -22,7 +22,7 @@ https://www.youtube.com/watch?v=YHyooYXKLo0
 
 Most WordPress quiz plugins are built for BuzzFeed-style trivia and basic scoring, not serious assessment. Quiz features in LMS plugins are often afterthoughts with limited reporting, basic features, and dated interfaces. Enterprise quiz platforms can cost thousands per year.
 
-PressPrimer Quiz delivers enterprise-grade assessment and includes all of the critical features you get in premium plugins at no cost:
+PressPrimer Quiz includes, at no cost, the assessment features other plugins charge for:
 
 * **AI-Powered Question Generation** – Use your own OpenAI or Anthropic (Claude) API key to generate questions from text, PDFs, or Word documents. No credits to buy and no middleware fees, with optional per-teacher monthly limits.
 * **Deep LMS Integration** – Native integration with popular WordPress LMS plugins, including LearnDash, Tutor LMS, LifterLMS, and LearnPress. Quizzes appear in lessons or topics, can mark them complete, and respect enrollment automatically.
@@ -61,12 +61,12 @@ PressPrimer Quiz includes features in the free version that competitors charge f
 * **Corporate trainers** running compliance assessments at scale
 * **University departments** with thousands of students needing detailed analytics
 * **Test prep programs** requiring support for question pools with thousands of items
-* **Testing providers** who need enterprise reliability without enterprise pricing
+* **Testing providers** who need dependable exams without per-student pricing
 * **Course entrepreneurs** selling premium educational content
 
 = Focused on What Matters for Learning =
 
-PressPrimer Quiz concentrates on multiple choice, multiple answer, and true/false question types to deliver the best possible experience for learning and performance assessment. By focusing on these core formats, we deliver enterprise-quality features, including massive question banks, anti-cheat protection, detailed analytics, and bulletproof reliability.
+PressPrimer Quiz concentrates on multiple choice, multiple answer, and true/false question types to deliver the best possible experience for learning and performance assessment. By focusing on these core formats, we can go deep: large question banks, protection against answer sharing, detailed reporting, and every answer saved as it's given.
 
 = Built-in Integrations =
 
@@ -124,9 +124,7 @@ Unlock additional premium features at [pressprimer.com](https://pressprimer.com/
 * **Audit Logging** – Read-only log of every quiz, question, settings, and attempt change for compliance and accountability
 * **Question Recovery & Version History** – Restore deleted questions and track every edit with one-click rollback to previous versions
 
-= Scale-Ready Architecture =
-
-Built for serious deployment:
+= Built to Scale =
 
 * Custom database tables handle 10,000+ questions and 100,000+ attempts
 * Object caching support for high-traffic sites

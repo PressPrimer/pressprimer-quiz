@@ -99,6 +99,36 @@
 }
 
 /*
+ * Keep the question picker clear of the WP admin menu.
+ *
+ * Ant Design centres a modal on the window, and wp-admin's menu (z-index
+ * 9990) sits above it (1000). The picker is 900px wide: between 961px and
+ * about 1220px its left side, checkboxes included, was under the menu and
+ * couldn't be clicked. Narrow it to the space right of the menu (160px, or
+ * 36px folded), the same on both sides so it stays centred; below 783px the
+ * menu is off-screen.
+ *
+ * @since 3.2.0
+ */
+@media screen and (min-width: 783px) {
+
+	.wp-admin .ppq-question-picker-modal .ant-modal {
+		max-width: calc(100vw - 352px);
+	}
+
+	.wp-admin.folded .ppq-question-picker-modal .ant-modal {
+		max-width: calc(100vw - 104px);
+	}
+}
+
+@media screen and (min-width: 783px) and (max-width: 960px) {
+
+	.wp-admin.auto-fold .ppq-question-picker-modal .ant-modal {
+		max-width: calc(100vw - 104px);
+	}
+}
+
+/*
  * Fix Ant Design modal close button in WP admin.
  *
  * WordPress admin CSS applies styles to bare <button> elements that interfere

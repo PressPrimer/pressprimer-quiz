@@ -288,6 +288,12 @@ class PressPrimer_Quiz_Plugin {
 			$onboarding_controller = new PressPrimer_Quiz_REST_Onboarding_Controller();
 			$onboarding_controller->init();
 		}
+
+		// The email opt-in (v3.2).
+		if ( class_exists( 'PressPrimer_Quiz_REST_Email_Optin_Controller' ) ) {
+			$email_optin_controller = new PressPrimer_Quiz_REST_Email_Optin_Controller();
+			$email_optin_controller->init();
+		}
 	}
 
 	/**

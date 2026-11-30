@@ -79,13 +79,20 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 
 if ( ! function_exists( 'apply_filters' ) ) {
 	/**
-	 * Stub: Run a filter (no callbacks are registered in unit tests).
+	 * Stub: Run a filter. A test sets one callback per filter in
+	 * $GLOBALS['pressprimer_quiz_test_filters'][ $hook_name ]; without one
+	 * the value passes through unchanged.
 	 *
 	 * @param string $hook_name Filter name.
 	 * @param mixed  $value     Value to filter.
-	 * @return mixed The value, unchanged.
+	 * @param mixed  ...$args   Extra arguments.
+	 * @return mixed The filtered value.
 	 */
-	function apply_filters( $hook_name, $value ) {
+	function apply_filters( $hook_name, $value, ...$args ) {
+		if ( isset( $GLOBALS['pressprimer_quiz_test_filters'][ $hook_name ] ) ) {
+			return call_user_func( $GLOBALS['pressprimer_quiz_test_filters'][ $hook_name ], $value, ...$args );
+		}
+
 		return $value;
 	}
 }

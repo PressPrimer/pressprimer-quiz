@@ -1946,6 +1946,15 @@ Good luck with your studies!',
 			? admin_url( 'admin.php?page=pressprimer-quiz-educator-contacts' )
 			: '';
 
+		// The Status tab's help line: the support forum for free-plugin
+		// questions, the contact page for add-on owners. None under white-label.
+		$data['supportLinks'] = pressprimer_quiz_white_label_active()
+			? null
+			: [
+				'forum'   => PressPrimer_Quiz_Admin::SUPPORT_FORUM_URL,
+				'contact' => PressPrimer_Quiz_Admin::CONTACT_URL,
+			];
+
 		// The General tab's Setup tour section: tour users only (feature 9 FR-008.4).
 		$data['setupTourUrl'] = class_exists( 'PressPrimer_Quiz_Onboarding' ) && PressPrimer_Quiz_Onboarding::user_can_use_tour()
 			? PressPrimer_Quiz_Onboarding::get_relaunch_url()

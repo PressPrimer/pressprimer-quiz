@@ -24,6 +24,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PressPrimer_Quiz_Admin {
 
 	/**
+	 * The free plugin's WordPress.org support forum.
+	 *
+	 * Free-plugin questions go here; premium add-on questions go to
+	 * CONTACT_URL, as the forum rules require.
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const SUPPORT_FORUM_URL = 'https://wordpress.org/support/plugin/pressprimer-quiz/';
+
+	/**
+	 * PressPrimer's contact page, for premium add-on owners.
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const CONTACT_URL = 'https://pressprimer.com/contact/';
+
+	/**
 	 * Initialize admin functionality
 	 *
 	 * Hooks into WordPress admin to add menus and enqueue assets.
@@ -36,6 +55,7 @@ class PressPrimer_Quiz_Admin {
 		add_action( 'wp_ajax_pressprimer_quiz_search_questions', [ $this, 'ajax_search_questions' ] );
 		add_action( 'wp_ajax_pressprimer_quiz_get_recent_questions', [ $this, 'ajax_get_recent_questions' ] );
 		add_action( 'wp_ajax_pressprimer_quiz_remove_question_from_bank', [ $this, 'ajax_remove_question_from_bank' ] );
+		add_filter( 'plugin_row_meta', [ $this, 'plugin_row_meta' ], 10, 2 );
 
 		// Initialize settings
 		if ( class_exists( 'PressPrimer_Quiz_Admin_Settings' ) ) {
@@ -412,6 +432,37 @@ class PressPrimer_Quiz_Admin {
 				],
 			]
 		);
+	}
+
+	/**
+	 * Add the support forum and knowledge base to the plugin's row on Plugins
+	 *
+	 * Next to "Visit plugin site". Left out under white-label, like the
+	 * plugin's other links to PressPrimer.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param array  $links       The row's links.
+	 * @param string $plugin_file Plugin path relative to the plugins folder.
+	 * @return array The links.
+	 */
+	public function plugin_row_meta( $links, $plugin_file ) {
+		if ( PRESSPRIMER_QUIZ_PLUGIN_BASENAME !== $plugin_file || pressprimer_quiz_white_label_active() ) {
+			return $links;
+		}
+
+		$links[] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( self::SUPPORT_FORUM_URL ),
+			esc_html__( 'Support forum', 'pressprimer-quiz' )
+		);
+		$links[] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( PressPrimer_Quiz_Premium_Catalog::KB_URL ),
+			esc_html__( 'Knowledge base', 'pressprimer-quiz' )
+		);
+
+		return $links;
 	}
 
 	/**

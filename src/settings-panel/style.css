@@ -390,6 +390,13 @@
 	font-size: 13px;
 }
 
+/* Status tab: where to ask (under the copy bar). */
+.ppq-status-help {
+	margin: -12px 0 24px;
+	color: #646970;
+	font-size: 13px;
+}
+
 /* Status tab: two-column grid */
 .ppq-status-grid {
 	display: grid;

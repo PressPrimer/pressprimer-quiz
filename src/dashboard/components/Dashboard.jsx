@@ -69,9 +69,22 @@ const Dashboard = ({ initialData = {} }) => {
 	 * otherwise it starts fresh.
 	 */
 	const handleLaunchTour = useCallback(() => {
-		if (typeof window.ppqLaunchOnboarding === 'function') {
-			window.ppqLaunchOnboarding();
+		if (typeof window.pressprimerQuizLaunchOnboarding === 'function') {
+			window.pressprimerQuizLaunchOnboarding();
 		}
+	}, []);
+
+	// Whether the tour button continues a tour closed partway (its label
+	// says so). Read after mount, when the tour's data is on the page, and
+	// again whenever the tour closes.
+	const [tourResumable, setTourResumable] = useState(false);
+	useEffect(() => {
+		const isResumable = (stepId) => !!stepId && !['welcome', 'complete'].includes(stepId);
+		setTourResumable(isResumable(window.pressprimerQuizOnboardingData?.state?.step_id));
+
+		const onClosed = (event) => setTourResumable(isResumable(event.detail?.step_id));
+		document.addEventListener('ppq-onboarding-closed', onClosed);
+		return () => document.removeEventListener('ppq-onboarding-closed', onClosed);
 	}, []);
 
 	// Get the plugin URL and teacher flag from localized data
@@ -114,7 +127,11 @@ const Dashboard = ({ initialData = {} }) => {
 					{/* Top Row: Stats Cards (2 cols) + Quick Actions (1 col) */}
 					<div className="ppq-dashboard-top-row">
 						<StatsCards stats={stats} loading={loading} isTeacher={isTeacher} />
-						<QuickActions urls={initialData.urls || {}} onLaunchTour={dashboardData.canUseTour ? handleLaunchTour : null} />
+						<QuickActions
+							urls={initialData.urls || {}}
+							onLaunchTour={dashboardData.canUseTour ? handleLaunchTour : null}
+							tourResumable={tourResumable}
+						/>
 					</div>
 
 					{/* Activity Chart */}

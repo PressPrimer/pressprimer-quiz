@@ -30,10 +30,6 @@ const CompletionModal = ({ title, run = {}, onComplete }) => {
 	const mascotUrl = data.mascots?.celebrate || '';
 	const completeButtonRef = useRef(null);
 
-	const content = run.attempt_id
-		? __('You built a quiz, put it on a page, and took it. Where to go next:', 'pressprimer-quiz')
-		: __('You built a quiz and put it on a page. Where to go next:', 'pressprimer-quiz');
-
 	const nextSteps = [
 		{
 			key: 'videos',
@@ -54,6 +50,16 @@ const CompletionModal = ({ title, run = {}, onComplete }) => {
 			url: links.banks,
 		},
 	].filter((item) => item.url);
+
+	// Under white-label there are no links to point to.
+	let content = run.attempt_id
+		? __('You built a quiz, put it on a page, and took it.', 'pressprimer-quiz')
+		: __('You built a quiz and put it on a page.', 'pressprimer-quiz');
+	if (nextSteps.length) {
+		content = run.attempt_id
+			? __('You built a quiz, put it on a page, and took it. Where to go next:', 'pressprimer-quiz')
+			: __('You built a quiz and put it on a page. Where to go next:', 'pressprimer-quiz');
+	}
 
 	return (
 		<TourModal

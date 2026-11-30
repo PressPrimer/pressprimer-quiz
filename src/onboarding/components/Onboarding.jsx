@@ -12,7 +12,9 @@
  * @since 1.0.0
  */
 
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import { speak } from '@wordpress/a11y';
 
 import useOnboarding from '../hooks/useOnboarding';
 import { contentSignature, findTarget, getOpenModalWraps, scrollIntoComfortableView } from '../dom';
@@ -214,6 +216,22 @@ const Onboarding = ({ initialData = {} }) => {
 	const previousStep = useRef(stepId);
 	// The step was left because its real action happened (not Next or Back).
 	const advancedByAction = useRef(false);
+	// The admin moved with the tour's own buttons: focus goes to the new card.
+	const focusCard = useRef(false);
+	const onCardFocused = useCallback(() => {
+		focusCard.current = false;
+	}, []);
+
+	/**
+	 * Wrap a tour button's handler so the next card takes focus
+	 *
+	 * @param {Function} handler Handler.
+	 * @return {Function} Wrapped handler.
+	 */
+	const viaCard = (handler) => (...args) => {
+		focusCard.current = true;
+		return handler(...args);
+	};
 
 	const isSpotlight = !!step && step.type === STEP_TYPE.SPOTLIGHT;
 	const onStepScreen = isOnCorrectPage(step, run);
@@ -243,6 +261,22 @@ const Onboarding = ({ initialData = {} }) => {
 		setTargetSelector(undefined);
 		setModalHeld(!!step && STEP_TYPE.MODAL === step.type && advancedByAction.current);
 		advancedByAction.current = false;
+
+		// A new card the admin didn't move to with its buttons (their own
+		// action moved the tour on) doesn't take focus: it's announced.
+		if (isActive && step && STEP_TYPE.SPOTLIGHT === step.type && !focusCard.current) {
+			speak(
+				sprintf(
+					/* translators: 1: step number, 2: number of steps, 3: the step's title */
+					__('Setup tour, step %1$d of %2$d: %3$s', 'pressprimer-quiz'),
+					stepNumber,
+					totalSteps,
+					step.title
+				)
+			);
+		}
+		// Announce on step changes only.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [stepId, step]);
 
 	/**
@@ -525,7 +559,7 @@ const Onboarding = ({ initialData = {} }) => {
 				title={step.title}
 				path={ai.enabled ? TOUR_PATH.AI : TOUR_PATH.MANUAL}
 				provider={ai.provider || ''}
-				onStart={(path) => startTour(path)}
+				onStart={viaCard((path) => startTour(path))}
 				onSkip={skipTour}
 			/>
 		);
@@ -536,7 +570,7 @@ const Onboarding = ({ initialData = {} }) => {
 	}
 
 	// Relaunched where they left off: "Welcome back", and a way to start over.
-	const resumedNote = resumed ? { onStartOver: restartTour } : null;
+	const resumedNote = resumed ? { onStartOver: viaCard(restartTour) } : null;
 
 	// The page step
 	if ('page' === step.id) {
@@ -548,8 +582,8 @@ const Onboarding = ({ initialData = {} }) => {
 				currentStep={stepNumber}
 				totalSteps={totalSteps}
 				onRecord={recordRun}
-				onPrev={prevStepId ? prevStep : null}
-				onNext={nextStep}
+				onPrev={prevStepId ? viaCard(prevStep) : null}
+				onNext={viaCard(nextStep)}
 				onClose={closeTour}
 				resumed={resumedNote}
 			/>
@@ -578,14 +612,14 @@ const Onboarding = ({ initialData = {} }) => {
 		}
 
 		if ('switch-path' !== alt.type) {
-			return { label: alt.label, onClick: nextStep };
+			return { label: alt.label, onClick: viaCard(nextStep) };
 		}
 
 		const here = isOnCorrectPage(getStepById(alt.to), { ...run, path: alt.path });
 
 		return {
 			label: here && alt.hereLabel ? alt.hereLabel : alt.label,
-			onClick: () => switchPath(alt.path, alt.to),
+			onClick: viaCard(() => switchPath(alt.path, alt.to)),
 		};
 	};
 
@@ -597,7 +631,7 @@ const Onboarding = ({ initialData = {} }) => {
 	// when there's nothing to wait for, or it's done already (they came
 	// back with Back).
 	const canNext = !step.advanceOn || stepComplete;
-	const onPrev = prevStepId ? prevStep : null;
+	const onPrev = prevStepId ? viaCard(prevStep) : null;
 	const alt = getAltAction();
 
 	const stepTasks = taskDefs.current;
@@ -627,8 +661,10 @@ const Onboarding = ({ initialData = {} }) => {
 			altAction={alt}
 			onTaskClick={onTaskClick}
 			onPrev={onPrev}
-			onNext={canNext ? nextStep : null}
+			onNext={canNext ? viaCard(nextStep) : null}
 			onClose={closeTour}
+			focusOnShow={focusCard.current}
+			onFocused={onCardFocused}
 		/>
 	);
 

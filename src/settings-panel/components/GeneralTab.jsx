@@ -21,7 +21,7 @@ import {
 	Alert,
 	message,
 } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { PlayCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import UpsellPrompt from '../../shared/components/UpsellPrompt';
 
 const { Title, Paragraph } = Typography;
@@ -427,6 +427,24 @@ const GeneralTab = ({ settings, updateSetting, settingsData = {} }) => {
 					</Form.Item>
 				</div>
 			</div>
+
+			{/* Setup Tour Section (site admins who can take the tour) */}
+			{settingsData.setupTourUrl && (
+				<div className="ppq-settings-section">
+					<Title level={4} className="ppq-settings-section-title">
+						{__('Setup Tour', 'pressprimer-quiz')}
+					</Title>
+					<Paragraph className="ppq-settings-section-description">
+						{__('Build a real quiz step by step with the guide, in your own screens. If you closed it partway, it picks up where you left off.', 'pressprimer-quiz')}
+					</Paragraph>
+
+					<div className="ppq-settings-field">
+						<Button icon={<PlayCircleOutlined />} href={settingsData.setupTourUrl}>
+							{__('Open the setup tour', 'pressprimer-quiz')}
+						</Button>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 };

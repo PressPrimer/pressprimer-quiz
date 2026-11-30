@@ -119,6 +119,31 @@ class PressPrimer_Quiz_Onboarding {
 	const REDIRECT_TRANSIENT = 'pressprimer_quiz_setup_redirect';
 
 	/**
+	 * Query parameter of the relaunch link (with a nonce).
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const RELAUNCH_PARAM = 'pressprimer-quiz-relaunch';
+
+	/**
+	 * Nonce action of the relaunch link.
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const RELAUNCH_NONCE = 'pressprimer_quiz_setup_relaunch';
+
+	/**
+	 * Transient prefix (plus the user ID): the relaunch link continued a
+	 * tour, so the next Dashboard load says "Welcome back" (one minute).
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const RESUMED_TRANSIENT = 'pressprimer_quiz_tour_resumed_';
+
+	/**
 	 * Singleton instance.
 	 *
 	 * @var PressPrimer_Quiz_Onboarding
@@ -161,8 +186,38 @@ class PressPrimer_Quiz_Onboarding {
 		// The one-time redirect after a fresh install.
 		add_action( 'admin_init', array( $this, 'maybe_redirect_to_setup' ) );
 
+		// The nonce'd relaunch link (the Settings page's Setup tour section).
+		add_action( 'admin_init', array( $this, 'maybe_handle_relaunch' ) );
+	}
+
+	/**
+	 * Hooks that apply on every request, not only in wp-admin.
+	 *
+	 * The results page's note renders on the front end; the review notice's
+	 * due check (PressPrimer_Quiz_Review_Notice::is_due()) can run anywhere,
+	 * including REST, and must see the hold.
+	 *
+	 * @since 3.2.0
+	 */
+	public static function register_global_hooks() {
+		// The setup tour's note on its own quiz's results page.
+		add_action( 'pressprimer_quiz_before_results', array( __CLASS__, 'render_tour_return_note' ) );
+
 		// One ask at a time: the review notice waits while a tour is in progress.
-		add_filter( 'pressprimer_quiz_review_prompt_due', array( $this, 'hold_review_prompt' ), 10, 2 );
+		add_filter( 'pressprimer_quiz_review_prompt_due', array( __CLASS__, 'hold_review_prompt_for' ), 10, 2 );
+	}
+
+	/**
+	 * Hold the review notice while a user's tour is in progress (FR-009).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param bool $due     Whether the review notice is due.
+	 * @param int  $user_id User ID.
+	 * @return bool
+	 */
+	public static function hold_review_prompt_for( $due, $user_id ) {
+		return self::get_instance()->hold_review_prompt( $due, $user_id );
 	}
 
 	/**
@@ -769,6 +824,65 @@ class PressPrimer_Quiz_Onboarding {
 	}
 
 	/**
+	 * The link that opens the setup tour from anywhere in wp-admin.
+	 *
+	 * It lands on the Dashboard with a nonce'd parameter. A tour closed
+	 * partway continues where it stood; otherwise it starts fresh (the same
+	 * as Quick Actions). The nonce belongs to the user, so the link is for
+	 * the plugin's own screens; a knowledge base article links to the
+	 * Dashboard instead.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string URL.
+	 */
+	public static function get_relaunch_url() {
+		return wp_nonce_url(
+			add_query_arg( self::RELAUNCH_PARAM, '1', admin_url( 'admin.php?page=pressprimer-quiz' ) ),
+			self::RELAUNCH_NONCE
+		);
+	}
+
+	/**
+	 * Handle the relaunch link.
+	 *
+	 * Continues a tour closed partway (resume) or starts it fresh (reset),
+	 * then lands on the Dashboard without the link's parameters, so a reload
+	 * can't start it over again.
+	 *
+	 * @since 3.2.0
+	 */
+	public function maybe_handle_relaunch() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check; the nonce is verified below.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check; the nonce is verified below.
+		if ( 'pressprimer-quiz' !== $page || ! isset( $_GET[ self::RELAUNCH_PARAM ] ) ) {
+			return;
+		}
+
+		check_admin_referer( self::RELAUNCH_NONCE );
+
+		$dashboard = admin_url( 'admin.php?page=pressprimer-quiz' );
+
+		if ( ! self::user_can_use_tour() ) {
+			wp_safe_redirect( $dashboard );
+			exit;
+		}
+
+		$user_id = get_current_user_id();
+
+		if ( $this->resume_onboarding( $user_id ) ) {
+			set_transient( self::RESUMED_TRANSIENT . $user_id, 1, MINUTE_IN_SECONDS );
+		} else {
+			$this->reset_onboarding( $user_id );
+		}
+
+		wp_safe_redirect( $dashboard );
+		exit;
+	}
+
+	/**
 	 * Redirect the activating user to the Dashboard, once.
 	 *
 	 * The tour opens there for an admin who hasn't taken it.
@@ -851,20 +965,30 @@ class PressPrimer_Quiz_Onboarding {
 	public function get_js_data() {
 		$white_label = function_exists( 'pressprimer_quiz_white_label_active' ) && pressprimer_quiz_white_label_active();
 
+		// The relaunch link continued the tour: "Welcome back", once.
+		$resumed_key = self::RESUMED_TRANSIENT . get_current_user_id();
+		$resumed     = (bool) get_transient( $resumed_key );
+		if ( $resumed ) {
+			delete_transient( $resumed_key );
+		}
+
 		return array(
 			'state'           => $this->get_onboarding_state(),
 			'nonce'           => wp_create_nonce( self::NONCE_ACTION ),
 			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 			'pluginUrl'       => PRESSPRIMER_QUIZ_PLUGIN_URL,
 			'pluginName'      => apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ),
+			'logoUrl'         => esc_url_raw( self::get_logo_url( $white_label ) ),
+			'resumed'         => $resumed,
 			// The question path: AI when the active provider has a key.
 			'ai'              => self::get_ai_path_data(),
 			// Without it the page step shows the embed codes to copy.
 			'canPublishPages' => current_user_can( 'publish_pages' ),
 			// The page step's page gets the block, or the shortcode (FR-005).
 			'blockEditor'     => function_exists( 'use_block_editor_for_post_type' ) && use_block_editor_for_post_type( 'page' ),
-			'lms'             => self::get_active_lms(),
-			'links'           => array(
+			'lms'             => self::get_active_lms( $white_label ),
+			// PressPrimer's videos and knowledge base: none under white-label (A21).
+			'links'           => $white_label ? array() : array(
 				'videos' => 'https://www.youtube.com/@PressPrimer',
 				'kb'     => self::kb_url( '', 'finish-kb' ),
 				'banks'  => self::kb_url( 'quiz-basics/introduction-to-question-banks/', 'finish-banks' ),
@@ -955,15 +1079,50 @@ class PressPrimer_Quiz_Onboarding {
 	}
 
 	/**
-	 * The LMS plugins active on the site, with their integration articles.
+	 * The setup tour's logo, on the welcome's white band.
 	 *
-	 * Detected on each request; the tour stores nothing about the site.
+	 * The colour logo by default; none under white-label, unless a filter
+	 * (Enterprise's custom logo) supplies one (A21).
 	 *
 	 * @since 3.2.0
 	 *
+	 * @param bool|null $white_label Whether white-label is on (null: check).
+	 * @return string Logo URL, or '' for none.
+	 */
+	public static function get_logo_url( $white_label = null ) {
+		if ( null === $white_label ) {
+			$white_label = function_exists( 'pressprimer_quiz_white_label_active' ) && pressprimer_quiz_white_label_active();
+		}
+
+		$logo = $white_label ? '' : PRESSPRIMER_QUIZ_PLUGIN_URL . 'assets/images/PressPrimer-Logo.svg';
+
+		/**
+		 * Filters the setup tour's logo.
+		 *
+		 * It shows on the welcome's light band, so it should suit a white
+		 * background (unlike pressprimer_quiz_dashboard_logo, made for the
+		 * Dashboard's dark header). Return '' for no logo.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param string $logo        Logo URL: the PressPrimer logo, or '' under white-label.
+		 * @param bool   $white_label Whether white-label branding is on.
+		 */
+		return (string) apply_filters( 'pressprimer_quiz_onboarding_logo', $logo, (bool) $white_label );
+	}
+
+	/**
+	 * The LMS plugins active on the site, with their integration articles.
+	 *
+	 * Detected on each request; the tour stores nothing about the site.
+	 * Under white-label the articles (pressprimer.com) are left out.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param bool $white_label Whether white-label branding is on.
 	 * @return array[] { key, name, url } per active LMS.
 	 */
-	private static function get_active_lms() {
+	private static function get_active_lms( $white_label = false ) {
 		$known = array(
 			'learndash'  => array( defined( 'LEARNDASH_VERSION' ), 'LearnDash', 'integrations/learndash/' ),
 			'tutorlms'   => array( defined( 'TUTOR_VERSION' ), 'Tutor LMS', 'integrations/tutor-lms/' ),
@@ -978,7 +1137,7 @@ class PressPrimer_Quiz_Onboarding {
 				$active[] = array(
 					'key'  => $key,
 					'name' => $lms[1],
-					'url'  => self::kb_url( $lms[2], 'lms-' . $key ),
+					'url'  => $white_label ? '' : self::kb_url( $lms[2], 'lms-' . $key ),
 				);
 			}
 		}

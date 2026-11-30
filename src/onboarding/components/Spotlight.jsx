@@ -217,8 +217,16 @@ const Spotlight = ({ selector, padding = 8, dim = true, group = false, children 
 	 */
 	const showMe = () => scrollIntoComfortableView(findTarget(selector));
 
+	// The card keeps its place in the tree (overlay, then card) on every
+	// path, so React never remounts it: a remount would drop the focus the
+	// card took.
 	if (!shown) {
-		return typeof children === 'function' ? children(null, { offscreen: false, showMe }) : null;
+		return (
+			<>
+				{null}
+				{typeof children === 'function' ? children(null, { offscreen: false, showMe }) : null}
+			</>
+		);
 	}
 
 	// Clip the frame to the usable screen.
@@ -234,7 +242,12 @@ const Spotlight = ({ selector, padding = 8, dim = true, group = false, children 
 
 	// Scrolled out of view: no frame, and the tooltip offers to bring it back.
 	if (bottom - top < 12 || right - left < 12) {
-		return typeof children === 'function' ? children(null, { offscreen: true, showMe }) : null;
+		return (
+			<>
+				{null}
+				{typeof children === 'function' ? children(null, { offscreen: true, showMe }) : null}
+			</>
+		);
 	}
 
 	const cutout = { x: left, y: top, width: right - left, height: bottom - top, rx: 10 };

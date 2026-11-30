@@ -279,6 +279,19 @@ class Test_Onboarding extends TestCase {
 	}
 
 	/**
+	 * The tour's logo: PressPrimer's by default, none under white-label
+	 * (a filter, Enterprise's custom logo, can supply one).
+	 */
+	public function test_logo_url() {
+		if ( ! defined( 'PRESSPRIMER_QUIZ_PLUGIN_URL' ) ) {
+			define( 'PRESSPRIMER_QUIZ_PLUGIN_URL', 'https://example.test/wp-content/plugins/pressprimer-quiz/' );
+		}
+
+		$this->assertSame( PRESSPRIMER_QUIZ_PLUGIN_URL . 'assets/images/PressPrimer-Logo.svg', PressPrimer_Quiz_Onboarding::get_logo_url( false ) );
+		$this->assertSame( '', PressPrimer_Quiz_Onboarding::get_logo_url( true ) );
+	}
+
+	/**
 	 * Every step id is a key sanitize_key() keeps.
 	 */
 	public function test_step_ids_survive_sanitize_key() {

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T16:03:17+00:00\n"
+"POT-Creation-Date: 2026-11-30T16:45:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pressprimer-quiz\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: pressprimer-quiz.php
 #: includes/admin/class-ppq-admin.php:88
 #: includes/admin/class-ppq-admin.php:349
-#: includes/admin/class-ppq-onboarding.php:859
+#: includes/admin/class-ppq-onboarding.php:980
 #: includes/blocks/class-ppq-blocks.php:63
 #: includes/integrations/class-ppq-learndash.php:139
 #: includes/integrations/class-ppq-learndash.php:607
@@ -29,7 +29,7 @@ msgstr ""
 #: includes/utilities/class-ppq-privacy.php:130
 #: assets/js/learndash-editor.js:237
 #: assets/js/tutorlms-editor.js:206
-#: src/onboarding/tourSteps.js:165
+#: src/onboarding/tourSteps.js:167
 msgid "PressPrimer Quiz"
 msgstr ""
 
@@ -85,8 +85,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:134
 #: includes/admin/class-ppq-admin.php:135
 #: src/dashboard/components/StatsCards.jsx:53
-#: src/onboarding/tourSteps.js:430
-#: src/onboarding/tourSteps.js:485
+#: src/onboarding/tourSteps.js:433
+#: src/onboarding/tourSteps.js:488
 #: src/question-editor/components/BankSelector.jsx:131
 #: src/settings-panel/components/StatusTab.jsx:571
 msgid "Question Banks"
@@ -123,7 +123,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:630
 #: includes/admin/class-ppq-admin-banks.php:643
 #: includes/admin/class-ppq-admin-categories.php:232
-#: src/dashboard/components/Dashboard.jsx:104
+#: src/dashboard/components/Dashboard.jsx:117
 #: src/reports/components/QuizPerformanceReport.jsx:216
 #: src/reports/components/RecentAttemptsReport.jsx:323
 #: src/reports/components/Reports.jsx:199
@@ -555,13 +555,13 @@ msgstr[1] ""
 #: includes/admin/class-ppq-admin-banks.php:1406
 #: includes/admin/class-ppq-admin-categories.php:442
 #: includes/admin/class-ppq-admin-categories.php:515
-#: includes/admin/class-ppq-admin-settings.php:2215
-#: includes/admin/class-ppq-admin-settings.php:2271
-#: includes/admin/class-ppq-admin-settings.php:2306
-#: includes/admin/class-ppq-admin-settings.php:2336
-#: includes/admin/class-ppq-admin-settings.php:2371
-#: includes/admin/class-ppq-admin-settings.php:2424
-#: includes/admin/class-ppq-admin-settings.php:2472
+#: includes/admin/class-ppq-admin-settings.php:2220
+#: includes/admin/class-ppq-admin-settings.php:2276
+#: includes/admin/class-ppq-admin-settings.php:2311
+#: includes/admin/class-ppq-admin-settings.php:2341
+#: includes/admin/class-ppq-admin-settings.php:2376
+#: includes/admin/class-ppq-admin-settings.php:2429
+#: includes/admin/class-ppq-admin-settings.php:2477
 #: includes/admin/class-ppq-admin.php:709
 #: includes/admin/class-ppq-admin.php:884
 #: includes/admin/class-ppq-admin.php:1026
@@ -733,7 +733,7 @@ msgstr ""
 #: src/bank-editor/components/BankEditor.jsx:421
 #: src/bank-editor/components/BankQuestionsPanel.jsx:336
 #: src/bank-editor/components/BankQuestionsPanel.jsx:349
-#: src/onboarding/tourSteps.js:348
+#: src/onboarding/tourSteps.js:350
 #: src/quiz-editor/components/QuizEditor.jsx:683
 #: src/reports/components/AttemptDetailModal.jsx:426
 #: src/settings-panel/components/StatusTab.jsx:567
@@ -1047,7 +1047,7 @@ msgstr[1] ""
 #: includes/admin/class-ppq-admin-quizzes.php:294
 #: includes/admin/class-ppq-admin.php:114
 #: includes/admin/class-ppq-admin.php:115
-#: src/onboarding/tourSteps.js:314
+#: src/onboarding/tourSteps.js:316
 #: src/settings-panel/components/StatusTab.jsx:563
 msgid "Quizzes"
 msgstr ""
@@ -1598,8 +1598,8 @@ msgid "Your API key is encrypted using AES-256-CBC before storage and is only ac
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:1037
-#: includes/admin/class-ppq-admin-settings.php:2231
-#: includes/admin/class-ppq-admin-settings.php:2440
+#: includes/admin/class-ppq-admin-settings.php:2236
+#: includes/admin/class-ppq-admin-settings.php:2445
 msgid "Invalid API key format. Keys should start with \"sk-\"."
 msgstr ""
 
@@ -1621,7 +1621,7 @@ msgid "Are you sure you want to remove your API key? You will not be able to use
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:1043
-#: includes/admin/class-ppq-admin-settings.php:2255
+#: includes/admin/class-ppq-admin-settings.php:2260
 #: includes/api/class-ppq-rest-controller.php:4765
 msgid "Model preference saved."
 msgstr ""
@@ -1733,23 +1733,23 @@ msgid "Integrations"
 msgstr ""
 
 #. translators: %d: page ID.
-#: includes/admin/class-ppq-admin-settings.php:2002
+#: includes/admin/class-ppq-admin-settings.php:2007
 #, php-format
 msgid "(no title) #%d"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2120
-#: includes/admin/class-ppq-admin-settings.php:2135
-#: includes/admin/class-ppq-admin-settings.php:2144
-#: includes/admin/class-ppq-admin-settings.php:2155
-#: includes/admin/class-ppq-admin-settings.php:2166
+#: includes/admin/class-ppq-admin-settings.php:2125
+#: includes/admin/class-ppq-admin-settings.php:2140
+#: includes/admin/class-ppq-admin-settings.php:2149
+#: includes/admin/class-ppq-admin-settings.php:2160
+#: includes/admin/class-ppq-admin-settings.php:2171
 msgid "Theme Font"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2220
-#: includes/admin/class-ppq-admin-settings.php:2276
-#: includes/admin/class-ppq-admin-settings.php:2311
-#: includes/admin/class-ppq-admin-settings.php:2341
+#: includes/admin/class-ppq-admin-settings.php:2225
+#: includes/admin/class-ppq-admin-settings.php:2281
+#: includes/admin/class-ppq-admin-settings.php:2316
+#: includes/admin/class-ppq-admin-settings.php:2346
 #: includes/admin/class-ppq-review-notice.php:287
 #: includes/database/class-ppq-migrator.php:1403
 #: includes/integrations/class-ppq-learndash.php:1332
@@ -1761,63 +1761,63 @@ msgstr ""
 msgid "Permission denied."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2248
+#: includes/admin/class-ppq-admin-settings.php:2253
 #: includes/api/class-ppq-rest-controller.php:4613
 msgid "API key saved and validated successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2258
+#: includes/admin/class-ppq-admin-settings.php:2263
 msgid "No data provided."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2283
-#: includes/admin/class-ppq-admin-settings.php:2348
+#: includes/admin/class-ppq-admin-settings.php:2288
+#: includes/admin/class-ppq-admin-settings.php:2353
 #: includes/api/class-ppq-rest-controller.php:4662
 #: includes/api/class-ppq-rest-controller.php:4704
 msgid "No API key configured."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2293
+#: includes/admin/class-ppq-admin-settings.php:2298
 #: src/settings-panel/components/AiProviderSettings.jsx:142
 msgid "API key is valid and working correctly."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2323
+#: includes/admin/class-ppq-admin-settings.php:2328
 #: includes/api/class-ppq-rest-controller.php:4639
 msgid "API key removed successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2376
-#: includes/admin/class-ppq-admin-settings.php:2429
-#: includes/admin/class-ppq-admin-settings.php:2477
+#: includes/admin/class-ppq-admin-settings.php:2381
+#: includes/admin/class-ppq-admin-settings.php:2434
+#: includes/admin/class-ppq-admin-settings.php:2482
 msgid "Permission denied. Administrator access required."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2381
+#: includes/admin/class-ppq-admin-settings.php:2386
 msgid "Migrator class not available."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2389
+#: includes/admin/class-ppq-admin-settings.php:2394
 msgid "Some tables could not be repaired. Please check your database permissions."
 msgstr ""
 
 #. translators: %d: number of tables repaired
-#: includes/admin/class-ppq-admin-settings.php:2400
+#: includes/admin/class-ppq-admin-settings.php:2405
 #, php-format
 msgid "%d table was successfully created."
 msgid_plural "%d tables were successfully created."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-ppq-admin-settings.php:2433
+#: includes/admin/class-ppq-admin-settings.php:2438
 msgid "No API key provided."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2459
+#: includes/admin/class-ppq-admin-settings.php:2464
 msgid "Site-wide API key saved and validated successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2482
+#: includes/admin/class-ppq-admin-settings.php:2487
 msgid "Site-wide API key removed successfully."
 msgstr ""
 
@@ -1832,7 +1832,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:164
 #: includes/admin/class-ppq-admin.php:165
 #: includes/frontend/class-ppq-shell.php:473
-#: src/onboarding/tourSteps.js:788
+#: src/onboarding/tourSteps.js:791
 #: src/reports/components/Reports.jsx:186
 msgid "Reports"
 msgstr ""
@@ -1960,21 +1960,21 @@ msgstr ""
 msgid "No categories found."
 msgstr ""
 
-#: includes/admin/class-ppq-onboarding.php:671
-#: includes/admin/class-ppq-onboarding.php:736
+#: includes/admin/class-ppq-onboarding.php:726
+#: includes/admin/class-ppq-onboarding.php:791
 msgid "Unauthorized access."
 msgstr ""
 
-#: includes/admin/class-ppq-onboarding.php:721
+#: includes/admin/class-ppq-onboarding.php:776
 msgid "Invalid action."
 msgstr ""
 
-#: includes/admin/class-ppq-onboarding.php:927
+#: includes/admin/class-ppq-onboarding.php:1051
 #: src/onboarding/components/PausedCard.jsx:26
 msgid "Setup tour"
 msgstr ""
 
-#: includes/admin/class-ppq-onboarding.php:928
+#: includes/admin/class-ppq-onboarding.php:1052
 msgid "Nice work. This is what your students see when they finish. Close this tab to go back to the setup tour."
 msgstr ""
 
@@ -3347,8 +3347,8 @@ msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1043
 #: includes/frontend/class-ppq-shortcodes.php:678
-#: src/onboarding/components/PageModal.jsx:374
-#: src/onboarding/components/Tooltip.jsx:263
+#: src/onboarding/components/PageModal.jsx:379
+#: src/onboarding/components/Tooltip.jsx:333
 msgid "Next"
 msgstr ""
 
@@ -3512,7 +3512,7 @@ msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1423
 #: src/bank-editor/components/BankEditor.jsx:221
-#: src/dashboard/components/Dashboard.jsx:112
+#: src/dashboard/components/Dashboard.jsx:125
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:336
 #: src/reports/components/Reports.jsx:209
 msgid "Loading..."
@@ -6029,7 +6029,7 @@ msgstr ""
 
 #: src/bank-editor/components/BankEditor.jsx:244
 #: src/bank-editor/components/BankEditor.jsx:410
-#: src/dashboard/components/QuickActions.jsx:45
+#: src/dashboard/components/QuickActions.jsx:46
 msgid "Create Bank"
 msgstr ""
 
@@ -6199,7 +6199,7 @@ msgstr ""
 msgid "Failed to load dashboard data."
 msgstr ""
 
-#: src/dashboard/components/Dashboard.jsx:85
+#: src/dashboard/components/Dashboard.jsx:98
 msgid "Welcome to PressPrimer Quiz! Here's an overview of recent quiz activity."
 msgstr ""
 
@@ -6219,24 +6219,28 @@ msgstr ""
 msgid "Popular Quizzes"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:31
+#: src/dashboard/components/QuickActions.jsx:32
 msgid "Create Quiz"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:38
+#: src/dashboard/components/QuickActions.jsx:39
 msgid "Add Question"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:52
+#: src/dashboard/components/QuickActions.jsx:53
 msgid "View Reports"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:62
+#: src/dashboard/components/QuickActions.jsx:63
 msgid "Quick Actions"
 msgstr ""
 
-#: src/dashboard/components/QuickActions.jsx:85
-msgid "Watch Onboarding Tour"
+#: src/dashboard/components/QuickActions.jsx:87
+msgid "Continue the setup tour"
+msgstr ""
+
+#: src/dashboard/components/QuickActions.jsx:88
+msgid "Build a quiz with the guide"
 msgstr ""
 
 #: src/dashboard/components/RecentActivity.jsx:74
@@ -6339,40 +6343,54 @@ msgstr ""
 msgid "An add-on panel couldn’t be shown."
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:34
-msgid "You built a quiz, put it on a page, and took it. Where to go next:"
-msgstr ""
-
-#: src/onboarding/components/CompletionModal.jsx:35
-msgid "You built a quiz and put it on a page. Where to go next:"
-msgstr ""
-
-#: src/onboarding/components/CompletionModal.jsx:41
+#: src/onboarding/components/CompletionModal.jsx:37
 msgid "Watch the video tutorials"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:47
+#: src/onboarding/components/CompletionModal.jsx:43
 msgid "Browse the knowledge base"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:53
+#: src/onboarding/components/CompletionModal.jsx:49
 msgid "Build quizzes that draw from question banks"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:71
-#: src/onboarding/components/PageModal.jsx:236
-#: src/onboarding/components/Tooltip.jsx:174
-#: src/onboarding/components/WelcomeModal.jsx:85
+#: src/onboarding/components/CompletionModal.jsx:56
+msgid "You built a quiz, put it on a page, and took it."
+msgstr ""
+
+#: src/onboarding/components/CompletionModal.jsx:57
+msgid "You built a quiz and put it on a page."
+msgstr ""
+
+#: src/onboarding/components/CompletionModal.jsx:60
+msgid "You built a quiz, put it on a page, and took it. Where to go next:"
+msgstr ""
+
+#: src/onboarding/components/CompletionModal.jsx:61
+msgid "You built a quiz and put it on a page. Where to go next:"
+msgstr ""
+
+#: src/onboarding/components/CompletionModal.jsx:77
+#: src/onboarding/components/PageModal.jsx:241
+#: src/onboarding/components/Tooltip.jsx:240
+#: src/onboarding/components/WelcomeModal.jsx:87
 msgid "Close the tour"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:100
+#: src/onboarding/components/CompletionModal.jsx:106
 #: src/shared/components/UpsellPrompt.jsx:57
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:115
+#: src/onboarding/components/CompletionModal.jsx:121
 msgid "Close Tour"
+msgstr ""
+
+#. translators: 1: step number, 2: number of steps, 3: the step's title
+#: src/onboarding/components/Onboarding.jsx:271
+#, js-format
+msgid "Setup tour, step %1$d of %2$d: %3$s"
 msgstr ""
 
 #: src/onboarding/components/PageModal.jsx:69
@@ -6388,95 +6406,95 @@ msgstr ""
 msgid "You can also add quizzes to your course lessons."
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:201
+#: src/onboarding/components/PageModal.jsx:204
 msgid "How to add a quiz to a lesson"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:211
+#: src/onboarding/components/PageModal.jsx:216
 msgid "One click makes a published page with your quiz on it, using the PPQ Quiz block. You can edit the page later like any other."
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:212
+#: src/onboarding/components/PageModal.jsx:217
 msgid "One click makes a published page with your quiz on it, using its shortcode. You can edit the page later like any other."
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:217
+#: src/onboarding/components/PageModal.jsx:222
 msgid "Your quiz is live"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:218
+#: src/onboarding/components/PageModal.jsx:223
 msgid "Take it once yourself, so you have a result to look at in the next step."
 msgstr ""
 
 #. translators: 1: current step number, 2: total number of steps
-#: src/onboarding/components/PageModal.jsx:245
-#: src/onboarding/components/Tooltip.jsx:164
+#: src/onboarding/components/PageModal.jsx:250
+#: src/onboarding/components/Tooltip.jsx:230
 #, js-format
 msgid "Step %1$d of %2$d"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:273
+#: src/onboarding/components/PageModal.jsx:278
 msgid "Paste this shortcode into any page or post:"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:274
+#: src/onboarding/components/PageModal.jsx:279
 msgid "Quiz shortcode"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:275
+#: src/onboarding/components/PageModal.jsx:280
 msgid "In the block editor, add the PPQ Quiz block and choose this quiz."
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:291
+#: src/onboarding/components/PageModal.jsx:296
 msgid "Creating the page…"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:291
+#: src/onboarding/components/PageModal.jsx:296
 msgid "Create the page"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:299
+#: src/onboarding/components/PageModal.jsx:304
 msgid "Quiz page address"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:303
+#: src/onboarding/components/PageModal.jsx:308
 msgid "To put a quiz on any page later, add the PPQ Quiz block in the page editor."
 msgstr ""
 
 #. translators: %s: the quiz's shortcode, e.g. [pressprimer_quiz id="3"].
-#: src/onboarding/components/PageModal.jsx:306
+#: src/onboarding/components/PageModal.jsx:311
 #, js-format
 msgid "To put a quiz on any page later, paste its shortcode into the page: %s"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:322
+#: src/onboarding/components/PageModal.jsx:327
 msgid "Take it now"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:325
+#: src/onboarding/components/PageModal.jsx:330
 msgid "Opens in a new tab. Close it when you’re done to come back here."
 msgstr ""
 
 #. translators: %s: the attempt's score, e.g. 80%.
-#: src/onboarding/components/PageModal.jsx:341
+#: src/onboarding/components/PageModal.jsx:346
 #, js-format
 msgid "Your attempt is in: %s"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:344
+#: src/onboarding/components/PageModal.jsx:349
 msgid "Your attempt is in."
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:350
+#: src/onboarding/components/PageModal.jsx:355
 msgid "Waiting for your attempt. We'll spot it when you come back to this tab."
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:362
-#: src/onboarding/components/Tooltip.jsx:255
+#: src/onboarding/components/PageModal.jsx:367
+#: src/onboarding/components/Tooltip.jsx:325
 msgid "Back"
 msgstr ""
 
-#: src/onboarding/components/PageModal.jsx:379
+#: src/onboarding/components/PageModal.jsx:384
 msgid "I'll take it later"
 msgstr ""
 
@@ -6508,80 +6526,80 @@ msgstr ""
 msgid "Start over"
 msgstr ""
 
-#: src/onboarding/components/Tooltip.jsx:198
+#: src/onboarding/components/Tooltip.jsx:268
 msgid "What to do"
 msgstr ""
 
-#: src/onboarding/components/Tooltip.jsx:220
+#: src/onboarding/components/Tooltip.jsx:290
 msgid "(done)"
 msgstr ""
 
-#: src/onboarding/components/Tooltip.jsx:239
+#: src/onboarding/components/Tooltip.jsx:309
 msgid "Show me"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:53
+#: src/onboarding/components/WelcomeModal.jsx:55
 msgid "In a few minutes you'll write a question, build a quiz around it, put it on a page, and take it yourself, all in your real admin screens. Everything can be changed later."
 msgstr ""
 
 #. translators: %s: AI provider name, e.g. Anthropic.
-#: src/onboarding/components/WelcomeModal.jsx:58
+#: src/onboarding/components/WelcomeModal.jsx:60
 #, js-format
 msgid "In a few minutes you'll generate questions with %s, build a quiz around them, put it on a page, and take it yourself, all in your real admin screens. Everything can be changed later."
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:61
+#: src/onboarding/components/WelcomeModal.jsx:63
 msgid "In a few minutes you'll generate questions with AI, build a quiz around them, put it on a page, and take it yourself, all in your real admin screens. Everything can be changed later."
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:66
+#: src/onboarding/components/WelcomeModal.jsx:68
 msgid "Generate questions"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:67
+#: src/onboarding/components/WelcomeModal.jsx:69
 msgid "Write a question"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:68
+#: src/onboarding/components/WelcomeModal.jsx:70
 msgid "Build the quiz"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:69
-#: src/onboarding/tourSteps.js:768
+#: src/onboarding/components/WelcomeModal.jsx:71
+#: src/onboarding/tourSteps.js:771
 msgid "Put it on a page"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:70
+#: src/onboarding/components/WelcomeModal.jsx:72
 msgid "Take it"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:71
+#: src/onboarding/components/WelcomeModal.jsx:73
 msgid "See your result"
 msgstr ""
 
 #. translators: %s: the plugin's name, e.g. PressPrimer Quiz.
-#: src/onboarding/components/WelcomeModal.jsx:115
+#: src/onboarding/components/WelcomeModal.jsx:119
 #, js-format
 msgid "The setup tour walks you through building a real quiz, and it needs a bigger screen than a phone. Open %s on a computer and it’ll be waiting for you."
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:127
+#: src/onboarding/components/WelcomeModal.jsx:131
 msgid "Got it"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:135
+#: src/onboarding/components/WelcomeModal.jsx:139
 msgid "What you'll do"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:152
+#: src/onboarding/components/WelcomeModal.jsx:156
 msgid "Let's Go!"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:160
+#: src/onboarding/components/WelcomeModal.jsx:164
 msgid "Maybe later"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:165
+#: src/onboarding/components/WelcomeModal.jsx:169
 msgid "Don't show this again"
 msgstr ""
 
@@ -6598,415 +6616,415 @@ msgid "Setup tour closed. You can start it any time from Quick Actions on the Da
 msgstr ""
 
 #. translators: %s: an admin menu item, e.g. Questions.
-#: src/onboarding/tourSteps.js:195
+#: src/onboarding/tourSteps.js:197
 #, js-format
 msgid "Click %s in the admin menu"
 msgstr ""
 
 #. translators: 1: the plugin's admin menu name, 2: an item in it, e.g. Questions.
-#: src/onboarding/tourSteps.js:200
+#: src/onboarding/tourSteps.js:202
 #, js-format
 msgid "Point at %1$s in the admin menu, then click %2$s"
 msgstr ""
 
 #. translators: %s: the plugin's admin menu name.
-#: src/onboarding/tourSteps.js:208
+#: src/onboarding/tourSteps.js:210
 #, js-format
 msgid "It’s under %s, on the left."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:225
+#: src/onboarding/tourSteps.js:227
 msgid "Click Add New"
 msgstr ""
 
 #. translators: %s: the screen's heading, e.g. Questions.
-#: src/onboarding/tourSteps.js:229
+#: src/onboarding/tourSteps.js:231
 #, js-format
 msgid "It’s next to the %s heading."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:230
+#: src/onboarding/tourSteps.js:232
 msgid "page"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:247
+#: src/onboarding/tourSteps.js:249
 msgid "Point at it in the list, then click Edit."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:316
+#: src/onboarding/tourSteps.js:318
 msgid "Open your quiz"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:328
+#: src/onboarding/tourSteps.js:330
 msgid "Let's build your first quiz"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:336
+#: src/onboarding/tourSteps.js:338
 msgid "Write one question"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:337
+#: src/onboarding/tourSteps.js:339
 msgid "Type a question, add at least two answers, and mark the correct one. Then click Save Question."
 msgstr ""
 
 #. translators: %s: the plugin's admin menu name.
-#: src/onboarding/tourSteps.js:341
+#: src/onboarding/tourSteps.js:343
 #, js-format
 msgid "Questions live under %s in the admin menu. Open the question editor, write one question, and save it."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:350
+#: src/onboarding/tourSteps.js:352
 msgid "Open your question"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:358
+#: src/onboarding/tourSteps.js:360
 msgid "Type your question"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:359
+#: src/onboarding/tourSteps.js:361
 msgid "Click in the Question Text box and type a question."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:367
+#: src/onboarding/tourSteps.js:370
 msgid "Add at least two answers"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:368
+#: src/onboarding/tourSteps.js:371
 msgid "Type each answer in its own box."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:377
+#: src/onboarding/tourSteps.js:380
 msgid "Mark the correct one"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:378
+#: src/onboarding/tourSteps.js:381
 msgid "Click Correct beside the right answer."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:386
-#: src/onboarding/tourSteps.js:651
+#: src/onboarding/tourSteps.js:389
+#: src/onboarding/tourSteps.js:654
 msgid "Change Status to Published"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:387
+#: src/onboarding/tourSteps.js:390
 msgid "Draft questions can’t be added to quizzes."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:395
+#: src/onboarding/tourSteps.js:398
 msgid "Click Save Question"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:410
+#: src/onboarding/tourSteps.js:413
 msgid "Question saved."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:411
+#: src/onboarding/tourSteps.js:414
 msgid "The tour moves on by itself when you save the question."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:420
+#: src/onboarding/tourSteps.js:423
 msgid "Create a question bank"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:421
+#: src/onboarding/tourSteps.js:424
 msgid "A bank holds related questions so you can reuse them across quizzes. Name this one after your course or topic, then click Create Bank."
 msgstr ""
 
 #. translators: %s: the plugin's admin menu name.
-#: src/onboarding/tourSteps.js:425
+#: src/onboarding/tourSteps.js:428
 #, js-format
 msgid "Question banks live under %s in the admin menu. Start a new bank, name it, and save it."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:432
+#: src/onboarding/tourSteps.js:435
 msgid "Open your bank"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:440
+#: src/onboarding/tourSteps.js:443
 msgid "Name the bank"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:441
+#: src/onboarding/tourSteps.js:444
 msgid "Your course or topic makes a good name."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:452
+#: src/onboarding/tourSteps.js:455
 msgid "Click Update Bank"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:453
+#: src/onboarding/tourSteps.js:456
 msgid "Click Create Bank"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:470
+#: src/onboarding/tourSteps.js:473
 msgid "Bank created."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:471
+#: src/onboarding/tourSteps.js:474
 msgid "The tour moves on by itself when you create the bank."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:480
+#: src/onboarding/tourSteps.js:483
 msgid "Generate questions with AI"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:481
+#: src/onboarding/tourSteps.js:484
 msgid "Paste a paragraph or two from your course and click Generate Questions. Look them over, keep the ones you like, and click Add Selected Questions to Bank."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:482
+#: src/onboarding/tourSteps.js:485
 msgid "Questions are generated inside your bank. Open it from Question Banks in the admin menu."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:487
+#: src/onboarding/tourSteps.js:490
 msgid "Click your bank"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:488
+#: src/onboarding/tourSteps.js:491
 msgid "It’s the one you created."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:499
+#: src/onboarding/tourSteps.js:502
 msgid "Paste some course text"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:500
+#: src/onboarding/tourSteps.js:503
 msgid "Copy a paragraph or two from a lesson and paste it into the Source Content box."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:509
+#: src/onboarding/tourSteps.js:512
 msgid "Click Generate Questions"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:510
+#: src/onboarding/tourSteps.js:513
 msgid "Writing them can take up to a minute."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:517
+#: src/onboarding/tourSteps.js:520
 msgid "Select the questions to keep"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:518
+#: src/onboarding/tourSteps.js:521
 msgid "Tick each one you like, or click Select All."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:527
+#: src/onboarding/tourSteps.js:530
 msgid "Click Add Selected Questions to Bank"
 msgstr ""
 
 #. translators: %d: number of questions added to the bank.
-#: src/onboarding/tourSteps.js:547
+#: src/onboarding/tourSteps.js:550
 #, js-format
 msgid "%d question added to your bank."
 msgid_plural "%d questions added to your bank."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/onboarding/tourSteps.js:551
+#: src/onboarding/tourSteps.js:554
 msgid "The tour moves on by itself when you add questions to the bank."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:553
+#: src/onboarding/tourSteps.js:556
 msgid "Write a question myself instead"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:555
+#: src/onboarding/tourSteps.js:558
 msgid "Write a question here instead"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:566
+#: src/onboarding/tourSteps.js:569
 msgid "Start from a template"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:569
+#: src/onboarding/tourSteps.js:572
 msgid "Your site's default template is already filled in. Keep it, or apply another."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:570
+#: src/onboarding/tourSteps.js:573
 msgid "Templates set a quiz’s rules in one step. Standard Graded suits most first quizzes: graded, a few attempts allowed, answers shown after finishing. Click Apply template and choose it."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:571
+#: src/onboarding/tourSteps.js:574
 msgid "Now build the quiz. Quizzes are in the admin menu too."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:580
+#: src/onboarding/tourSteps.js:583
 msgid "Click Apply template"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:581
+#: src/onboarding/tourSteps.js:584
 msgid "A list of templates opens."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:590
+#: src/onboarding/tourSteps.js:593
 msgid "Choose a template"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:591
+#: src/onboarding/tourSteps.js:594
 msgid "Choose Standard Graded"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:595
+#: src/onboarding/tourSteps.js:598
 msgid "It’s under Presets."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:601
+#: src/onboarding/tourSteps.js:604
 msgid "Click Apply to editor"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:602
+#: src/onboarding/tourSteps.js:605
 msgid "This fills in the settings. Nothing is saved until you save the quiz."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:620
+#: src/onboarding/tourSteps.js:623
 msgid "Template applied."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:621
+#: src/onboarding/tourSteps.js:624
 msgid "The tour moves on by itself when you apply a template."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:623
+#: src/onboarding/tourSteps.js:626
 msgid "Keep the defaults"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:632
+#: src/onboarding/tourSteps.js:635
 msgid "Name it and save"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:633
+#: src/onboarding/tourSteps.js:636
 msgid "Give the quiz a title your students will see, then click Save Quiz."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:634
+#: src/onboarding/tourSteps.js:637
 msgid "This step is in the quiz editor. Open it from Quizzes in the admin menu."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:642
+#: src/onboarding/tourSteps.js:645
 msgid "Give it a title"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:643
+#: src/onboarding/tourSteps.js:646
 msgid "Students see it when they take the quiz."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:652
+#: src/onboarding/tourSteps.js:655
 msgid "Students can only take a published quiz."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:660
+#: src/onboarding/tourSteps.js:663
 msgid "Click Save Quiz"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:674
+#: src/onboarding/tourSteps.js:677
 msgid "Quiz saved."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:675
+#: src/onboarding/tourSteps.js:678
 msgid "The tour moves on by itself when you save the quiz."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:682
+#: src/onboarding/tourSteps.js:685
 msgid "Add your questions"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:685
+#: src/onboarding/tourSteps.js:688
 msgid "Click Add Questions, select the questions you generated, and add them."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:686
+#: src/onboarding/tourSteps.js:689
 msgid "Click Add Questions, select the question you wrote, and add it."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:687
+#: src/onboarding/tourSteps.js:690
 msgid "This step is in your quiz. Open it from Quizzes in the admin menu."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:696
+#: src/onboarding/tourSteps.js:699
 msgid "Open the Questions tab"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:703
+#: src/onboarding/tourSteps.js:706
 msgid "Click Add Questions"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:704
+#: src/onboarding/tourSteps.js:707
 msgid "A list of your questions opens."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:712
+#: src/onboarding/tourSteps.js:715
 msgid "Tick the questions you generated"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:713
+#: src/onboarding/tourSteps.js:716
 msgid "Tick the question you wrote"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:714
+#: src/onboarding/tourSteps.js:717
 msgid "The newest questions are at the top."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:731
+#: src/onboarding/tourSteps.js:734
 msgid "Click Add Selected"
 msgstr ""
 
 #. translators: %d: number of questions in the quiz.
-#: src/onboarding/tourSteps.js:758
+#: src/onboarding/tourSteps.js:761
 #, js-format
 msgid "Your quiz has %d question."
 msgid_plural "Your quiz has %d questions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/onboarding/tourSteps.js:761
+#: src/onboarding/tourSteps.js:764
 msgid "The tour moves on by itself when you add a question."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:777
+#: src/onboarding/tourSteps.js:780
 msgid "Here's your attempt"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:780
+#: src/onboarding/tourSteps.js:783
 msgid "Every attempt lands here. Click yours to see the score, each answer, and the time taken."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:781
+#: src/onboarding/tourSteps.js:784
 msgid "Every attempt lands here. When you take your quiz, yours will be at the top: click it to see the score, each answer, and the time taken."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:784
+#: src/onboarding/tourSteps.js:787
 msgid "Every attempt lands in Reports. Open yours to see the score, each answer, and the time taken."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:785
+#: src/onboarding/tourSteps.js:788
 msgid "Every attempt lands in Reports. When you take your quiz, yours will be at the top."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:790
+#: src/onboarding/tourSteps.js:793
 msgid "Click Recent Attempts"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:791
+#: src/onboarding/tourSteps.js:794
 msgid "It lists every attempt, newest first."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:804
+#: src/onboarding/tourSteps.js:807
 msgid "Open your attempt"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:805
+#: src/onboarding/tourSteps.js:808
 msgid "Open an attempt"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:808
+#: src/onboarding/tourSteps.js:811
 msgid "Click its row to see the details."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:809
+#: src/onboarding/tourSteps.js:812
 msgid "Click a row to see the details. Yours will be at the top once you take your quiz."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:826
+#: src/onboarding/tourSteps.js:829
 msgid "You're all set!"
 msgstr ""
 
@@ -10234,6 +10252,18 @@ msgstr ""
 
 #: src/settings-panel/components/GeneralTab.jsx:421
 msgid "Write inline math as \\( x^2 \\) or a centered block as \\[ ... \\]. The math library loads only on quizzes that contain notation."
+msgstr ""
+
+#: src/settings-panel/components/GeneralTab.jsx:435
+msgid "Setup Tour"
+msgstr ""
+
+#: src/settings-panel/components/GeneralTab.jsx:438
+msgid "Build a real quiz step by step with the guide, in your own screens. If you closed it partway, it picks up where you left off."
+msgstr ""
+
+#: src/settings-panel/components/GeneralTab.jsx:443
+msgid "Open the setup tour"
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:153

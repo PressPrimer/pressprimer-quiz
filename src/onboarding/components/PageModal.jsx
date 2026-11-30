@@ -196,10 +196,15 @@ const PageModal = ({ title, run, justDone = '', currentStep, totalSteps, onRecor
 		<p className="ppq-onboarding-page__lms">
 			<ReadOutlined aria-hidden="true" />
 			<span>
-				{__('You can also add quizzes to your course lessons.', 'pressprimer-quiz')}{' '}
-				<a href={lms[0].url} target="_blank" rel="noopener noreferrer">
-					{__('How to add a quiz to a lesson', 'pressprimer-quiz')}
-				</a>
+				{__('You can also add quizzes to your course lessons.', 'pressprimer-quiz')}
+				{lms[0].url && (
+					<>
+						{' '}
+						<a href={lms[0].url} target="_blank" rel="noopener noreferrer">
+							{__('How to add a quiz to a lesson', 'pressprimer-quiz')}
+						</a>
+					</>
+				)}
 			</span>
 		</p>
 	);

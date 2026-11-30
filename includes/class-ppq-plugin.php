@@ -208,10 +208,10 @@ class PressPrimer_Quiz_Plugin {
 			PressPrimer_Quiz_Privacy::init();
 		}
 
-		// The setup tour's note on its own quiz's results page (3.2): close
-		// this tab to go back to the tour.
+		// The setup tour's hooks that apply everywhere (3.2): its note on its
+		// own quiz's results page, and the review notice's hold.
 		if ( class_exists( 'PressPrimer_Quiz_Onboarding' ) ) {
-			add_action( 'pressprimer_quiz_before_results', array( 'PressPrimer_Quiz_Onboarding', 'render_tour_return_note' ) );
+			PressPrimer_Quiz_Onboarding::register_global_hooks();
 		}
 	}
 

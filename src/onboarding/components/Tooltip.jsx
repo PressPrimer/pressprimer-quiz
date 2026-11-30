@@ -5,8 +5,10 @@
  * step asks, a numbered checklist that ticks itself off as they work (the
  * current row says how to do it; on another screen the first rows are the
  * way there), whether the step moves on by itself, and the step's buttons.
- * The X closes the tour. It sits beside the framed target (see
- * placement.js), or docks in a corner when there's no target in view.
+ * The X (or Escape inside the card) closes the tour. After the admin moves
+ * with the card's own buttons, focus lands on the new card's title. It sits
+ * beside the framed target (see placement.js), or docks in a corner when
+ * there's no target in view.
  *
  * @package PressPrimer_Quiz
  * @since 1.0.0
@@ -72,6 +74,8 @@ const typingStart = (element) => {
  * @param {Function}    props.onPrev             Previous step handler (null: no Back)
  * @param {Function}    props.onNext             Next step handler (null: no Next)
  * @param {Function}    props.onClose            Close handler
+ * @param {boolean}     props.focusOnShow        Move focus to the card once it's placed
+ * @param {Function}    props.onFocused          Called after that
  */
 const Tooltip = ({
 	frame,
@@ -96,8 +100,11 @@ const Tooltip = ({
 	onPrev,
 	onNext,
 	onClose,
+	focusOnShow = false,
+	onFocused,
 }) => {
 	const tooltipRef = useRef(null);
+	const titleRef = useRef(null);
 	const [size, setSize] = useState(null);
 	// The full card had no room beside the target: the compact one tries.
 	const [autoCompact, setAutoCompact] = useState(false);
@@ -157,6 +164,43 @@ const Tooltip = ({
 	}, [needsCompact]);
 
 	const vertical = placement && ('top' === placement.side || 'bottom' === placement.side);
+	const shown = !!placement && !needsCompact;
+
+	/**
+	 * Escape inside the card closes the tour (anywhere else it belongs to
+	 * the screen: its menus, its modals)
+	 */
+	useEffect(() => {
+		const node = tooltipRef.current;
+		if (!node || !onClose) {
+			return undefined;
+		}
+
+		const onKeyDown = (e) => {
+			if ('Escape' === e.key) {
+				e.stopPropagation();
+				onClose();
+			}
+		};
+
+		node.addEventListener('keydown', onKeyDown);
+		return () => node.removeEventListener('keydown', onKeyDown);
+	}, [onClose]);
+
+	/**
+	 * Focus the card when the admin moved here with its buttons (theirs
+	 * went with the old card)
+	 */
+	useEffect(() => {
+		if (!focusOnShow || !shown || !titleRef.current) {
+			return;
+		}
+
+		titleRef.current.focus({ preventScroll: true });
+		if (onFocused) {
+			onFocused();
+		}
+	}, [focusOnShow, shown, onFocused]);
 
 	// Hidden until placed (and while it switches to the compact card).
 	const style = placement && !needsCompact
@@ -212,7 +256,11 @@ const Tooltip = ({
 			)}
 
 			<div className="ppq-tooltip__content">
-				{title && <h4 className="ppq-tooltip__title" id="ppq-tooltip-title">{title}</h4>}
+				{title && (
+					<h4 className="ppq-tooltip__title" id="ppq-tooltip-title" ref={titleRef} tabIndex={-1}>
+						{title}
+					</h4>
+				)}
 				{content && !isCompact && <div className="ppq-tooltip__body">{content}</div>}
 			</div>
 

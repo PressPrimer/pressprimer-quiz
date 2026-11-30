@@ -107,9 +107,10 @@ if (document.readyState === 'loading') {
  *
  * A tour closed partway continues where it stood, with the run it made
  * ("Welcome back", with Start over). A finished tour, or one never
- * started, opens at the welcome with a fresh run.
+ * started, opens at the welcome with a fresh run. (Before 3.2 this was
+ * window.ppqLaunchOnboarding, called only by the Dashboard.)
  */
-window.ppqLaunchOnboarding = async () => {
+window.pressprimerQuizLaunchOnboarding = async () => {
 	const onboardingData = window.pressprimerQuizOnboardingData || {};
 	const state = lastState || onboardingData.state || {};
 	const resume = !!state.step_id && !['welcome', 'complete'].includes(state.step_id);

@@ -42,7 +42,9 @@ import { TOUR_PATH } from '../tourSteps';
  */
 const WelcomeModal = ({ title, path, provider = '', onStart, onSkip, phone = false, onHide }) => {
 	const data = window.pressprimerQuizOnboardingData || {};
-	const pluginUrl = data.pluginUrl || window.pressprimerQuizDashboardData?.pluginUrl || '';
+	// Filtered: none under white-label unless a custom one is set (A21).
+	const logoUrl = data.logoUrl || '';
+	const pluginName = data.pluginName || 'PressPrimer Quiz';
 	const mascotUrl = data.mascots?.welcome || '';
 	const [dontShowAgain, setDontShowAgain] = useState(false);
 	const startButtonRef = useRef(null);
@@ -87,20 +89,22 @@ const WelcomeModal = ({ title, path, provider = '', onStart, onSkip, phone = fal
 				<CloseOutlined />
 			</button>
 
-			<div className={`ppq-onboarding-hero${mascotUrl ? '' : ' ppq-onboarding-hero--plain'}`}>
-				{pluginUrl && (
-					<img
-						src={`${pluginUrl}assets/images/PressPrimer-Logo.svg`}
-						alt="PressPrimer"
-						className="ppq-onboarding-hero__logo"
-					/>
-				)}
-				{mascotUrl && (
-					<span className="ppq-onboarding-hero__mascot-wrap">
-						<img src={mascotUrl} alt="" className="ppq-onboarding-hero__mascot" />
-					</span>
-				)}
-			</div>
+			{(logoUrl || mascotUrl) && (
+				<div className={`ppq-onboarding-hero${mascotUrl ? '' : ' ppq-onboarding-hero--plain'}`}>
+					{logoUrl && (
+						<img
+							src={logoUrl}
+							alt={pluginName}
+							className="ppq-onboarding-hero__logo"
+						/>
+					)}
+					{mascotUrl && (
+						<span className="ppq-onboarding-hero__mascot-wrap">
+							<img src={mascotUrl} alt="" className="ppq-onboarding-hero__mascot" />
+						</span>
+					)}
+				</div>
+			)}
 
 			<div className="ppq-onboarding-modal__body">
 				<h1 id="ppq-welcome-title" className="ppq-onboarding-modal__title">
@@ -113,7 +117,7 @@ const WelcomeModal = ({ title, path, provider = '', onStart, onSkip, phone = fal
 							{sprintf(
 								/* translators: %s: the plugin's name, e.g. PressPrimer Quiz. */
 								__('The setup tour walks you through building a real quiz, and it needs a bigger screen than a phone. Open %s on a computer and it’ll be waiting for you.', 'pressprimer-quiz'),
-								data.pluginName || 'PressPrimer Quiz'
+								pluginName
 							)}
 						</p>
 						<div className="ppq-onboarding-modal__actions">

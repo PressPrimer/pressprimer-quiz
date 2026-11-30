@@ -296,9 +296,7 @@ class PressPrimer_Quiz_Migrator {
 			),
 			// 3.2.0 chain: data-only steps, appended in this order as they land.
 			// PRESSPRIMER_QUIZ_DB_VERSION moves to each step's version when it is
-			// added (the constant tracks the LAST chain step). Still planned:
-			// '3.2.0.2' delete the unread activation and deactivation time
-			// options (Prompt 10.1).
+			// added (the constant tracks the LAST chain step).
 			array(
 				'version'  => '3.2.0.1',
 				'callback' => array( __CLASS__, 'migrate_to_3_2_0_1' ),
@@ -309,6 +307,12 @@ class PressPrimer_Quiz_Migrator {
 				'targets'  => array(
 					$questions => array(),
 				),
+			),
+			array(
+				'version'  => '3.2.0.2',
+				'callback' => array( __CLASS__, 'migrate_to_3_2_0_2' ),
+				// Options only (no schema targets); deleting is idempotent.
+				'targets'  => array(),
 			),
 		);
 	}
@@ -1147,6 +1151,20 @@ class PressPrimer_Quiz_Migrator {
 			'',
 			false
 		);
+	}
+
+	/**
+	 * Migration step 3.2.0.2: delete the activation and deactivation times.
+	 *
+	 * Activation and deactivation wrote these with current_time( 'timestamp' )
+	 * (a shifted, not real, epoch), overwrote them each time, and nothing read
+	 * them. The writes are gone in 3.2.0; this removes the stored values.
+	 *
+	 * @since 3.2.0
+	 */
+	public static function migrate_to_3_2_0_2() {
+		delete_option( 'pressprimer_quiz_activation_time' );
+		delete_option( 'pressprimer_quiz_deactivation_time' );
 	}
 
 	/**

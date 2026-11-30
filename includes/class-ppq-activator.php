@@ -126,8 +126,6 @@ class PressPrimer_Quiz_Activator {
 		// Flush rewrite rules
 		flush_rewrite_rules();
 
-		// Set activation flag
-		update_option( 'pressprimer_quiz_activation_time', current_time( 'timestamp' ) );
 		update_option( 'pressprimer_quiz_version', PRESSPRIMER_QUIZ_VERSION );
 	}
 

@@ -51,9 +51,6 @@ class PressPrimer_Quiz_Deactivator {
 
 		// Flush rewrite rules
 		flush_rewrite_rules();
-
-		// Set deactivation flag
-		update_option( 'pressprimer_quiz_deactivation_time', current_time( 'timestamp' ) );
 	}
 
 	/**

@@ -1700,9 +1700,11 @@ Good luck with your studies!',
 	private function get_settings_data_for_react() {
 		global $wpdb;
 
+		// $key_status is OpenAI's own key, not the active provider's: the
+		// per-provider block below reuses it for OpenAI's entry.
 		$user_id    = get_current_user_id();
 		$settings   = get_option( self::OPTION_NAME, [] );
-		$key_status = PressPrimer_Quiz_AI_Service::get_api_key_status( $user_id );
+		$key_status = PressPrimer_Quiz_AI_Service::get_api_key_status( 'openai' );
 		$model_pref = PressPrimer_Quiz_AI_Service::get_model_preference( $user_id );
 		$usage_data = $this->get_user_usage_data( $user_id );
 

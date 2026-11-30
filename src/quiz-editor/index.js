@@ -20,7 +20,7 @@ getSlotRegistry();
 // Configure Ant Design message component
 message.config({
 	top: 50, // Position below WordPress admin bar (32px height + some padding)
-	duration: 10, // Show messages for 10 seconds
+	duration: 5, // Show messages for 5 seconds
 	maxCount: 3, // Show max 3 messages at once
 });
 

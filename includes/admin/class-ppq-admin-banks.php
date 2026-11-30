@@ -269,7 +269,8 @@ class PressPrimer_Quiz_Admin_Banks {
 		wp_enqueue_script(
 			'ppq-bank-editor',
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/bank-editor.js',
-			[ 'wp-element', 'wp-i18n', 'wp-api-fetch' ],
+			// ppq-admin first: it prints pressprimerQuizAdmin (adminUrl).
+			[ 'wp-element', 'wp-i18n', 'wp-api-fetch', 'ppq-admin' ],
 			PRESSPRIMER_QUIZ_VERSION,
 			true
 		);

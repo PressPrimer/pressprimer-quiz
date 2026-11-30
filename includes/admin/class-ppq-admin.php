@@ -293,15 +293,18 @@ class PressPrimer_Quiz_Admin {
 		// Enqueue Onboarding React app on all PPQ pages
 		$this->enqueue_onboarding_assets();
 
-		// Localize script with data
+		// Localize script with data. The one pressprimerQuizAdmin object for
+		// every plugin page: the editors and Settings read adminUrl from it
+		// (their scripts depend on ppq-admin, so it prints first).
 		wp_localize_script(
 			'ppq-admin',
 			'pressprimerQuizAdmin',
 			[
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'pressprimer_quiz_admin_nonce' ),
-				'debug'   => defined( 'WP_DEBUG' ) && WP_DEBUG,
-				'strings' => [
+				'adminUrl' => admin_url(),
+				'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( 'pressprimer_quiz_admin_nonce' ),
+				'debug'    => defined( 'WP_DEBUG' ) && WP_DEBUG,
+				'strings'  => [
 					'confirmDelete'         => __( 'Are you sure you want to delete this item?', 'pressprimer-quiz' ),
 					'confirmDeleteTitle'    => __( 'Delete Item', 'pressprimer-quiz' ),
 					'confirmRemoveFromBank' => __( 'Remove this question from the bank?', 'pressprimer-quiz' ),

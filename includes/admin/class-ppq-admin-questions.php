@@ -350,7 +350,8 @@ class PressPrimer_Quiz_Admin_Questions {
 		wp_enqueue_script(
 			'ppq-question-editor',
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/question-editor.js',
-			[ 'wp-element', 'wp-i18n', 'wp-api-fetch' ],
+			// ppq-admin first: it prints pressprimerQuizAdmin (adminUrl).
+			[ 'wp-element', 'wp-i18n', 'wp-api-fetch', 'ppq-admin' ],
 			PRESSPRIMER_QUIZ_VERSION,
 			true
 		);
@@ -383,17 +384,6 @@ class PressPrimer_Quiz_Admin_Questions {
 
 		// Question object for the enqueue action (only for existing questions).
 		$question = $question_id > 0 ? PressPrimer_Quiz_Question::get( $question_id ) : null;
-
-		// Also pass admin URL and addon tabs
-		wp_localize_script(
-			'ppq-question-editor',
-			'pressprimerQuizAdmin',
-			[
-				'adminUrl'  => admin_url(),
-				'nonce'     => wp_create_nonce( 'wp_rest' ),
-				'addonTabs' => $question_data['addonTabs'],
-			]
-		);
 
 		/**
 		 * Fires after question editor scripts are enqueued.

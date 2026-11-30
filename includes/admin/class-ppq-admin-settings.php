@@ -1655,7 +1655,8 @@ Good luck with your studies!',
 		wp_enqueue_script(
 			'ppq-settings-panel',
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/settings-panel.js',
-			$asset['dependencies'],
+			// ppq-admin first: it prints pressprimerQuizAdmin (adminUrl).
+			array_merge( $asset['dependencies'], [ 'ppq-admin' ] ),
 			$asset['version'],
 			true
 		);
@@ -1677,16 +1678,6 @@ Good luck with your studies!',
 			'ppq-settings-panel',
 			'pressprimerQuizSettingsData',
 			$settings_data
-		);
-
-		// Also pass admin URL
-		wp_localize_script(
-			'ppq-settings-panel',
-			'pressprimerQuizAdmin',
-			[
-				'adminUrl' => admin_url(),
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
-			]
 		);
 	}
 

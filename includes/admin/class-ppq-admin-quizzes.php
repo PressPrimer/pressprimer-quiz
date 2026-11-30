@@ -582,7 +582,8 @@ class PressPrimer_Quiz_Admin_Quizzes {
 		wp_enqueue_script(
 			'ppq-quiz-editor',
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/quiz-editor.js',
-			[ 'wp-element', 'wp-i18n', 'wp-api-fetch' ],
+			// ppq-admin first: it prints pressprimerQuizAdmin (adminUrl).
+			[ 'wp-element', 'wp-i18n', 'wp-api-fetch', 'ppq-admin' ],
 			PRESSPRIMER_QUIZ_VERSION,
 			true
 		);
@@ -605,16 +606,6 @@ class PressPrimer_Quiz_Admin_Quizzes {
 			'ppq-quiz-editor',
 			'pressprimerQuizQuizData',
 			$quiz_data
-		);
-
-		// Also pass admin URL
-		wp_localize_script(
-			'ppq-quiz-editor',
-			'pressprimerQuizAdmin',
-			[
-				'adminUrl' => admin_url(),
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
-			]
 		);
 	}
 

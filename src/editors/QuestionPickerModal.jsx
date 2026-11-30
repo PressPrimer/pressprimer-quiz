@@ -322,6 +322,7 @@ const QuestionPickerModal = ({ open, onCancel, onAdd, query = {}, hideBankId = 0
 	return (
 		<Modal
 			title={__('Add Questions', 'pressprimer-quiz')}
+			rootClassName="ppq-question-picker-modal"
 			open={open}
 			onCancel={onCancel}
 			onOk={handleOk}

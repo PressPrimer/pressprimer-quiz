@@ -65,7 +65,7 @@ class PressPrimer_Quiz_Onboarding {
 	const META_STEP_ID = 'pressprimer_quiz_onboarding_step_id';
 
 	/**
-	 * User meta key for the run's records (path, bank, questions, quiz, page).
+	 * User meta key for the run's records (path, bank, questions, quiz, page, attempt).
 	 *
 	 * @since 3.2.0
 	 * @var string
@@ -280,8 +280,9 @@ class PressPrimer_Quiz_Onboarding {
 	/**
 	 * Skip the onboarding wizard.
 	 *
-	 * Closing the tour skips it for now: it doesn't reopen until relaunched.
-	 * "Don't show this again" is permanent.
+	 * Closing the tour skips it for now: it doesn't reopen until relaunched,
+	 * and the step and run are kept, so a relaunch continues there
+	 * (resume_onboarding()). "Don't show this again" is permanent.
 	 *
 	 * @since 1.0.0
 	 *
@@ -310,6 +311,37 @@ class PressPrimer_Quiz_Onboarding {
 		 * @param bool $permanent Whether the skip is permanent.
 		 */
 		do_action( 'pressprimer_quiz_onboarding_skipped', $user_id, $permanent );
+
+		return true;
+	}
+
+	/**
+	 * Reopen a tour that was closed partway, where it stood.
+	 *
+	 * The step and the run are kept, so the admin continues with the
+	 * question and quiz they made. A finished tour isn't reopened: relaunch
+	 * starts it fresh (reset_onboarding()).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int|null $user_id Optional. User ID. Default current user.
+	 * @return bool True when the tour was reopened.
+	 */
+	public function resume_onboarding( $user_id = null ) {
+		if ( null === $user_id ) {
+			$user_id = get_current_user_id();
+		}
+
+		if ( in_array( $this->get_step_id( $user_id ), array( 'welcome', 'complete' ), true ) ) {
+			return false;
+		}
+
+		delete_user_meta( $user_id, self::META_COMPLETED );
+		delete_user_meta( $user_id, self::META_SKIPPED );
+
+		if ( ! (int) get_user_meta( $user_id, self::META_STARTED, true ) ) {
+			update_user_meta( $user_id, self::META_STARTED, time() );
+		}
 
 		return true;
 	}
@@ -423,7 +455,7 @@ class PressPrimer_Quiz_Onboarding {
 	 * @since 3.2.0
 	 *
 	 * @param int|null $user_id Optional. User ID. Default current user.
-	 * @return array { path: string, bank_id: int, question_ids: int[], quiz_id: int, page_id: int }
+	 * @return array { path: string, bank_id: int, question_ids: int[], quiz_id: int, page_id: int, attempt_id: int }
 	 */
 	public function get_run( $user_id = null ) {
 		if ( null === $user_id ) {
@@ -452,6 +484,11 @@ class PressPrimer_Quiz_Onboarding {
 
 		if ( $run['page_id'] && ! self::owns_page( $run['page_id'], $user_id ) ) {
 			$run['page_id'] = 0;
+		}
+
+		// The attempt counts only on the run's quiz (it may be a guest's).
+		if ( $run['attempt_id'] && ! self::is_quiz_attempt( $run['attempt_id'], $run['quiz_id'] ) ) {
+			$run['attempt_id'] = 0;
 		}
 
 		return $run;
@@ -507,6 +544,7 @@ class PressPrimer_Quiz_Onboarding {
 			'question_ids' => array_slice( $question_ids, 0, 100 ),
 			'quiz_id'      => isset( $raw['quiz_id'] ) ? absint( $raw['quiz_id'] ) : 0,
 			'page_id'      => isset( $raw['page_id'] ) ? absint( $raw['page_id'] ) : 0,
+			'attempt_id'   => isset( $raw['attempt_id'] ) ? absint( $raw['attempt_id'] ) : 0,
 		);
 	}
 
@@ -566,6 +604,23 @@ class PressPrimer_Quiz_Onboarding {
 	}
 
 	/**
+	 * Whether an attempt is a submitted attempt of a quiz.
+	 *
+	 * @param int $attempt_id Attempt ID.
+	 * @param int $quiz_id    Quiz ID (already checked as the user's).
+	 * @return bool
+	 */
+	private static function is_quiz_attempt( $attempt_id, $quiz_id ) {
+		if ( ! $quiz_id ) {
+			return false;
+		}
+
+		$attempt = PressPrimer_Quiz_Attempt::get( $attempt_id );
+
+		return $attempt && 'submitted' === $attempt->status && (int) $attempt->quiz_id === (int) $quiz_id;
+	}
+
+	/**
 	 * Start the onboarding wizard for a user.
 	 *
 	 * A start is a fresh run: the previous run's records are cleared.
@@ -605,8 +660,7 @@ class PressPrimer_Quiz_Onboarding {
 	 * AJAX handler for onboarding progress updates.
 	 *
 	 * Actions: start, progress (a step and/or run fields), complete, skip,
-	 * reset. 'start' and 'progress' take the landing step, so it's stored
-	 * before the tour navigates.
+	 * resume (reopen a tour closed partway) and reset.
 	 *
 	 * @since 1.0.0
 	 */
@@ -652,6 +706,10 @@ class PressPrimer_Quiz_Onboarding {
 			case 'skip':
 				$permanent = isset( $_POST['permanent'] ) && rest_sanitize_boolean( wp_unslash( $_POST['permanent'] ) );
 				$this->skip_onboarding( $user_id, $permanent );
+				break;
+
+			case 'resume':
+				$this->resume_onboarding( $user_id );
 				break;
 
 			case 'reset':
@@ -791,19 +849,159 @@ class PressPrimer_Quiz_Onboarding {
 	 * @return array Localized data array.
 	 */
 	public function get_js_data() {
+		$white_label = function_exists( 'pressprimer_quiz_white_label_active' ) && pressprimer_quiz_white_label_active();
+
 		return array(
-			'state'     => $this->get_onboarding_state(),
-			'nonce'     => wp_create_nonce( self::NONCE_ACTION ),
-			'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
-			'pluginUrl' => PRESSPRIMER_QUIZ_PLUGIN_URL,
-			'urls'      => array(
-				'dashboard' => admin_url( 'admin.php?page=pressprimer-quiz' ),
-				'questions' => admin_url( 'admin.php?page=pressprimer-quiz-questions' ),
-				'banks'     => admin_url( 'admin.php?page=pressprimer-quiz-banks' ),
-				'quizzes'   => admin_url( 'admin.php?page=pressprimer-quiz-quizzes' ),
-				'reports'   => admin_url( 'admin.php?page=pressprimer-quiz-reports' ),
-				'settings'  => admin_url( 'admin.php?page=pressprimer-quiz-settings' ),
+			'state'           => $this->get_onboarding_state(),
+			'nonce'           => wp_create_nonce( self::NONCE_ACTION ),
+			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
+			'pluginUrl'       => PRESSPRIMER_QUIZ_PLUGIN_URL,
+			'pluginName'      => apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ),
+			// The question path: AI when the active provider has a key.
+			'ai'              => self::get_ai_path_data(),
+			// Without it the page step shows the embed codes to copy.
+			'canPublishPages' => current_user_can( 'publish_pages' ),
+			// The page step's page gets the block, or the shortcode (FR-005).
+			'blockEditor'     => function_exists( 'use_block_editor_for_post_type' ) && use_block_editor_for_post_type( 'page' ),
+			'lms'             => self::get_active_lms(),
+			'links'           => array(
+				'videos' => 'https://www.youtube.com/@PressPrimer',
+				'kb'     => self::kb_url( '', 'finish-kb' ),
+				'banks'  => self::kb_url( 'quiz-basics/introduction-to-question-banks/', 'finish-banks' ),
+			),
+			// The mascots are PressPrimer's: none under white-label.
+			'mascots'         => $white_label ? array() : array(
+				'welcome'   => PRESSPRIMER_QUIZ_PLUGIN_URL . 'assets/images/mascot-waving.png',
+				'celebrate' => PRESSPRIMER_QUIZ_PLUGIN_URL . 'assets/images/mascot-celebrating-confetti.png',
 			),
 		);
+	}
+
+	/**
+	 * Whether an attempt is the admin's own, at the quiz their tour built,
+	 * while the tour is in progress.
+	 *
+	 * Reads the stored run without checking its records: the attempt is
+	 * real, so its quiz matching the run's is enough.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param object $attempt Attempt (user_id, quiz_id).
+	 * @param int    $user_id User ID.
+	 * @return bool
+	 */
+	public function is_tour_attempt( $attempt, $user_id ) {
+		$user_id = (int) $user_id;
+
+		if ( ! $user_id || ! is_object( $attempt ) || ! isset( $attempt->user_id, $attempt->quiz_id ) || (int) $attempt->user_id !== $user_id ) {
+			return false;
+		}
+
+		if ( ! self::user_can_use_tour( $user_id ) || ! $this->is_tour_in_progress( $user_id ) ) {
+			return false;
+		}
+
+		$run = self::sanitize_run( get_user_meta( $user_id, self::META_RUN, true ) );
+
+		return $run['quiz_id'] && $run['quiz_id'] === (int) $attempt->quiz_id;
+	}
+
+	/**
+	 * On the results page of the tour's quiz, tell the admin taking the tour
+	 * how to get back to it: the page step opened the quiz in a new tab.
+	 *
+	 * Hooked to pressprimer_quiz_before_results on every request (results
+	 * render on the front end). Students and other admins never see it.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param object $attempt Attempt.
+	 */
+	public static function render_tour_return_note( $attempt ) {
+		if ( ! is_user_logged_in() || ! self::get_instance()->is_tour_attempt( $attempt, get_current_user_id() ) ) {
+			return;
+		}
+
+		printf(
+			'<div class="ppq-tour-return" role="note"><span class="ppq-tour-return__icon" aria-hidden="true">&#10003;</span><span class="ppq-tour-return__text"><strong>%1$s</strong> %2$s</span></div>',
+			esc_html__( 'Setup tour', 'pressprimer-quiz' ),
+			esc_html__( 'Nice work. This is what your students see when they finish. Close this tab to go back to the setup tour.', 'pressprimer-quiz' )
+		);
+	}
+
+	/**
+	 * The AI question path: whether it applies, and the provider's name.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return array { enabled: bool, provider: string }
+	 */
+	private static function get_ai_path_data() {
+		if ( ! class_exists( 'PressPrimer_Quiz_AI_Service' ) ) {
+			return array(
+				'enabled'  => false,
+				'provider' => '',
+			);
+		}
+
+		$provider = PressPrimer_Quiz_AI_Service::get_active_provider();
+		$status   = PressPrimer_Quiz_AI_Service::get_api_key_status( $provider );
+		$labels   = PressPrimer_Quiz_AI_Service::get_provider_labels();
+
+		return array(
+			'enabled'  => ! empty( $status['configured'] ),
+			'provider' => isset( $labels[ $provider ] ) ? (string) $labels[ $provider ] : '',
+		);
+	}
+
+	/**
+	 * The LMS plugins active on the site, with their integration articles.
+	 *
+	 * Detected on each request; the tour stores nothing about the site.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return array[] { key, name, url } per active LMS.
+	 */
+	private static function get_active_lms() {
+		$known = array(
+			'learndash'  => array( defined( 'LEARNDASH_VERSION' ), 'LearnDash', 'integrations/learndash/' ),
+			'tutorlms'   => array( defined( 'TUTOR_VERSION' ), 'Tutor LMS', 'integrations/tutor-lms/' ),
+			'lifterlms'  => array( defined( 'LLMS_PLUGIN_FILE' ), 'LifterLMS', 'integrations/lifterlms/' ),
+			'learnpress' => array( defined( 'LEARNPRESS_VERSION' ), 'LearnPress', 'integrations/learnpress/' ),
+		);
+
+		$active = array();
+
+		foreach ( $known as $key => $lms ) {
+			if ( $lms[0] ) {
+				$active[] = array(
+					'key'  => $key,
+					'name' => $lms[1],
+					'url'  => self::kb_url( $lms[2], 'lms-' . $key ),
+				);
+			}
+		}
+
+		return $active;
+	}
+
+	/**
+	 * A knowledge base link tagged for the tour (utm_campaign=onboarding).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string $path    Article path under the Quiz knowledge base.
+	 * @param string $content Position in the tour (utm_content).
+	 * @param string $url     A full URL instead of a path.
+	 * @return string Link.
+	 */
+	private static function kb_url( $path, $content, $url = '' ) {
+		$base = 'https://pressprimer.com/knowledge-base/pressprimer-quiz/';
+		$url  = '' !== $url ? $url : $base . $path;
+
+		return class_exists( 'PressPrimer_Quiz_Premium_Catalog' )
+			? PressPrimer_Quiz_Premium_Catalog::utm_url( $url, 'onboarding', $content )
+			: $url;
 	}
 }

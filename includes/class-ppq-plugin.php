@@ -207,6 +207,12 @@ class PressPrimer_Quiz_Plugin {
 		if ( class_exists( 'PressPrimer_Quiz_Privacy' ) ) {
 			PressPrimer_Quiz_Privacy::init();
 		}
+
+		// The setup tour's note on its own quiz's results page (3.2): close
+		// this tab to go back to the tour.
+		if ( class_exists( 'PressPrimer_Quiz_Onboarding' ) ) {
+			add_action( 'pressprimer_quiz_before_results', array( 'PressPrimer_Quiz_Onboarding', 'render_tour_return_note' ) );
+		}
 	}
 
 	/**
@@ -275,6 +281,12 @@ class PressPrimer_Quiz_Plugin {
 		if ( class_exists( 'PressPrimer_Quiz_REST_AI_Controller' ) ) {
 			$ai_controller = new PressPrimer_Quiz_REST_AI_Controller();
 			$ai_controller->init();
+		}
+
+		// The guided tour's page step (v3.2).
+		if ( class_exists( 'PressPrimer_Quiz_REST_Onboarding_Controller' ) ) {
+			$onboarding_controller = new PressPrimer_Quiz_REST_Onboarding_Controller();
+			$onboarding_controller->init();
 		}
 	}
 

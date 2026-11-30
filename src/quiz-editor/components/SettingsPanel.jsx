@@ -215,7 +215,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 					<SaveAsTemplateButton onCollectSettings={collectTemplateSettings} />
 				)}
 				{defaultsFromName && (
-					<Tag color="blue" style={{ alignSelf: 'center', marginInlineStart: 4 }}>
+					<Tag color="blue" className="ppq-settings-defaults-tag" style={{ alignSelf: 'center', marginInlineStart: 4 }}>
 						{sprintf(
 							/* translators: %s: template name. */
 							__('Defaults from: %s', 'pressprimer-quiz'),
@@ -262,6 +262,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 						</Space>
 					}
 					name="title"
+					className="ppq-quiz-title-field"
 					rules={[{ required: true, message: __('Please enter a quiz title', 'pressprimer-quiz') }]}
 				>
 					<Input
@@ -302,6 +303,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 								</Space>
 							}
 							name="status"
+							className="ppq-quiz-status-field"
 							style={{ marginBottom: 0 }}
 						>
 							<Select size="small" style={{ width: 240 }} options={[

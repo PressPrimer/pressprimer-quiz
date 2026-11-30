@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T19:58:03+00:00\n"
+"POT-Creation-Date: 2026-11-30T16:03:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pressprimer-quiz\n"
@@ -18,6 +18,7 @@ msgstr ""
 #: pressprimer-quiz.php
 #: includes/admin/class-ppq-admin.php:88
 #: includes/admin/class-ppq-admin.php:349
+#: includes/admin/class-ppq-onboarding.php:859
 #: includes/blocks/class-ppq-blocks.php:63
 #: includes/integrations/class-ppq-learndash.php:139
 #: includes/integrations/class-ppq-learndash.php:607
@@ -28,6 +29,7 @@ msgstr ""
 #: includes/utilities/class-ppq-privacy.php:130
 #: assets/js/learndash-editor.js:237
 #: assets/js/tutorlms-editor.js:206
+#: src/onboarding/tourSteps.js:165
 msgid "PressPrimer Quiz"
 msgstr ""
 
@@ -83,6 +85,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:134
 #: includes/admin/class-ppq-admin.php:135
 #: src/dashboard/components/StatsCards.jsx:53
+#: src/onboarding/tourSteps.js:430
+#: src/onboarding/tourSteps.js:485
 #: src/question-editor/components/BankSelector.jsx:131
 #: src/settings-panel/components/StatusTab.jsx:571
 msgid "Question Banks"
@@ -119,7 +123,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:630
 #: includes/admin/class-ppq-admin-banks.php:643
 #: includes/admin/class-ppq-admin-categories.php:232
-#: src/dashboard/components/Dashboard.jsx:121
+#: src/dashboard/components/Dashboard.jsx:104
 #: src/reports/components/QuizPerformanceReport.jsx:216
 #: src/reports/components/RecentAttemptsReport.jsx:323
 #: src/reports/components/Reports.jsx:199
@@ -189,7 +193,7 @@ msgstr ""
 #: includes/frontend/class-ppq-quiz-renderer.php:416
 #: src/bank-editor/components/BankQuestionsPanel.jsx:180
 #: src/editors/QuestionPickerModal.jsx:258
-#: src/editors/QuestionPickerModal.jsx:348
+#: src/editors/QuestionPickerModal.jsx:349
 #: src/quiz-editor/components/QuestionsPanel.jsx:262
 msgid "Type"
 msgstr ""
@@ -198,8 +202,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1049
 #: includes/admin/class-ppq-admin-questions.php:723
 #: src/bank-editor/components/BankQuestionsPanel.jsx:187
-#: src/editors/QuestionPickerModal.jsx:365
-#: src/question-editor/components/MetadataPanel.jsx:87
+#: src/editors/QuestionPickerModal.jsx:366
+#: src/question-editor/components/MetadataPanel.jsx:88
 msgid "Difficulty"
 msgstr ""
 
@@ -207,7 +211,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1050
 #: includes/admin/class-ppq-admin-categories.php:104
 #: includes/admin/class-ppq-admin-categories.php:238
-#: src/editors/QuestionPickerModal.jsx:383
+#: src/editors/QuestionPickerModal.jsx:384
 msgid "Category"
 msgstr ""
 
@@ -277,8 +281,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-categories.php:321
 #: includes/admin/class-ppq-banks-list-table.php:55
 #: includes/admin/class-ppq-categories-list-table.php:67
-#: src/bank-editor/components/BankEditor.jsx:288
-#: src/quiz-editor/components/SettingsPanel.jsx:277
+#: src/bank-editor/components/BankEditor.jsx:290
+#: src/quiz-editor/components/SettingsPanel.jsx:278
 #: src/settings-panel/components/TemplatesTab.jsx:165
 msgid "Description"
 msgstr ""
@@ -343,7 +347,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:821
 #: includes/admin/class-ppq-admin.php:964
 #: src/ai-generation/utils.js:31
-#: src/editors/QuestionPickerModal.jsx:357
+#: src/editors/QuestionPickerModal.jsx:358
 #: src/question-editor/components/QuestionTypeSelector.jsx:22
 msgid "Multiple Choice"
 msgstr ""
@@ -358,7 +362,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:822
 #: includes/admin/class-ppq-admin.php:965
 #: src/ai-generation/utils.js:32
-#: src/editors/QuestionPickerModal.jsx:358
+#: src/editors/QuestionPickerModal.jsx:359
 #: src/question-editor/components/QuestionTypeSelector.jsx:28
 msgid "Multiple Answer"
 msgstr ""
@@ -373,7 +377,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:823
 #: includes/admin/class-ppq-admin.php:966
 #: src/ai-generation/utils.js:33
-#: src/editors/QuestionPickerModal.jsx:359
+#: src/editors/QuestionPickerModal.jsx:360
 #: src/question-editor/components/QuestionTypeSelector.jsx:34
 msgid "True/False"
 msgstr ""
@@ -396,7 +400,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:829
 #: includes/admin/class-ppq-admin.php:972
 #: src/bank-editor/components/BankQuestionsPanel.jsx:158
-#: src/editors/QuestionPickerModal.jsx:374
+#: src/editors/QuestionPickerModal.jsx:375
 #: src/question-editor/components/MetadataPanel.jsx:24
 #: src/quiz-editor/components/RulesPanel.jsx:91
 #: src/quiz-editor/components/RulesSummary.jsx:91
@@ -411,7 +415,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:830
 #: includes/admin/class-ppq-admin.php:973
 #: src/bank-editor/components/BankQuestionsPanel.jsx:159
-#: src/editors/QuestionPickerModal.jsx:375
+#: src/editors/QuestionPickerModal.jsx:376
 #: src/question-editor/components/MetadataPanel.jsx:29
 #: src/quiz-editor/components/RulesPanel.jsx:92
 #: src/quiz-editor/components/RulesSummary.jsx:92
@@ -427,7 +431,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:831
 #: includes/admin/class-ppq-admin.php:974
 #: src/bank-editor/components/BankQuestionsPanel.jsx:160
-#: src/editors/QuestionPickerModal.jsx:376
+#: src/editors/QuestionPickerModal.jsx:377
 #: src/question-editor/components/MetadataPanel.jsx:34
 #: src/quiz-editor/components/RulesPanel.jsx:93
 #: src/quiz-editor/components/RulesSummary.jsx:93
@@ -444,7 +448,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:975
 #: src/ai-generation/utils.js:45
 #: src/bank-editor/components/BankQuestionsPanel.jsx:161
-#: src/editors/QuestionPickerModal.jsx:377
+#: src/editors/QuestionPickerModal.jsx:378
 #: src/question-editor/components/MetadataPanel.jsx:39
 #: src/quiz-editor/components/RulesPanel.jsx:94
 #: src/quiz-editor/components/RulesSummary.jsx:94
@@ -672,7 +676,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-categories.php:261
 #: includes/admin/class-ppq-banks-list-table.php:54
 #: includes/admin/class-ppq-categories-list-table.php:66
-#: src/bank-editor/components/BankEditor.jsx:266
+#: src/bank-editor/components/BankEditor.jsx:268
 #: src/reports/components/AttemptDetailModal.jsx:305
 #: src/settings-panel/components/TemplatesTab.jsx:158
 msgid "Name"
@@ -726,10 +730,11 @@ msgstr ""
 #: includes/admin/class-ppq-banks-list-table.php:376
 #: includes/admin/class-ppq-categories-list-table.php:69
 #: includes/frontend/class-ppq-quiz-renderer.php:426
-#: src/bank-editor/components/BankEditor.jsx:419
+#: src/bank-editor/components/BankEditor.jsx:421
 #: src/bank-editor/components/BankQuestionsPanel.jsx:336
 #: src/bank-editor/components/BankQuestionsPanel.jsx:349
-#: src/quiz-editor/components/QuizEditor.jsx:681
+#: src/onboarding/tourSteps.js:348
+#: src/quiz-editor/components/QuizEditor.jsx:683
 #: src/reports/components/AttemptDetailModal.jsx:426
 #: src/settings-panel/components/StatusTab.jsx:567
 msgid "Questions"
@@ -750,15 +755,15 @@ msgstr ""
 #: src/ai-generation/components/EditGeneratedQuestionModal.jsx:121
 #: src/ai-generation/components/GeneratedQuestions.jsx:64
 #: src/bank-editor/components/BankEditor.jsx:234
-#: src/bank-editor/components/BankEditor.jsx:399
+#: src/bank-editor/components/BankEditor.jsx:401
 #: src/bank-editor/components/BankQuestionsPanel.jsx:225
-#: src/editors/QuestionPickerModal.jsx:329
-#: src/question-editor/components/QuestionEditor.jsx:440
-#: src/question-editor/components/QuestionEditor.jsx:531
+#: src/editors/QuestionPickerModal.jsx:330
+#: src/question-editor/components/QuestionEditor.jsx:449
+#: src/question-editor/components/QuestionEditor.jsx:548
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:252
-#: src/quiz-editor/components/QuizEditor.jsx:776
-#: src/quiz-editor/components/QuizEditor.jsx:839
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:231
+#: src/quiz-editor/components/QuizEditor.jsx:784
+#: src/quiz-editor/components/QuizEditor.jsx:848
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:233
 #: src/quiz-editor/templates/SaveAsTemplateButton.jsx:114
 #: src/quiz-editor/templates/SaveAsTemplateButton.jsx:135
 #: src/settings-panel/components/TemplatesTab.jsx:217
@@ -886,8 +891,8 @@ msgstr ""
 #: src/bank-editor/components/BankQuestionsPanel.jsx:194
 #: src/dashboard/components/RecentActivity.jsx:132
 #: src/editors/QuestionPickerModal.jsx:265
-#: src/question-editor/components/MetadataPanel.jsx:68
-#: src/quiz-editor/components/SettingsPanel.jsx:298
+#: src/question-editor/components/MetadataPanel.jsx:69
+#: src/quiz-editor/components/SettingsPanel.jsx:299
 #: src/reports/components/RecentAttemptsReport.jsx:241
 #: src/settings-panel/components/IntegrationsTab.jsx:308
 #: src/settings-panel/components/SettingsPage.jsx:113
@@ -921,7 +926,7 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:811
 #: includes/admin/class-ppq-admin-quizzes.php:960
-#: src/question-editor/components/QuestionEditor.jsx:575
+#: src/question-editor/components/QuestionEditor.jsx:593
 msgid "Publish"
 msgstr ""
 
@@ -957,9 +962,9 @@ msgstr ""
 #: includes/admin/class-ppq-admin-questions.php:1028
 #: includes/admin/class-ppq-admin-quizzes.php:1291
 #: includes/admin/class-ppq-admin-quizzes.php:1406
-#: src/editors/QuestionPickerModal.jsx:424
-#: src/question-editor/components/MetadataPanel.jsx:75
-#: src/quiz-editor/components/SettingsPanel.jsx:309
+#: src/editors/QuestionPickerModal.jsx:425
+#: src/question-editor/components/MetadataPanel.jsx:76
+#: src/quiz-editor/components/SettingsPanel.jsx:311
 msgid "Published"
 msgstr ""
 
@@ -969,9 +974,9 @@ msgstr ""
 #: includes/admin/class-ppq-admin-quizzes.php:1405
 #: src/bank-editor/components/BankQuestionsPanel.jsx:199
 #: src/editors/QuestionPickerModal.jsx:276
-#: src/editors/QuestionPickerModal.jsx:425
-#: src/question-editor/components/MetadataPanel.jsx:76
-#: src/quiz-editor/components/SettingsPanel.jsx:308
+#: src/editors/QuestionPickerModal.jsx:426
+#: src/question-editor/components/MetadataPanel.jsx:77
+#: src/quiz-editor/components/SettingsPanel.jsx:310
 msgid "Draft"
 msgstr ""
 
@@ -1042,6 +1047,7 @@ msgstr[1] ""
 #: includes/admin/class-ppq-admin-quizzes.php:294
 #: includes/admin/class-ppq-admin.php:114
 #: includes/admin/class-ppq-admin.php:115
+#: src/onboarding/tourSteps.js:314
 #: src/settings-panel/components/StatusTab.jsx:563
 msgid "Quizzes"
 msgstr ""
@@ -1058,6 +1064,7 @@ msgstr ""
 #: includes/api/class-ppq-rest-controller.php:876
 #: includes/api/class-ppq-rest-controller.php:3214
 #: includes/api/class-ppq-rest-controller.php:3428
+#: includes/api/class-ppq-rest-onboarding-controller.php:103
 #: includes/frontend/class-ppq-ajax-handler.php:118
 #: includes/frontend/class-ppq-quiz-renderer.php:791
 #: includes/frontend/class-ppq-results-renderer.php:122
@@ -1134,7 +1141,7 @@ msgid "Incorrect Feedback:"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-quizzes.php:558
-#: src/quiz-editor/components/QuizEditor.jsx:768
+#: src/quiz-editor/components/QuizEditor.jsx:776
 msgid "Edit Quiz"
 msgstr ""
 
@@ -1210,7 +1217,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-quizzes.php:1292
 #: includes/admin/class-ppq-admin-quizzes.php:1407
 #: src/editors/QuestionPickerModal.jsx:277
-#: src/quiz-editor/components/SettingsPanel.jsx:310
+#: src/quiz-editor/components/SettingsPanel.jsx:312
 msgid "Archived"
 msgstr ""
 
@@ -1825,13 +1832,14 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:164
 #: includes/admin/class-ppq-admin.php:165
 #: includes/frontend/class-ppq-shell.php:473
+#: src/onboarding/tourSteps.js:788
 #: src/reports/components/Reports.jsx:186
 msgid "Reports"
 msgstr ""
 
 #: includes/admin/class-ppq-admin.php:174
 #: includes/admin/class-ppq-admin.php:175
-#: src/quiz-editor/components/QuizEditor.jsx:661
+#: src/quiz-editor/components/QuizEditor.jsx:663
 #: src/settings-panel/components/SettingsPage.jsx:297
 msgid "Settings"
 msgstr ""
@@ -1952,13 +1960,22 @@ msgstr ""
 msgid "No categories found."
 msgstr ""
 
-#: includes/admin/class-ppq-onboarding.php:617
-#: includes/admin/class-ppq-onboarding.php:678
+#: includes/admin/class-ppq-onboarding.php:671
+#: includes/admin/class-ppq-onboarding.php:736
 msgid "Unauthorized access."
 msgstr ""
 
-#: includes/admin/class-ppq-onboarding.php:663
+#: includes/admin/class-ppq-onboarding.php:721
 msgid "Invalid action."
+msgstr ""
+
+#: includes/admin/class-ppq-onboarding.php:927
+#: src/onboarding/components/PausedCard.jsx:26
+msgid "Setup tour"
+msgstr ""
+
+#: includes/admin/class-ppq-onboarding.php:928
+msgid "Nice work. This is what your students see when they finish. Close this tab to go back to the setup tour."
 msgstr ""
 
 #: includes/admin/class-ppq-premium-catalog.php:98
@@ -2176,8 +2193,8 @@ msgid "Site licenses included"
 msgstr ""
 
 #: includes/admin/class-ppq-premium-catalog.php:200
-#: src/quiz-editor/components/SettingsPanel.jsx:507
-#: src/quiz-editor/components/SettingsPanel.jsx:727
+#: src/quiz-editor/components/SettingsPanel.jsx:509
+#: src/quiz-editor/components/SettingsPanel.jsx:729
 #: src/quiz-editor/templates/templateFields.js:91
 #: src/quiz-editor/templates/templateFields.js:94
 msgid "Unlimited"
@@ -2526,7 +2543,7 @@ msgstr ""
 #: includes/admin/class-ppq-upgrade-page.php:91
 #: includes/admin/views/upgrade-page-white-label.php:20
 #: includes/admin/views/upgrade-page.php:262
-#: src/reports/components/Reports.jsx:275
+#: src/reports/components/Reports.jsx:277
 msgid "Upgrade"
 msgstr ""
 
@@ -2927,6 +2944,28 @@ msgstr ""
 msgid "Template not found."
 msgstr ""
 
+#: includes/api/class-ppq-rest-onboarding-controller.php:77
+#: includes/api/class-ppq-rest-onboarding-controller.php:107
+msgid "You do not have permission to do that."
+msgstr ""
+
+#: includes/api/class-ppq-rest-onboarding-controller.php:81
+msgid "You need permission to publish pages to do this."
+msgstr ""
+
+#: includes/api/class-ppq-rest-onboarding-controller.php:111
+msgid "Publish the quiz first, then put it on a page."
+msgstr ""
+
+#: includes/api/class-ppq-rest-onboarding-controller.php:117
+msgid "Add at least one question to the quiz first."
+msgstr ""
+
+#: includes/api/class-ppq-rest-onboarding-controller.php:146
+#: src/onboarding/components/PageModal.jsx:126
+msgid "The page could not be created. Please try again."
+msgstr ""
+
 #: includes/blocks/class-ppq-blocks.php:133
 msgid "Please select a quiz to display."
 msgstr ""
@@ -3115,7 +3154,7 @@ msgid "Question difficulty adapts based on your performance."
 msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:436
-#: src/quiz-editor/components/SettingsPanel.jsx:490
+#: src/quiz-editor/components/SettingsPanel.jsx:492
 #: src/quiz-editor/templates/templateFields.js:117
 #: src/settings-panel/components/StatusTab.jsx:540
 msgid "Time Limit"
@@ -3133,7 +3172,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:452
-#: src/quiz-editor/components/SettingsPanel.jsx:521
+#: src/quiz-editor/components/SettingsPanel.jsx:523
 #: src/quiz-editor/templates/templateFields.js:118
 #: src/reports/components/AttemptDetailModal.jsx:409
 msgid "Passing Score"
@@ -3308,8 +3347,8 @@ msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1043
 #: includes/frontend/class-ppq-shortcodes.php:678
-#: src/onboarding/components/Onboarding.jsx:286
-#: src/onboarding/components/Tooltip.jsx:244
+#: src/onboarding/components/PageModal.jsx:374
+#: src/onboarding/components/Tooltip.jsx:263
 msgid "Next"
 msgstr ""
 
@@ -3473,7 +3512,7 @@ msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1423
 #: src/bank-editor/components/BankEditor.jsx:221
-#: src/dashboard/components/Dashboard.jsx:129
+#: src/dashboard/components/Dashboard.jsx:112
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:336
 #: src/reports/components/Reports.jsx:209
 msgid "Loading..."
@@ -3608,7 +3647,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/frontend/class-ppq-results-renderer.php:802
-#: src/quiz-editor/components/QuizEditor.jsx:691
+#: src/quiz-editor/components/QuizEditor.jsx:693
 msgid "Feedback"
 msgstr ""
 
@@ -4843,7 +4882,7 @@ msgid "You've used all %1$d AI items for this month. Your limit resets on %2$s."
 msgstr ""
 
 #: includes/services/class-ppq-editor-data-service.php:324
-#: src/bank-editor/components/BankEditor.jsx:316
+#: src/bank-editor/components/BankEditor.jsx:318
 msgid "Private: Only you can access this bank. Shared: Teachers in your groups can access this bank."
 msgstr ""
 
@@ -5244,7 +5283,7 @@ msgid "%1$s and %2$s"
 msgstr ""
 
 #: includes/utilities/class-ppq-helpers.php:402
-#: src/quiz-editor/components/SettingsPanel.jsx:975
+#: src/quiz-editor/components/SettingsPanel.jsx:977
 #: src/quiz-editor/templates/templateFields.js:31
 msgid "Never"
 msgstr ""
@@ -5711,7 +5750,7 @@ msgid "Answer %d"
 msgstr ""
 
 #: src/ai-generation/components/EditGeneratedQuestionModal.jsx:117
-#: src/question-editor/components/QuestionEditor.jsx:523
+#: src/question-editor/components/QuestionEditor.jsx:540
 msgid "Edit Question"
 msgstr ""
 
@@ -5720,7 +5759,7 @@ msgid "Save Changes"
 msgstr ""
 
 #: src/ai-generation/components/EditGeneratedQuestionModal.jsx:127
-#: src/question-editor/components/StemEditor.jsx:258
+#: src/question-editor/components/StemEditor.jsx:259
 msgid "Question Text"
 msgstr ""
 
@@ -5988,62 +6027,62 @@ msgstr ""
 msgid "Question Bank"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:243
-#: src/bank-editor/components/BankEditor.jsx:408
+#: src/bank-editor/components/BankEditor.jsx:244
+#: src/bank-editor/components/BankEditor.jsx:410
 #: src/dashboard/components/QuickActions.jsx:45
 msgid "Create Bank"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:244
-#: src/bank-editor/components/BankEditor.jsx:409
+#: src/bank-editor/components/BankEditor.jsx:245
+#: src/bank-editor/components/BankEditor.jsx:411
 msgid "Update Bank"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:249
+#: src/bank-editor/components/BankEditor.jsx:250
 msgid "Back to banks"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:270
+#: src/bank-editor/components/BankEditor.jsx:272
 msgid "Please enter a bank name"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:274
+#: src/bank-editor/components/BankEditor.jsx:276
 msgid "Name cannot exceed 200 characters"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:279
+#: src/bank-editor/components/BankEditor.jsx:281
 msgid "Enter a descriptive name for this question bank"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:293
+#: src/bank-editor/components/BankEditor.jsx:295
 msgid "Optional description of the bank's purpose or contents"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:299
+#: src/bank-editor/components/BankEditor.jsx:301
 msgid "Description cannot exceed 2,000 characters"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:305
+#: src/bank-editor/components/BankEditor.jsx:307
 msgid "Enter description (optional)"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:315
+#: src/bank-editor/components/BankEditor.jsx:317
 msgid "Visibility"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:321
+#: src/bank-editor/components/BankEditor.jsx:323
 msgid "Private - Only Me"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:324
+#: src/bank-editor/components/BankEditor.jsx:326
 msgid "Shared - My Groups"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:391
+#: src/bank-editor/components/BankEditor.jsx:393
 msgid "Delete Bank"
 msgstr ""
 
-#: src/bank-editor/components/BankEditor.jsx:420
+#: src/bank-editor/components/BankEditor.jsx:422
 msgid "Create the bank first, then add questions to it."
 msgstr ""
 
@@ -6160,7 +6199,7 @@ msgstr ""
 msgid "Failed to load dashboard data."
 msgstr ""
 
-#: src/dashboard/components/Dashboard.jsx:102
+#: src/dashboard/components/Dashboard.jsx:85
 msgid "Welcome to PressPrimer Quiz! Here's an overview of recent quiz activity."
 msgstr ""
 
@@ -6264,35 +6303,35 @@ msgstr ""
 msgid "Add Questions"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:328
+#: src/editors/QuestionPickerModal.jsx:329
 msgid "Add Selected"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:335
+#: src/editors/QuestionPickerModal.jsx:336
 msgid "Search questions..."
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:399
+#: src/editors/QuestionPickerModal.jsx:400
 msgid "Bank"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:426
+#: src/editors/QuestionPickerModal.jsx:427
 msgid "All statuses"
 msgstr ""
 
 #. translators: %d: number of selected questions
-#: src/editors/QuestionPickerModal.jsx:439
+#: src/editors/QuestionPickerModal.jsx:440
 #, js-format
 msgid "%d question selected"
 msgid_plural "%d questions selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/editors/QuestionPickerModal.jsx:458
+#: src/editors/QuestionPickerModal.jsx:459
 msgid "Total"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:462
+#: src/editors/QuestionPickerModal.jsx:463
 msgid "No questions available"
 msgstr ""
 
@@ -6300,79 +6339,675 @@ msgstr ""
 msgid "An add-on panel couldn’t be shown."
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:73
-msgid "Create a Question"
+#: src/onboarding/components/CompletionModal.jsx:34
+msgid "You built a quiz, put it on a page, and took it. Where to go next:"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:79
-msgid "Create a Bank"
+#: src/onboarding/components/CompletionModal.jsx:35
+msgid "You built a quiz and put it on a page. Where to go next:"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:85
-msgid "Create a Quiz"
+#: src/onboarding/components/CompletionModal.jsx:41
+msgid "Watch the video tutorials"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:107
-msgid "Get started with:"
+#: src/onboarding/components/CompletionModal.jsx:47
+msgid "Browse the knowledge base"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:133
+#: src/onboarding/components/CompletionModal.jsx:53
+msgid "Build quizzes that draw from question banks"
+msgstr ""
+
+#: src/onboarding/components/CompletionModal.jsx:71
+#: src/onboarding/components/PageModal.jsx:236
+#: src/onboarding/components/Tooltip.jsx:174
+#: src/onboarding/components/WelcomeModal.jsx:85
+msgid "Close the tour"
+msgstr ""
+
+#: src/onboarding/components/CompletionModal.jsx:100
+#: src/shared/components/UpsellPrompt.jsx:57
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: src/onboarding/components/CompletionModal.jsx:115
 msgid "Close Tour"
 msgstr ""
 
-#: src/onboarding/components/Onboarding.jsx:256
-#: src/onboarding/components/Tooltip.jsx:181
-#: src/reports/components/AttemptDetailModal.jsx:287
-#: src/settings-panel/components/TemplatesTab.jsx:389
-msgid "Close"
+#: src/onboarding/components/PageModal.jsx:69
+#: src/settings-panel/components/EmailTab.jsx:62
+msgid "Copied!"
 msgstr ""
 
-#: src/onboarding/components/Onboarding.jsx:272
-#: src/onboarding/components/Tooltip.jsx:203
-msgid "Back"
+#: src/onboarding/components/PageModal.jsx:69
+msgid "Copy"
 msgstr ""
 
-#: src/onboarding/components/Onboarding.jsx:286
-#: src/onboarding/components/Tooltip.jsx:244
-msgid "Finish"
+#: src/onboarding/components/PageModal.jsx:199
+msgid "You can also add quizzes to your course lessons."
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:201
+msgid "How to add a quiz to a lesson"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:211
+msgid "One click makes a published page with your quiz on it, using the PPQ Quiz block. You can edit the page later like any other."
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:212
+msgid "One click makes a published page with your quiz on it, using its shortcode. You can edit the page later like any other."
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:217
+msgid "Your quiz is live"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:218
+msgid "Take it once yourself, so you have a result to look at in the next step."
 msgstr ""
 
 #. translators: 1: current step number, 2: total number of steps
-#: src/onboarding/components/Tooltip.jsx:214
+#: src/onboarding/components/PageModal.jsx:245
+#: src/onboarding/components/Tooltip.jsx:164
 #, js-format
 msgid "Step %1$d of %2$d"
 msgstr ""
 
-#: src/onboarding/components/Tooltip.jsx:227
-msgid "Skip"
+#: src/onboarding/components/PageModal.jsx:273
+msgid "Paste this shortcode into any page or post:"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:88
+#: src/onboarding/components/PageModal.jsx:274
+msgid "Quiz shortcode"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:275
+msgid "In the block editor, add the PPQ Quiz block and choose this quiz."
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:291
+msgid "Creating the page…"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:291
+msgid "Create the page"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:299
+msgid "Quiz page address"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:303
+msgid "To put a quiz on any page later, add the PPQ Quiz block in the page editor."
+msgstr ""
+
+#. translators: %s: the quiz's shortcode, e.g. [pressprimer_quiz id="3"].
+#: src/onboarding/components/PageModal.jsx:306
+#, js-format
+msgid "To put a quiz on any page later, paste its shortcode into the page: %s"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:322
+msgid "Take it now"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:325
+msgid "Opens in a new tab. Close it when you’re done to come back here."
+msgstr ""
+
+#. translators: %s: the attempt's score, e.g. 80%.
+#: src/onboarding/components/PageModal.jsx:341
+#, js-format
+msgid "Your attempt is in: %s"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:344
+msgid "Your attempt is in."
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:350
+msgid "Waiting for your attempt. We'll spot it when you come back to this tab."
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:362
+#: src/onboarding/components/Tooltip.jsx:255
+msgid "Back"
+msgstr ""
+
+#: src/onboarding/components/PageModal.jsx:379
+msgid "I'll take it later"
+msgstr ""
+
+#. translators: 1: current step number, 2: total number of steps, 3: the step's title
+#: src/onboarding/components/PausedCard.jsx:31
+#, js-format
+msgid "Step %1$d of %2$d · %3$s"
+msgstr ""
+
+#: src/onboarding/components/PausedCard.jsx:41
+msgid "Hide the setup tour"
+msgstr ""
+
+#: src/onboarding/components/PausedCard.jsx:47
+msgid "Setup tour paused"
+msgstr ""
+
+#. translators: %s: the plugin's name, e.g. PressPrimer Quiz.
+#: src/onboarding/components/PausedCard.jsx:51
+#, js-format
+msgid "It needs a bigger screen. Open %s on a computer to pick up where you left off."
+msgstr ""
+
+#: src/onboarding/components/ResumedNote.jsx:22
+msgid "Welcome back. You’re picking up where you left off."
+msgstr ""
+
+#: src/onboarding/components/ResumedNote.jsx:25
+msgid "Start over"
+msgstr ""
+
+#: src/onboarding/components/Tooltip.jsx:198
+msgid "What to do"
+msgstr ""
+
+#: src/onboarding/components/Tooltip.jsx:220
+msgid "(done)"
+msgstr ""
+
+#: src/onboarding/components/Tooltip.jsx:239
+msgid "Show me"
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:53
+msgid "In a few minutes you'll write a question, build a quiz around it, put it on a page, and take it yourself, all in your real admin screens. Everything can be changed later."
+msgstr ""
+
+#. translators: %s: AI provider name, e.g. Anthropic.
+#: src/onboarding/components/WelcomeModal.jsx:58
+#, js-format
+msgid "In a few minutes you'll generate questions with %s, build a quiz around them, put it on a page, and take it yourself, all in your real admin screens. Everything can be changed later."
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:61
+msgid "In a few minutes you'll generate questions with AI, build a quiz around them, put it on a page, and take it yourself, all in your real admin screens. Everything can be changed later."
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:66
+msgid "Generate questions"
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:67
+msgid "Write a question"
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:68
+msgid "Build the quiz"
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:69
+#: src/onboarding/tourSteps.js:768
+msgid "Put it on a page"
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:70
+msgid "Take it"
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:71
+msgid "See your result"
+msgstr ""
+
+#. translators: %s: the plugin's name, e.g. PressPrimer Quiz.
+#: src/onboarding/components/WelcomeModal.jsx:115
+#, js-format
+msgid "The setup tour walks you through building a real quiz, and it needs a bigger screen than a phone. Open %s on a computer and it’ll be waiting for you."
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:127
+msgid "Got it"
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:135
+msgid "What you'll do"
+msgstr ""
+
+#: src/onboarding/components/WelcomeModal.jsx:152
 msgid "Let's Go!"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:96
-msgid "Skip Tour"
+#: src/onboarding/components/WelcomeModal.jsx:160
+msgid "Maybe later"
 msgstr ""
 
-#: src/onboarding/components/WelcomeModal.jsx:104
+#: src/onboarding/components/WelcomeModal.jsx:165
 msgid "Don't show this again"
 msgstr ""
 
-#: src/onboarding/tourSteps.js:85
-msgid "Welcome to PressPrimer Quiz!"
+#: src/onboarding/hooks/useOnboarding.js:307
+msgid "Setup tour closed. You can pick it up again from Quick Actions on the Dashboard."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:86
-msgid "Let's take a quick tour to help you get started. We'll show you the key features and how to create your first quiz."
+#: src/onboarding/hooks/useOnboarding.js:309
+msgid "The setup tour won't open by itself again. You can still start it from Quick Actions on the Dashboard."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:93
-msgid "You're Ready!"
+#: src/onboarding/hooks/useOnboarding.js:311
+msgid "Setup tour closed. You can start it any time from Quick Actions on the Dashboard."
 msgstr ""
 
-#: src/onboarding/tourSteps.js:94
-msgid "You've completed the tour! You now know the basics of PressPrimer Quiz. Start by creating some questions, organize them into banks, and build your first quiz."
+#. translators: %s: an admin menu item, e.g. Questions.
+#: src/onboarding/tourSteps.js:195
+#, js-format
+msgid "Click %s in the admin menu"
+msgstr ""
+
+#. translators: 1: the plugin's admin menu name, 2: an item in it, e.g. Questions.
+#: src/onboarding/tourSteps.js:200
+#, js-format
+msgid "Point at %1$s in the admin menu, then click %2$s"
+msgstr ""
+
+#. translators: %s: the plugin's admin menu name.
+#: src/onboarding/tourSteps.js:208
+#, js-format
+msgid "It’s under %s, on the left."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:225
+msgid "Click Add New"
+msgstr ""
+
+#. translators: %s: the screen's heading, e.g. Questions.
+#: src/onboarding/tourSteps.js:229
+#, js-format
+msgid "It’s next to the %s heading."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:230
+msgid "page"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:247
+msgid "Point at it in the list, then click Edit."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:316
+msgid "Open your quiz"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:328
+msgid "Let's build your first quiz"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:336
+msgid "Write one question"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:337
+msgid "Type a question, add at least two answers, and mark the correct one. Then click Save Question."
+msgstr ""
+
+#. translators: %s: the plugin's admin menu name.
+#: src/onboarding/tourSteps.js:341
+#, js-format
+msgid "Questions live under %s in the admin menu. Open the question editor, write one question, and save it."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:350
+msgid "Open your question"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:358
+msgid "Type your question"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:359
+msgid "Click in the Question Text box and type a question."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:367
+msgid "Add at least two answers"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:368
+msgid "Type each answer in its own box."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:377
+msgid "Mark the correct one"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:378
+msgid "Click Correct beside the right answer."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:386
+#: src/onboarding/tourSteps.js:651
+msgid "Change Status to Published"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:387
+msgid "Draft questions can’t be added to quizzes."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:395
+msgid "Click Save Question"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:410
+msgid "Question saved."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:411
+msgid "The tour moves on by itself when you save the question."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:420
+msgid "Create a question bank"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:421
+msgid "A bank holds related questions so you can reuse them across quizzes. Name this one after your course or topic, then click Create Bank."
+msgstr ""
+
+#. translators: %s: the plugin's admin menu name.
+#: src/onboarding/tourSteps.js:425
+#, js-format
+msgid "Question banks live under %s in the admin menu. Start a new bank, name it, and save it."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:432
+msgid "Open your bank"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:440
+msgid "Name the bank"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:441
+msgid "Your course or topic makes a good name."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:452
+msgid "Click Update Bank"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:453
+msgid "Click Create Bank"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:470
+msgid "Bank created."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:471
+msgid "The tour moves on by itself when you create the bank."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:480
+msgid "Generate questions with AI"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:481
+msgid "Paste a paragraph or two from your course and click Generate Questions. Look them over, keep the ones you like, and click Add Selected Questions to Bank."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:482
+msgid "Questions are generated inside your bank. Open it from Question Banks in the admin menu."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:487
+msgid "Click your bank"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:488
+msgid "It’s the one you created."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:499
+msgid "Paste some course text"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:500
+msgid "Copy a paragraph or two from a lesson and paste it into the Source Content box."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:509
+msgid "Click Generate Questions"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:510
+msgid "Writing them can take up to a minute."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:517
+msgid "Select the questions to keep"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:518
+msgid "Tick each one you like, or click Select All."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:527
+msgid "Click Add Selected Questions to Bank"
+msgstr ""
+
+#. translators: %d: number of questions added to the bank.
+#: src/onboarding/tourSteps.js:547
+#, js-format
+msgid "%d question added to your bank."
+msgid_plural "%d questions added to your bank."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/onboarding/tourSteps.js:551
+msgid "The tour moves on by itself when you add questions to the bank."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:553
+msgid "Write a question myself instead"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:555
+msgid "Write a question here instead"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:566
+msgid "Start from a template"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:569
+msgid "Your site's default template is already filled in. Keep it, or apply another."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:570
+msgid "Templates set a quiz’s rules in one step. Standard Graded suits most first quizzes: graded, a few attempts allowed, answers shown after finishing. Click Apply template and choose it."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:571
+msgid "Now build the quiz. Quizzes are in the admin menu too."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:580
+msgid "Click Apply template"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:581
+msgid "A list of templates opens."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:590
+msgid "Choose a template"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:591
+msgid "Choose Standard Graded"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:595
+msgid "It’s under Presets."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:601
+msgid "Click Apply to editor"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:602
+msgid "This fills in the settings. Nothing is saved until you save the quiz."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:620
+msgid "Template applied."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:621
+msgid "The tour moves on by itself when you apply a template."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:623
+msgid "Keep the defaults"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:632
+msgid "Name it and save"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:633
+msgid "Give the quiz a title your students will see, then click Save Quiz."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:634
+msgid "This step is in the quiz editor. Open it from Quizzes in the admin menu."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:642
+msgid "Give it a title"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:643
+msgid "Students see it when they take the quiz."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:652
+msgid "Students can only take a published quiz."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:660
+msgid "Click Save Quiz"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:674
+msgid "Quiz saved."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:675
+msgid "The tour moves on by itself when you save the quiz."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:682
+msgid "Add your questions"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:685
+msgid "Click Add Questions, select the questions you generated, and add them."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:686
+msgid "Click Add Questions, select the question you wrote, and add it."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:687
+msgid "This step is in your quiz. Open it from Quizzes in the admin menu."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:696
+msgid "Open the Questions tab"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:703
+msgid "Click Add Questions"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:704
+msgid "A list of your questions opens."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:712
+msgid "Tick the questions you generated"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:713
+msgid "Tick the question you wrote"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:714
+msgid "The newest questions are at the top."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:731
+msgid "Click Add Selected"
+msgstr ""
+
+#. translators: %d: number of questions in the quiz.
+#: src/onboarding/tourSteps.js:758
+#, js-format
+msgid "Your quiz has %d question."
+msgid_plural "Your quiz has %d questions."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/onboarding/tourSteps.js:761
+msgid "The tour moves on by itself when you add a question."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:777
+msgid "Here's your attempt"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:780
+msgid "Every attempt lands here. Click yours to see the score, each answer, and the time taken."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:781
+msgid "Every attempt lands here. When you take your quiz, yours will be at the top: click it to see the score, each answer, and the time taken."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:784
+msgid "Every attempt lands in Reports. Open yours to see the score, each answer, and the time taken."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:785
+msgid "Every attempt lands in Reports. When you take your quiz, yours will be at the top."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:790
+msgid "Click Recent Attempts"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:791
+msgid "It lists every attempt, newest first."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:804
+msgid "Open your attempt"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:805
+msgid "Open an attempt"
+msgstr ""
+
+#: src/onboarding/tourSteps.js:808
+msgid "Click its row to see the details."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:809
+msgid "Click a row to see the details. Yours will be at the top once you take your quiz."
+msgstr ""
+
+#: src/onboarding/tourSteps.js:826
+msgid "You're all set!"
 msgstr ""
 
 #: src/question-editor/components/AnswerRow.jsx:68
@@ -6411,23 +7046,23 @@ msgstr ""
 msgid "Explain why this answer is correct or incorrect..."
 msgstr ""
 
-#: src/question-editor/components/AnswersList.jsx:163
+#: src/question-editor/components/AnswersList.jsx:164
 msgid "Answer Options"
 msgstr ""
 
-#: src/question-editor/components/AnswersList.jsx:165
+#: src/question-editor/components/AnswersList.jsx:166
 msgid "Add answer choices for students to select. Mark correct answers and optionally add feedback for each option."
 msgstr ""
 
-#: src/question-editor/components/AnswersList.jsx:172
+#: src/question-editor/components/AnswersList.jsx:173
 msgid "answers"
 msgstr ""
 
-#: src/question-editor/components/AnswersList.jsx:180
+#: src/question-editor/components/AnswersList.jsx:181
 msgid "True/False questions have exactly 2 answer options."
 msgstr ""
 
-#: src/question-editor/components/AnswersList.jsx:246
+#: src/question-editor/components/AnswersList.jsx:247
 msgid "Add Answer Option"
 msgstr ""
 
@@ -6561,119 +7196,119 @@ msgstr ""
 msgid "Configure status, difficulty, expected time, and point value for this question"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:71
+#: src/question-editor/components/MetadataPanel.jsx:72
 msgid "Draft questions aren't drawn by dynamic quiz rules. You can still add them to a quiz by hand."
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:88
+#: src/question-editor/components/MetadataPanel.jsx:89
 msgid "Set the difficulty level to help categorize questions (optional)"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:96
+#: src/question-editor/components/MetadataPanel.jsx:97
 msgid "Choose a Difficulty"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:122
+#: src/question-editor/components/MetadataPanel.jsx:123
 msgid "Expected Time (seconds)"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:123
+#: src/question-editor/components/MetadataPanel.jsx:124
 msgid "Set to 0 for no expected time, or specify seconds. This value is only used in reporting to compare expected to actual time and is not shown to the user."
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:134
+#: src/question-editor/components/MetadataPanel.jsx:135
 msgid "0 = No expected time"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:135
+#: src/question-editor/components/MetadataPanel.jsx:136
 msgid "sec"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:145
+#: src/question-editor/components/MetadataPanel.jsx:146
 #: src/quiz-editor/components/QuestionsPanel.jsx:269
 msgid "Points"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:146
+#: src/question-editor/components/MetadataPanel.jsx:147
 msgid "How many points is this question worth?"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:152
+#: src/question-editor/components/MetadataPanel.jsx:153
 msgid "Please set point value"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:158
+#: src/question-editor/components/MetadataPanel.jsx:159
 msgid "Points must be positive"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:169
+#: src/question-editor/components/MetadataPanel.jsx:170
 msgid "e.g., 1"
 msgstr ""
 
-#: src/question-editor/components/MetadataPanel.jsx:174
+#: src/question-editor/components/MetadataPanel.jsx:175
 msgid "Use fractions like 0.5 or 1.5 for weighted scoring"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:189
+#: src/question-editor/components/QuestionEditor.jsx:197
 msgid "Please add at least 2 answer options."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:195
+#: src/question-editor/components/QuestionEditor.jsx:203
 msgid "Please mark at least one answer as correct."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:201
+#: src/question-editor/components/QuestionEditor.jsx:209
 msgid "Multiple Choice and True/False questions can only have one correct answer."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:238
+#: src/question-editor/components/QuestionEditor.jsx:246
 msgid "Question saved successfully!"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:268
+#: src/question-editor/components/QuestionEditor.jsx:276
 msgid "Failed to save question."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:286
-#: src/quiz-editor/components/QuizEditor.jsx:523
+#: src/question-editor/components/QuestionEditor.jsx:294
+#: src/quiz-editor/components/QuizEditor.jsx:525
 msgid "Are you sure you want to cancel? Any unsaved changes will be lost."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:432
-#: src/question-editor/components/QuestionEditor.jsx:540
+#: src/question-editor/components/QuestionEditor.jsx:441
+#: src/question-editor/components/QuestionEditor.jsx:558
 msgid "Save Question"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:454
+#: src/question-editor/components/QuestionEditor.jsx:463
 msgid "Editor"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:493
+#: src/question-editor/components/QuestionEditor.jsx:510
 msgid "Loading question..."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:522
+#: src/question-editor/components/QuestionEditor.jsx:539
 msgid "Create New Question"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:546
+#: src/question-editor/components/QuestionEditor.jsx:564
 msgid "Question Editor Guide"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:550
+#: src/question-editor/components/QuestionEditor.jsx:568
 msgid "Create engaging questions for your quizzes. All fields marked with * are required."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:553
-#: src/quiz-editor/components/QuizEditor.jsx:800
+#: src/question-editor/components/QuestionEditor.jsx:571
+#: src/quiz-editor/components/QuizEditor.jsx:809
 msgid "Pro Tip:"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:553
+#: src/question-editor/components/QuestionEditor.jsx:571
 msgid "Use the feedback fields to provide helpful explanations that guide students' learning."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:567
+#: src/question-editor/components/QuestionEditor.jsx:585
 msgid "This question is a draft. Dynamic quizzes won't draw it until you publish it."
 msgstr ""
 
@@ -6702,7 +7337,7 @@ msgstr ""
 msgid "Insert image"
 msgstr ""
 
-#: src/question-editor/components/StemEditor.jsx:260
+#: src/question-editor/components/StemEditor.jsx:261
 msgid "Enter the main question text. You can use the formatting tools to add emphasis, lists, links, or images."
 msgstr ""
 
@@ -7011,8 +7646,8 @@ msgstr ""
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:406
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:428
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:450
-#: src/quiz-editor/components/SettingsPanel.jsx:779
-#: src/quiz-editor/components/SettingsPanel.jsx:945
+#: src/quiz-editor/components/SettingsPanel.jsx:781
+#: src/quiz-editor/components/SettingsPanel.jsx:947
 #: src/quiz-editor/templates/templateFields.js:36
 #: src/quiz-editor/templates/templateFields.js:42
 #: src/quiz-editor/templates/templateFields.js:99
@@ -7202,63 +7837,63 @@ msgstr ""
 msgid "No questions added yet. Click \"Add Questions\" to get started."
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:306
-#: src/quiz-editor/components/QuizEditor.jsx:586
+#: src/quiz-editor/components/QuizEditor.jsx:308
+#: src/quiz-editor/components/QuizEditor.jsx:588
 msgid "Quiz saved successfully!"
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:332
-#: src/quiz-editor/components/QuizEditor.jsx:594
+#: src/quiz-editor/components/QuizEditor.jsx:334
+#: src/quiz-editor/components/QuizEditor.jsx:596
 msgid "Failed to save quiz."
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:441
+#: src/quiz-editor/components/QuizEditor.jsx:443
 msgid "Template applied. Review the settings and save the quiz to keep them."
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:591
+#: src/quiz-editor/components/QuizEditor.jsx:593
 msgid "Please fill in all required fields in Settings."
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:666
+#: src/quiz-editor/components/QuizEditor.jsx:668
 msgid "Premium Settings"
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:681
+#: src/quiz-editor/components/QuizEditor.jsx:683
 msgid "Rules"
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:686
+#: src/quiz-editor/components/QuizEditor.jsx:688
 msgid "Branching"
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:724
+#: src/quiz-editor/components/QuizEditor.jsx:732
 msgid "Saving quiz..."
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:724
+#: src/quiz-editor/components/QuizEditor.jsx:732
 msgid "Loading quiz..."
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:767
+#: src/quiz-editor/components/QuizEditor.jsx:775
 msgid "Create New Quiz"
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:785
-#: src/quiz-editor/components/QuizEditor.jsx:848
-#: src/quiz-editor/components/SettingsPanel.jsx:1273
+#: src/quiz-editor/components/QuizEditor.jsx:794
+#: src/quiz-editor/components/QuizEditor.jsx:858
+#: src/quiz-editor/components/SettingsPanel.jsx:1275
 msgid "Save Quiz"
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:791
+#: src/quiz-editor/components/QuizEditor.jsx:800
 msgid "Quiz Editor Guide"
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:795
+#: src/quiz-editor/components/QuizEditor.jsx:804
 msgid "Create engaging quizzes for your students. Configure settings, add questions or rules, and customize the experience."
 msgstr ""
 
-#: src/quiz-editor/components/QuizEditor.jsx:800
+#: src/quiz-editor/components/QuizEditor.jsx:809
 msgid "Use Fixed mode to select specific questions (same for everyone), or Dynamic mode with rules to randomly select from question banks (different for each student)."
 msgstr ""
 
@@ -7464,28 +8099,28 @@ msgid "Basic Information"
 msgstr ""
 
 #: src/quiz-editor/components/SettingsPanel.jsx:47
-#: src/quiz-editor/components/SettingsPanel.jsx:347
+#: src/quiz-editor/components/SettingsPanel.jsx:349
 msgid "Question Generation"
 msgstr ""
 
 #: src/quiz-editor/components/SettingsPanel.jsx:48
-#: src/quiz-editor/components/SettingsPanel.jsx:418
+#: src/quiz-editor/components/SettingsPanel.jsx:420
 msgid "Quiz Behavior"
 msgstr ""
 
 #: src/quiz-editor/components/SettingsPanel.jsx:49
-#: src/quiz-editor/components/SettingsPanel.jsx:549
+#: src/quiz-editor/components/SettingsPanel.jsx:551
 #: src/settings-panel/components/GeneralTab.jsx:299
 msgid "Scoring"
 msgstr ""
 
 #: src/quiz-editor/components/SettingsPanel.jsx:50
-#: src/quiz-editor/components/SettingsPanel.jsx:640
+#: src/quiz-editor/components/SettingsPanel.jsx:642
 msgid "Navigation & Attempts"
 msgstr ""
 
 #: src/quiz-editor/components/SettingsPanel.jsx:51
-#: src/quiz-editor/components/SettingsPanel.jsx:819
+#: src/quiz-editor/components/SettingsPanel.jsx:821
 msgid "Display & Presentation"
 msgstr ""
 
@@ -7663,41 +8298,41 @@ msgstr ""
 msgid "Enter a clear, descriptive title that students will see"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:265
+#: src/quiz-editor/components/SettingsPanel.jsx:266
 msgid "Please enter a quiz title"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:268
+#: src/quiz-editor/components/SettingsPanel.jsx:269
 msgid "e.g., \"Chapter 5 Assessment\" or \"Final Exam\""
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:278
+#: src/quiz-editor/components/SettingsPanel.jsx:279
 msgid "Optional instructions or context shown to students before they start"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:287
+#: src/quiz-editor/components/SettingsPanel.jsx:288
 msgid "Enter instructions, learning objectives, or any context students need..."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:299
+#: src/quiz-editor/components/SettingsPanel.jsx:300
 msgid "Draft = work in progress (only you can see) • Published = visible to students • Archived = hidden but preserved"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:314
+#: src/quiz-editor/components/SettingsPanel.jsx:316
 msgid "Draft for editing, Published for students, Archived to hide"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:321
+#: src/quiz-editor/components/SettingsPanel.jsx:323
 #: src/quiz-editor/templates/templateFields.js:131
 #: src/settings-panel/components/StatusTab.jsx:516
 msgid "Theme"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:322
+#: src/quiz-editor/components/SettingsPanel.jsx:324
 msgid "Visual style for the quiz interface"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:330
+#: src/quiz-editor/components/SettingsPanel.jsx:332
 #: src/quiz-editor/templates/templateFields.js:47
 #: src/quiz-editor/templates/templateFields.js:62
 #: src/quiz-editor/templates/templateFields.js:73
@@ -7711,451 +8346,451 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:331
+#: src/quiz-editor/components/SettingsPanel.jsx:333
 #: src/quiz-editor/templates/templateFields.js:48
 #: src/settings-panel/components/AppearanceTab.jsx:378
 msgid "Modern"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:332
+#: src/quiz-editor/components/SettingsPanel.jsx:334
 #: src/quiz-editor/templates/templateFields.js:49
 #: src/settings-panel/components/AppearanceTab.jsx:379
 msgid "Minimal"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:349
+#: src/quiz-editor/components/SettingsPanel.jsx:351
 msgid "Choose how questions are selected for each quiz attempt"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:374
+#: src/quiz-editor/components/SettingsPanel.jsx:376
 msgid "Fixed Questions"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:377
+#: src/quiz-editor/components/SettingsPanel.jsx:379
 msgid "Manually select specific questions - same for every student"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:397
+#: src/quiz-editor/components/SettingsPanel.jsx:399
 msgid "Dynamic Rules"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:400
+#: src/quiz-editor/components/SettingsPanel.jsx:402
 msgid "Define rules to randomly select questions from banks - different for each student"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:420
+#: src/quiz-editor/components/SettingsPanel.jsx:422
 msgid "Configure how the quiz behaves and how students interact with it"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:430
+#: src/quiz-editor/components/SettingsPanel.jsx:432
 msgid "Practice Quiz"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:431
+#: src/quiz-editor/components/SettingsPanel.jsx:433
 msgid "Untimed, unlimited attempts, immediate feedback. Attempts are excluded from grade reports."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:438
+#: src/quiz-editor/components/SettingsPanel.jsx:440
 msgid "Practice attempts always run tutorial-style with no timer and unlimited retakes — the mode, time limit, and attempt settings below are kept but not used. Students see a Practice badge while taking the quiz, and the results page notes that no grade was recorded."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:448
+#: src/quiz-editor/components/SettingsPanel.jsx:450
 #: src/quiz-editor/templates/templateFields.js:116
 msgid "Quiz Mode"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:449
+#: src/quiz-editor/components/SettingsPanel.jsx:451
 msgid "Controls when students receive feedback on their answers"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:462
+#: src/quiz-editor/components/SettingsPanel.jsx:464
 #: src/quiz-editor/templates/templateFields.js:23
 msgid "Tutorial Mode"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:465
+#: src/quiz-editor/components/SettingsPanel.jsx:467
 msgid "Show feedback immediately after each question - best for learning"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:472
+#: src/quiz-editor/components/SettingsPanel.jsx:474
 #: src/quiz-editor/templates/templateFields.js:24
 msgid "Test Mode"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:475
+#: src/quiz-editor/components/SettingsPanel.jsx:477
 msgid "Show feedback only after submission - best for assessments"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:491
+#: src/quiz-editor/components/SettingsPanel.jsx:493
 msgid "Set a time limit in minutes, or leave empty for unlimited time"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:510
-#: src/quiz-editor/components/SettingsPanel.jsx:752
+#: src/quiz-editor/components/SettingsPanel.jsx:512
+#: src/quiz-editor/components/SettingsPanel.jsx:754
 msgid "min"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:514
+#: src/quiz-editor/components/SettingsPanel.jsx:516
 msgid "Leave empty for no time limit"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:522
+#: src/quiz-editor/components/SettingsPanel.jsx:524
 msgid "Percentage needed to pass - affects pass/fail status"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:551
+#: src/quiz-editor/components/SettingsPanel.jsx:553
 msgid "How multiple-answer questions are scored for this quiz"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:559
+#: src/quiz-editor/components/SettingsPanel.jsx:561
 msgid "Choose how multiple-answer (MA) questions are scored. Single-answer (MC, true/false) questions are always all-or-nothing."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:562
+#: src/quiz-editor/components/SettingsPanel.jsx:564
 msgid "Examples below assume a question worth 1 point where 3 of the answer options are marked correct."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:599
+#: src/quiz-editor/components/SettingsPanel.jsx:601
 msgid "Site Default"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:615
+#: src/quiz-editor/components/SettingsPanel.jsx:617
 msgid "EXAMPLE"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:642
+#: src/quiz-editor/components/SettingsPanel.jsx:644
 msgid "Control how students navigate the quiz and retry limits"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:652
+#: src/quiz-editor/components/SettingsPanel.jsx:654
 msgid "Navigation Options"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:656
+#: src/quiz-editor/components/SettingsPanel.jsx:658
 #: src/quiz-editor/templates/templateFields.js:119
 msgid "Allow Skip Questions"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:657
+#: src/quiz-editor/components/SettingsPanel.jsx:659
 msgid "Students can leave questions unanswered and continue"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:671
+#: src/quiz-editor/components/SettingsPanel.jsx:673
 #: src/quiz-editor/templates/templateFields.js:120
 msgid "Allow Backward Navigation"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:672
+#: src/quiz-editor/components/SettingsPanel.jsx:674
 msgid "Students can go back to previous questions"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:692
+#: src/quiz-editor/components/SettingsPanel.jsx:694
 #: src/quiz-editor/templates/templateFields.js:121
 msgid "Allow Resume"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:693
+#: src/quiz-editor/components/SettingsPanel.jsx:695
 msgid "Students can save progress and continue later"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:708
+#: src/quiz-editor/components/SettingsPanel.jsx:710
 msgid "Attempt Limits"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:712
+#: src/quiz-editor/components/SettingsPanel.jsx:714
 #: src/quiz-editor/templates/templateFields.js:122
 msgid "Maximum Attempts"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:713
+#: src/quiz-editor/components/SettingsPanel.jsx:715
 msgid "How many times a student can take this quiz (empty = unlimited)"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:731
+#: src/quiz-editor/components/SettingsPanel.jsx:733
 msgid "Empty for unlimited attempts"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:736
+#: src/quiz-editor/components/SettingsPanel.jsx:738
 #: src/quiz-editor/templates/templateFields.js:123
 msgid "Delay Between Attempts"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:737
+#: src/quiz-editor/components/SettingsPanel.jsx:739
 msgid "Minimum time (in minutes) students must wait between attempts"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:762
+#: src/quiz-editor/components/SettingsPanel.jsx:764
 msgid "Access Control"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:766
+#: src/quiz-editor/components/SettingsPanel.jsx:768
 #: src/quiz-editor/templates/templateFields.js:132
 msgid "Access Mode"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:767
+#: src/quiz-editor/components/SettingsPanel.jsx:769
 msgid "Control whether guests can take this quiz or if login is required"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:780
+#: src/quiz-editor/components/SettingsPanel.jsx:782
 #: src/quiz-editor/templates/templateFields.js:37
 msgid "Allow Guests (Email Optional)"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:781
+#: src/quiz-editor/components/SettingsPanel.jsx:783
 #: src/quiz-editor/templates/templateFields.js:38
 msgid "Allow Guests (Email Required)"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:782
+#: src/quiz-editor/components/SettingsPanel.jsx:784
 #: src/quiz-editor/templates/templateFields.js:39
 msgid "Require Login"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:787
+#: src/quiz-editor/components/SettingsPanel.jsx:789
 msgid "Override the global access setting for this specific quiz"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:794
+#: src/quiz-editor/components/SettingsPanel.jsx:796
 #: src/quiz-editor/templates/templateFields.js:133
 msgid "Custom Login Message"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:795
+#: src/quiz-editor/components/SettingsPanel.jsx:797
 msgid "Message shown when login is required. Leave empty to use the global default."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:804
+#: src/quiz-editor/components/SettingsPanel.jsx:806
 msgid "Leave empty to use global default message"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:821
+#: src/quiz-editor/components/SettingsPanel.jsx:823
 msgid "Control how questions and answers are displayed to students"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:831
+#: src/quiz-editor/components/SettingsPanel.jsx:833
 msgid "Randomization"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:835
+#: src/quiz-editor/components/SettingsPanel.jsx:837
 #: src/quiz-editor/templates/templateFields.js:124
 msgid "Randomize Question Order"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:836
+#: src/quiz-editor/components/SettingsPanel.jsx:838
 msgid "Shuffle the order of questions for each attempt"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:856
+#: src/quiz-editor/components/SettingsPanel.jsx:858
 #: src/quiz-editor/templates/templateFields.js:125
 msgid "Randomize Answer Options"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:857
+#: src/quiz-editor/components/SettingsPanel.jsx:859
 msgid "Shuffle answer choices within each question"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:871
+#: src/quiz-editor/components/SettingsPanel.jsx:873
 #: src/quiz-editor/templates/templateFields.js:130
 msgid "Show Points Per Question"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:872
+#: src/quiz-editor/components/SettingsPanel.jsx:874
 msgid "Display point values on each question during the quiz and on the results page"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:886
+#: src/quiz-editor/components/SettingsPanel.jsx:888
 #: src/settings-panel/components/AppearanceTab.jsx:586
 msgid "Layout"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:890
+#: src/quiz-editor/components/SettingsPanel.jsx:892
 #: src/quiz-editor/templates/templateFields.js:126
 msgid "Page Mode"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:891
+#: src/quiz-editor/components/SettingsPanel.jsx:893
 msgid "Show all questions on one page or paginate them"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:901
-#: src/quiz-editor/components/SettingsPanel.jsx:907
+#: src/quiz-editor/components/SettingsPanel.jsx:903
+#: src/quiz-editor/components/SettingsPanel.jsx:909
 #: src/quiz-editor/templates/templateFields.js:27
 msgid "Single Page"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:902
-#: src/quiz-editor/components/SettingsPanel.jsx:908
+#: src/quiz-editor/components/SettingsPanel.jsx:904
+#: src/quiz-editor/components/SettingsPanel.jsx:910
 #: src/quiz-editor/templates/templateFields.js:28
 msgid "Paginated"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:915
+#: src/quiz-editor/components/SettingsPanel.jsx:917
 #: src/quiz-editor/templates/templateFields.js:127
 msgid "Questions Per Page"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:916
+#: src/quiz-editor/components/SettingsPanel.jsx:918
 msgid "For paginated mode - how many questions to show per page"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:933
+#: src/quiz-editor/components/SettingsPanel.jsx:935
 #: src/quiz-editor/templates/templateFields.js:135
 #: src/settings-panel/components/AppearanceTab.jsx:597
 msgid "Display Density"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:934
+#: src/quiz-editor/components/SettingsPanel.jsx:936
 msgid "Control spacing and visual density of the quiz interface"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:946
+#: src/quiz-editor/components/SettingsPanel.jsx:948
 #: src/quiz-editor/templates/templateFields.js:43
 #: src/settings-panel/components/AppearanceTab.jsx:607
 msgid "Standard"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:947
+#: src/quiz-editor/components/SettingsPanel.jsx:949
 #: src/quiz-editor/templates/templateFields.js:44
 #: src/settings-panel/components/AppearanceTab.jsx:611
 msgid "Condensed"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:962
+#: src/quiz-editor/components/SettingsPanel.jsx:964
 #: src/quiz-editor/templates/templateFields.js:128
 msgid "Show Correct Answers"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:963
+#: src/quiz-editor/components/SettingsPanel.jsx:965
 msgid "Control when students can see the correct answers"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:976
+#: src/quiz-editor/components/SettingsPanel.jsx:978
 #: src/quiz-editor/templates/templateFields.js:32
 msgid "After Submit"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:977
+#: src/quiz-editor/components/SettingsPanel.jsx:979
 #: src/quiz-editor/templates/templateFields.js:33
 msgid "After Passing"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:982
+#: src/quiz-editor/components/SettingsPanel.jsx:984
 msgid "When students can view correct answers"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:989
+#: src/quiz-editor/components/SettingsPanel.jsx:991
 #: src/quiz-editor/templates/templateFields.js:129
 msgid "Enable Confidence Rating"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:990
+#: src/quiz-editor/components/SettingsPanel.jsx:992
 msgid "Ask students to rate their confidence on each answer"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1002
+#: src/quiz-editor/components/SettingsPanel.jsx:1004
 msgid "Helps identify knowledge gaps"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1012
+#: src/quiz-editor/components/SettingsPanel.jsx:1014
 msgid "Question Pool"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1014
+#: src/quiz-editor/components/SettingsPanel.jsx:1016
 msgid "Randomly select a subset of questions for each attempt"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1031
+#: src/quiz-editor/components/SettingsPanel.jsx:1033
 msgid "Add questions to enable pooling."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1043
+#: src/quiz-editor/components/SettingsPanel.jsx:1045
 #: src/quiz-editor/templates/templateFields.js:137
 msgid "Limit Questions Per Attempt"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1044
+#: src/quiz-editor/components/SettingsPanel.jsx:1046
 msgid "When enabled, each attempt randomly selects a subset of questions from the full pool"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1061
+#: src/quiz-editor/components/SettingsPanel.jsx:1063
 #: src/quiz-editor/templates/templateFields.js:138
 msgid "Questions Per Attempt"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1062
+#: src/quiz-editor/components/SettingsPanel.jsx:1064
 msgid "How many questions to randomly draw from the pool for each attempt"
 msgstr ""
 
 #. translators: %d: pool size
-#: src/quiz-editor/components/SettingsPanel.jsx:1075
+#: src/quiz-editor/components/SettingsPanel.jsx:1077
 #, js-format
 msgid "Cannot exceed pool size (%d)."
 msgstr ""
 
 #. translators: %d: total number of questions in pool
-#: src/quiz-editor/components/SettingsPanel.jsx:1099
+#: src/quiz-editor/components/SettingsPanel.jsx:1101
 #, js-format
 msgid "From a pool of %d available questions"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1102
+#: src/quiz-editor/components/SettingsPanel.jsx:1104
 msgid "Save quiz and add questions to see pool size"
 msgstr ""
 
 #. translators: 1: number of questions, 2: pass percentage, 3: number of correct answers needed
-#: src/quiz-editor/components/SettingsPanel.jsx:1116
+#: src/quiz-editor/components/SettingsPanel.jsx:1118
 #, js-format
 msgid "With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answers to pass."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1128
+#: src/quiz-editor/components/SettingsPanel.jsx:1130
 msgid "Each attempt randomly selects from the full pool. Students may see different questions on retakes."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1142
+#: src/quiz-editor/components/SettingsPanel.jsx:1144
 msgid "Prefer Unseen Questions"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1143
+#: src/quiz-editor/components/SettingsPanel.jsx:1145
 msgid "When questions are selected for each attempt, prefer ones the student has not seen before, then the least recently seen. Applies to logged-in students only."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1161
+#: src/quiz-editor/components/SettingsPanel.jsx:1163
 #: src/quiz-editor/templates/templateFields.js:136
 msgid "Maximum Answers Per Question"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1162
+#: src/quiz-editor/components/SettingsPanel.jsx:1164
 msgid "Limit how many answer options each question shows per attempt. Correct answers are always included; remaining slots are filled with random distractors. Different attempts may see different subsets. If the number exceeds the available answers for a question, all answers will be shown."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1175
+#: src/quiz-editor/components/SettingsPanel.jsx:1177
 #: src/quiz-editor/templates/templateFields.js:136
 msgid "All answers"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1179
+#: src/quiz-editor/components/SettingsPanel.jsx:1181
 msgid "Leave empty to show all answers. Range: 2 to 8."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1199
+#: src/quiz-editor/components/SettingsPanel.jsx:1201
 msgid "Quiz-Level Display Defaults"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1202
+#: src/quiz-editor/components/SettingsPanel.jsx:1204
 msgid "Toggle which sections appear by default on the Start and Results pages for this quiz. Block and shortcode attributes can override these per instance."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1233
+#: src/quiz-editor/components/SettingsPanel.jsx:1235
 msgid "Reset to defaults"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1243
+#: src/quiz-editor/components/SettingsPanel.jsx:1245
 msgid "Settings sections"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1248
+#: src/quiz-editor/components/SettingsPanel.jsx:1250
 msgid "Table of Contents"
 msgstr ""
 
@@ -8195,42 +8830,42 @@ msgstr ""
 msgid "No templates available"
 msgstr ""
 
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:213
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:214
 msgid "Apply template"
 msgstr ""
 
 #. translators: %s: template name.
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:223
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:225
 #, js-format
 msgid "Apply “%s”?"
 msgstr ""
 
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:230
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:232
 msgid "Apply to editor"
 msgstr ""
 
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:240
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:242
 msgid "This template matches the current settings — nothing will change."
 msgstr ""
 
 #. translators: %d: number of settings that will change.
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:247
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:249
 #, js-format
 msgid "This will change %d setting in the editor. Nothing is saved until you save the quiz."
 msgid_plural "This will change %d settings in the editor. Nothing is saved until you save the quiz."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:255
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:257
 msgid "This template changes no editable settings here. Nothing is saved until you save the quiz."
 msgstr ""
 
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:283
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:285
 msgid "Skipped:"
 msgstr ""
 
 #. translators: %s: reason the setting was skipped.
-#: src/quiz-editor/templates/ApplyTemplateButton.jsx:292
+#: src/quiz-editor/templates/ApplyTemplateButton.jsx:294
 #, js-format
 msgid "skipped (%s)"
 msgstr ""
@@ -8375,6 +9010,11 @@ msgstr ""
 
 #: src/reports/components/AttemptDetailModal.jsx:280
 msgid "Attempt Details"
+msgstr ""
+
+#: src/reports/components/AttemptDetailModal.jsx:287
+#: src/settings-panel/components/TemplatesTab.jsx:389
+msgid "Close"
 msgstr ""
 
 #: src/reports/components/AttemptDetailModal.jsx:298
@@ -8549,18 +9189,18 @@ msgid "Available Reports"
 msgstr ""
 
 #. translators: %s: premium tier name (Educator, School, or Enterprise).
-#: src/reports/components/Reports.jsx:246
+#: src/reports/components/Reports.jsx:248
 #, js-format
 msgid "Available in the %s add-on"
 msgstr ""
 
 #. translators: %s: premium tier name (Educator, School, or Enterprise).
-#: src/reports/components/Reports.jsx:263
+#: src/reports/components/Reports.jsx:265
 #, js-format
 msgid "Requires the %s add-on."
 msgstr ""
 
-#: src/reports/components/Reports.jsx:266
+#: src/reports/components/Reports.jsx:268
 msgid "Requires a premium add-on."
 msgstr ""
 
@@ -9149,10 +9789,6 @@ msgstr ""
 
 #: src/settings-panel/components/DataToolsTab.jsx:592
 msgid "No reset operations yet."
-msgstr ""
-
-#: src/settings-panel/components/EmailTab.jsx:62
-msgid "Copied!"
 msgstr ""
 
 #: src/settings-panel/components/EmailTab.jsx:64
@@ -10098,10 +10734,6 @@ msgstr ""
 
 #: src/shared/components/ExportCsvButton.jsx:73
 msgid "Export CSV"
-msgstr ""
-
-#: src/shared/components/UpsellPrompt.jsx:57
-msgid "(opens in a new tab)"
 msgstr ""
 
 #: src/utils/ConsentBadge.jsx:34

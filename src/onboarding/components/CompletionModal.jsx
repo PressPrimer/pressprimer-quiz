@@ -1,140 +1,121 @@
 /**
  * Completion Modal Component
  *
- * Final modal shown when the tour is complete.
+ * The tour's finish: a celebration, and where to go next: the video
+ * tutorials, the knowledge base, and question banks (knowledge base links
+ * tagged utm_campaign=onboarding). The X, Close Tour and Escape finish it.
  *
  * @package PressPrimer_Quiz
  * @since 1.0.0
  */
 
-import { useEffect, useRef } from '@wordpress/element';
+import { useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, Row, Col } from 'antd';
-import {
-	CheckCircleOutlined,
-	PlusOutlined,
-	QuestionCircleOutlined,
-	FolderAddOutlined,
-} from '@ant-design/icons';
+import { Button } from 'antd';
+import { CheckCircleFilled, CloseOutlined, DatabaseOutlined, ExportOutlined, ReadOutlined, YoutubeOutlined } from '@ant-design/icons';
+import TourModal from './TourModal';
+import Confetti from './Confetti';
 
 /**
  * CompletionModal Component
  *
- * @param {Object} props Component props
- * @param {string} props.title Modal title
- * @param {string} props.content Modal content
+ * @param {Object}   props            Component props
+ * @param {string}   props.title      Modal title
+ * @param {Object}   props.run        Run record (attempt_id says whether they took it)
  * @param {Function} props.onComplete Complete tour callback
- * @param {Object} props.urls Admin page URLs
  */
-const CompletionModal = ({ title, content, onComplete, urls = {} }) => {
-	const modalRef = useRef(null);
+const CompletionModal = ({ title, run = {}, onComplete }) => {
+	const data = window.pressprimerQuizOnboardingData || {};
+	const links = data.links || {};
+	const mascotUrl = data.mascots?.celebrate || '';
 	const completeButtonRef = useRef(null);
 
-	// Focus management
-	useEffect(() => {
-		if (completeButtonRef.current) {
-			completeButtonRef.current.focus();
-		}
+	const content = run.attempt_id
+		? __('You built a quiz, put it on a page, and took it. Where to go next:', 'pressprimer-quiz')
+		: __('You built a quiz and put it on a page. Where to go next:', 'pressprimer-quiz');
 
-		document.body.style.overflow = 'hidden';
-
-		return () => {
-			document.body.style.overflow = '';
-		};
-	}, []);
-
-	/**
-	 * Handle quick action click - complete tour then navigate
-	 */
-	const handleQuickAction = (href) => {
-		onComplete();
-		// Small delay to ensure state is saved before navigation
-		setTimeout(() => {
-			window.location.href = href;
-		}, 100);
-	};
-
-	// Handle escape key
-	useEffect(() => {
-		const handleKeyDown = (e) => {
-			if (e.key === 'Escape') {
-				onComplete();
-			}
-		};
-
-		document.addEventListener('keydown', handleKeyDown);
-		return () => document.removeEventListener('keydown', handleKeyDown);
-	}, [onComplete]);
-
-	const quickActions = [
+	const nextSteps = [
 		{
-			key: 'create-question',
-			icon: <QuestionCircleOutlined />,
-			label: __('Create a Question', 'pressprimer-quiz'),
-			href: urls.questions ? `${urls.questions}&action=new` : 'admin.php?page=pressprimer-quiz-questions&action=new',
+			key: 'videos',
+			icon: <YoutubeOutlined />,
+			label: __('Watch the video tutorials', 'pressprimer-quiz'),
+			url: links.videos,
 		},
 		{
-			key: 'create-bank',
-			icon: <FolderAddOutlined />,
-			label: __('Create a Bank', 'pressprimer-quiz'),
-			href: urls.banks ? `${urls.banks}&action=new` : 'admin.php?page=pressprimer-quiz-banks&action=new',
+			key: 'kb',
+			icon: <ReadOutlined />,
+			label: __('Browse the knowledge base', 'pressprimer-quiz'),
+			url: links.kb,
 		},
 		{
-			key: 'create-quiz',
-			icon: <PlusOutlined />,
-			label: __('Create a Quiz', 'pressprimer-quiz'),
-			href: urls.quizzes ? `${urls.quizzes}&action=new` : 'admin.php?page=pressprimer-quiz-quizzes&action=new',
+			key: 'banks',
+			icon: <DatabaseOutlined />,
+			label: __('Build quizzes that draw from question banks', 'pressprimer-quiz'),
+			url: links.banks,
 		},
-	];
+	].filter((item) => item.url);
 
 	return (
-		<div className="ppq-onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="ppq-complete-title">
-			<div ref={modalRef} className="ppq-onboarding-modal ppq-onboarding-modal--complete">
-				<div className="ppq-onboarding-modal__icon ppq-onboarding-modal__icon--success">
-					<CheckCircleOutlined />
+		<TourModal
+			className="ppq-onboarding-modal--complete"
+			labelledBy="ppq-complete-title"
+			onEscape={onComplete}
+			initialFocusRef={completeButtonRef}
+		>
+			<Confetti />
+
+			<button
+				type="button"
+				className="ppq-onboarding-modal__close"
+				onClick={onComplete}
+				aria-label={__('Close the tour', 'pressprimer-quiz')}
+			>
+				<CloseOutlined />
+			</button>
+
+			{mascotUrl ? (
+				<span className="ppq-onboarding-modal__mascot-wrap">
+					<img src={mascotUrl} alt="" className="ppq-onboarding-modal__mascot" />
+				</span>
+			) : (
+				<div className="ppq-onboarding-modal__icon ppq-onboarding-modal__icon--success" aria-hidden="true">
+					<CheckCircleFilled />
 				</div>
+			)}
 
-				<h1 id="ppq-complete-title" className="ppq-onboarding-modal__title">
-					{title}
-				</h1>
+			<h1 id="ppq-complete-title" className="ppq-onboarding-modal__title">
+				{title}
+			</h1>
 
-				<p className="ppq-onboarding-modal__content">
-					{content}
-				</p>
+			<p className="ppq-onboarding-modal__content">{content}</p>
 
-				<div className="ppq-onboarding-modal__quick-actions">
-					<p className="ppq-onboarding-modal__quick-actions-title">
-						{__('Get started with:', 'pressprimer-quiz')}
-					</p>
-					<Row gutter={[12, 12]}>
-						{quickActions.map((action) => (
-							<Col key={action.key} xs={24} sm={8}>
-								<Button
-									icon={action.icon}
-									onClick={() => handleQuickAction(action.href)}
-									block
-									className="ppq-onboarding-modal__action-btn"
-								>
-									{action.label}
-								</Button>
-							</Col>
-						))}
-					</Row>
-				</div>
+			{nextSteps.length > 0 && (
+				<ul className="ppq-next-steps">
+					{nextSteps.map((item) => (
+						<li key={item.key}>
+							<a className="ppq-next-steps__link" href={item.url} target="_blank" rel="noopener noreferrer">
+								<span className="ppq-next-steps__icon" aria-hidden="true">{item.icon}</span>
+								<span className="ppq-next-steps__label">{item.label}</span>
+								<ExportOutlined className="ppq-next-steps__external" aria-hidden="true" />
+								<span className="screen-reader-text">{__('(opens in a new tab)', 'pressprimer-quiz')}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			)}
 
-				<div className="ppq-onboarding-modal__actions">
-					<Button
-						ref={completeButtonRef}
-						type="primary"
-						size="large"
-						onClick={onComplete}
-						className="ppq-onboarding-modal__complete-btn"
-					>
-						{__('Close Tour', 'pressprimer-quiz')}
-					</Button>
-				</div>
+			<div className="ppq-onboarding-modal__actions">
+				<Button
+					ref={completeButtonRef}
+					type="primary"
+					size="large"
+					onClick={onComplete}
+					className="ppq-onboarding-modal__complete-btn"
+				>
+					{__('Close Tour', 'pressprimer-quiz')}
+				</Button>
 			</div>
-		</div>
+		</TourModal>
 	);
 };
 

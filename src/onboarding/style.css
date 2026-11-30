@@ -1,6 +1,8 @@
 /**
  * Onboarding Tour Styles
  *
+ * White cards with the PressPrimer teal, as in Certificate's tour.
+ *
  * @package PressPrimer_Quiz
  * @since 1.0.0
  */
@@ -9,6 +11,12 @@
    Overlay (for modals)
    ========================================================================== */
 
+.ppq-onboarding-overlay *,
+.ppq-tooltip *,
+.ppq-paused-card * {
+	box-sizing: border-box;
+}
+
 .ppq-onboarding-overlay {
 	position: fixed;
 	inset: 0;
@@ -16,68 +24,173 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: rgba(0, 0, 0, 0.75);
-	animation: ppq-fade-in 0.3s ease-out;
+	padding: 16px;
+	background: rgba(15, 23, 42, 0.6);
+	animation: ppq-fade-in 0.25s ease-out;
 }
 
 /* ==========================================================================
-   Modal (Welcome & Completion)
+   Modal (Welcome, Page, Completion)
    ========================================================================== */
 
 .ppq-onboarding-modal {
+	position: relative;
+	box-sizing: border-box;
 	background: #fff;
 	border-radius: 16px;
-	padding: 48px;
-	max-width: 520px;
-	width: calc(100% - 32px);
+	padding: 40px 44px 32px;
+	max-width: 560px;
+	width: 100%;
+	max-height: calc(100vh - 32px);
+	overflow-x: hidden;
+	overflow-y: auto;
 	text-align: center;
-	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-	animation: ppq-scale-in 0.3s ease-out;
+	box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+	animation: ppq-scale-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.ppq-onboarding-modal--welcome {
+	max-width: 680px;
+	padding: 0;
 }
 
 .ppq-onboarding-modal--complete {
-	max-width: 580px;
+	max-width: 600px;
+}
+
+.ppq-onboarding-modal__body {
+	padding: 28px 44px 32px;
+}
+
+/* Welcome hero: the mascot waves from a teal band. */
+.ppq-onboarding-hero {
+	position: relative;
+	height: 150px;
+	background: #f0fdfa;
+	border-bottom: 1px solid #ccfbf1;
+	overflow: hidden;
+}
+
+.ppq-onboarding-hero::before {
+	content: "";
+	position: absolute;
+	width: 220px;
+	height: 220px;
+	left: -60px;
+	top: -90px;
+	border-radius: 50%;
+	background: #ccfbf1;
+}
+
+.ppq-onboarding-hero--plain {
+	height: 96px;
+}
+
+.ppq-onboarding-hero__logo {
+	position: absolute;
+	z-index: 1;
+	top: 22px;
+	left: 28px;
+	height: 34px;
+	width: auto;
+}
+
+.ppq-onboarding-hero--plain .ppq-onboarding-hero__logo {
+	left: 50%;
+	top: 50%;
+	height: 44px;
+	transform: translate(-50%, -50%);
+}
+
+/* The mascot sits in a white circle so his white body reads against the
+   band (the Upgrade page's hero does the same). He stands clear of the X. */
+.ppq-onboarding-hero__mascot-wrap {
+	position: absolute;
+	z-index: 1;
+	right: 64px;
+	top: 50%;
+	width: 128px;
+	height: 128px;
+	margin-top: -64px;
+	overflow: hidden;
+	background: #fff;
+	border: 3px solid #fff;
+	border-radius: 50%;
+	box-shadow: 0 0 0 4px #ccfbf1, 0 6px 16px rgba(13, 148, 136, 0.18);
+}
+
+.ppq-onboarding-hero__mascot {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	transform-origin: 70% 90%;
+	animation: ppq-wave 2.4s ease-in-out 0.4s 2;
+}
+
+.ppq-onboarding-modal__logo {
+	margin: 0 auto 24px;
+	text-align: center;
+}
+
+.ppq-onboarding-modal__logo-img {
+	max-height: 60px;
+	width: auto;
+}
+
+/* The same white circle as the welcome's. */
+.ppq-onboarding-modal__mascot-wrap {
+	display: block;
+	width: 136px;
+	height: 136px;
+	margin: -4px auto 18px;
+	overflow: hidden;
+	background: #fff;
+	border: 3px solid #fff;
+	border-radius: 50%;
+	box-shadow: 0 0 0 4px #ccfbf1, 0 6px 16px rgba(13, 148, 136, 0.18);
+	animation: ppq-pop-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.15s both;
+}
+
+.ppq-onboarding-modal__mascot {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
 }
 
 .ppq-onboarding-modal__icon {
 	width: 80px;
 	height: 80px;
-	margin: 0 auto 24px;
-	background: linear-gradient(135deg, #1890ff 0%, #722ed1 100%);
+	margin: 0 auto 20px;
+	background: #f0fdfa;
 	border-radius: 20px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	font-size: 40px;
-	color: #fff;
+	color: #14b8a6;
 }
 
 .ppq-onboarding-modal__icon--success {
-	background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
-}
-
-/* Logo for welcome modal */
-.ppq-onboarding-modal__logo {
-	margin: 0 auto 32px;
-	text-align: center;
-}
-
-.ppq-onboarding-modal__logo-img {
-	max-height: 75px;
-	width: auto;
+	background: #f6ffed;
+	color: #52c41a;
+	animation: ppq-pop-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.15s both;
 }
 
 .ppq-onboarding-modal__title {
-	font-size: 28px;
+	font-size: 27px;
+	line-height: 1.25;
 	font-weight: 700;
 	color: #1d2327;
-	margin: 0 0 16px 0;
+	margin: 0 0 12px 0;
+	padding: 0;
 }
 
 .ppq-onboarding-modal__content {
-	font-size: 16px;
-	color: #646970;
-	margin: 0 0 32px 0;
+	font-size: 15px;
+	color: #50575e;
+	margin: 0 0 24px 0;
 	line-height: 1.6;
 }
 
@@ -85,67 +198,445 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 12px;
+	gap: 10px;
 }
 
 .ppq-onboarding-modal__start-btn,
 .ppq-onboarding-modal__complete-btn {
-	min-width: 200px;
-	height: 44px;
+	min-width: 220px;
+	height: 46px;
 	font-size: 16px;
-	font-weight: 500;
-}
-
-/* Welcome modal specific button styles - teal color */
-.ppq-onboarding-modal--welcome .ppq-onboarding-modal__start-btn {
-	background-color: #14B8A6 !important;
-	border-color: #14B8A6 !important;
-}
-
-.ppq-onboarding-modal--welcome .ppq-onboarding-modal__start-btn:hover {
-	background-color: #0d9488 !important;
-	border-color: #0d9488 !important;
-}
-
-.ppq-onboarding-modal--welcome .ppq-onboarding-modal__skip-btn {
-	color: #14B8A6;
-}
-
-.ppq-onboarding-modal--welcome .ppq-onboarding-modal__skip-btn:hover {
-	color: #0d9488;
+	font-weight: 600;
 }
 
 .ppq-onboarding-modal__skip-btn {
-	color: #646970;
+	color: #0d9488;
 }
 
-.ppq-onboarding-modal__skip-btn:hover {
-	color: #1d2327;
+.ppq-onboarding-modal .ppq-onboarding-modal__skip-btn:hover {
+	color: #0f766e;
 }
 
 .ppq-onboarding-modal__checkbox {
-	margin-top: 8px;
 	color: #8c8c8c;
 	font-size: 13px;
 }
 
-/* Quick Actions in Completion Modal */
-.ppq-onboarding-modal__quick-actions {
-	margin-bottom: 24px;
-	padding: 20px;
-	background: #fafafa;
-	border-radius: 12px;
+.ppq-onboarding-modal__close {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	width: 30px;
+	height: 30px;
+	border: none;
+	border-radius: 8px;
+	background: transparent;
+	color: #8c8f94;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	font-size: 14px;
 }
 
-.ppq-onboarding-modal__quick-actions-title {
+.ppq-onboarding-modal__close:hover,
+.ppq-onboarding-modal__close:focus-visible {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+/* Over the welcome's teal band. */
+.ppq-onboarding-modal--welcome .ppq-onboarding-modal__close {
+	z-index: 2;
+	background: rgba(255, 255, 255, 0.85);
+	color: #50575e;
+}
+
+.ppq-onboarding-modal--welcome .ppq-onboarding-modal__close:hover,
+.ppq-onboarding-modal--welcome .ppq-onboarding-modal__close:focus-visible {
+	background: #fff;
+	color: #1d2327;
+}
+
+/* Relaunched where the admin left off: "Welcome back", and Start over. */
+.ppq-tour-resumed {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 10px;
+	margin: 10px 0 4px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: #f0f9ff;
+	color: #0c4a6e;
+	font-size: 13px;
+	line-height: 1.45;
+	text-align: left;
+}
+
+.ppq-tour-resumed__restart {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #0d9488;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ppq-tour-resumed__restart:hover,
+.ppq-tour-resumed__restart:focus-visible {
+	color: #0f766e;
+	text-decoration: underline;
+}
+
+/* A modal step's place in the tour */
+.ppq-onboarding-modal__step {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	margin: -12px auto 22px;
+	max-width: 240px;
+}
+
+.ppq-onboarding-modal__nav {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	margin-top: 24px;
+	padding-top: 16px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.ppq-onboarding-modal__nav-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.ppq-onboarding-modal__later-btn {
+	color: #50575e;
+}
+
+/* Roadmap (welcome) */
+.ppq-roadmap {
+	display: flex;
+	justify-content: space-between;
+	gap: 4px;
+	margin: 0 0 28px;
+	padding: 0;
+	list-style: none;
+	counter-reset: none;
+}
+
+.ppq-roadmap__item {
+	position: relative;
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	min-width: 0;
+	animation: ppq-rise-in 0.45s ease-out both;
+	animation-delay: calc(0.25s + var(--ppq-roadmap-index, 0) * 0.09s);
+}
+
+/* The line joining each milestone to the next */
+.ppq-roadmap__item:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	top: 22px;
+	left: calc(50% + 28px);
+	right: calc(-50% + 28px);
+	height: 2px;
+	background: repeating-linear-gradient(90deg, #99f6e4 0 6px, transparent 6px 11px);
+}
+
+.ppq-roadmap__icon {
+	width: 46px;
+	height: 46px;
+	border-radius: 14px;
+	background: #f0fdfa;
+	border: 1px solid #ccfbf1;
+	color: #0d9488;
+	font-size: 21px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ppq-roadmap__item:first-child .ppq-roadmap__icon {
+	background: #14b8a6;
+	border-color: #14b8a6;
+	color: #fff;
+	box-shadow: 0 6px 14px rgba(20, 184, 166, 0.35);
+}
+
+.ppq-roadmap__label {
+	font-size: 12.5px;
+	line-height: 1.3;
+	font-weight: 600;
+	color: #3c434a;
+}
+
+/* Page step */
+.ppq-onboarding-page__badge {
+	width: 64px;
+	height: 64px;
+	margin: 0 auto 16px;
+	border-radius: 18px;
+	background: #f0fdfa;
+	color: #14b8a6;
+	font-size: 30px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ppq-onboarding-page__badge--live {
+	background: #f6ffed;
+	color: #52c41a;
+	animation: ppq-pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.ppq-onboarding-page__url,
+.ppq-onboarding-page__embed {
+	margin: 0 0 18px;
+	text-align: left;
+}
+
+.ppq-onboarding-page__embed p {
+	margin: 0 0 8px;
+	font-size: 14px;
+	color: #50575e;
+}
+
+.ppq-onboarding-page__embed .ppq-onboarding-copy {
+	margin-bottom: 12px;
+}
+
+.ppq-onboarding-copy {
+	display: flex;
+	gap: 8px;
+}
+
+.ppq-onboarding-copy .ant-input {
+	font-family: Consolas, Monaco, monospace;
+	font-size: 13px;
+}
+
+.ppq-onboarding-page__error {
+	margin: 0 0 16px;
+	text-align: left;
+}
+
+.ppq-onboarding-attempt {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	margin: 18px 0 0;
+	padding: 10px 14px;
+	border-radius: 10px;
+	background: #f6f7f7;
+	color: #50575e;
+	font-size: 13.5px;
+	text-align: left;
+}
+
+.ppq-onboarding-attempt--found {
+	background: #f6ffed;
+	color: #237804;
+	font-weight: 600;
+	animation: ppq-pop-in 0.4s ease-out both;
+}
+
+.ppq-onboarding-attempt--found .anticon {
+	font-size: 18px;
+	color: #52c41a;
+}
+
+/* How to put a quiz on a page by hand, and where "Take it now" opens. */
+.ppq-onboarding-page__how {
+	margin: 10px 0 18px;
+	font-size: 13px;
+	color: #646970;
+	text-align: left;
+}
+
+.ppq-onboarding-modal__actions--stacked {
+	gap: 8px;
+}
+
+.ppq-onboarding-page__newtab {
+	margin: 0;
+	font-size: 13px;
+	color: #646970;
+}
+
+.ppq-onboarding-page__lms {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 14px 0 0;
+	font-size: 13px;
+	color: #646970;
+	text-align: left;
+}
+
+.ppq-onboarding-page__lms .anticon {
+	margin-top: 3px;
+	color: #0d9488;
+}
+
+/* Next steps (finish) */
+.ppq-next-steps {
+	display: grid;
+	gap: 10px;
+	margin: 0 0 24px;
+	padding: 0;
+	list-style: none;
+	text-align: left;
+}
+
+.ppq-next-steps li {
+	margin: 0;
+	animation: ppq-rise-in 0.4s ease-out both;
+}
+
+.ppq-next-steps li:nth-child(2) {
+	animation-delay: 0.08s;
+}
+
+.ppq-next-steps li:nth-child(3) {
+	animation-delay: 0.16s;
+}
+
+.ppq-next-steps__link {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px 16px;
+	border: 1px solid #e4e4e7;
+	border-radius: 12px;
+	color: #1d2327;
+	text-decoration: none;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.ppq-next-steps__link:hover,
+.ppq-next-steps__link:focus-visible {
+	border-color: #14b8a6;
+	color: #1d2327;
+	box-shadow: 0 6px 16px rgba(20, 184, 166, 0.15);
+	transform: translateY(-1px);
+}
+
+.ppq-next-steps__icon {
+	flex: 0 0 auto;
+	width: 38px;
+	height: 38px;
+	border-radius: 10px;
+	background: #f0fdfa;
+	color: #0d9488;
+	font-size: 18px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ppq-next-steps__label {
+	flex: 1;
 	font-size: 14px;
 	font-weight: 600;
-	color: #1d2327;
-	margin: 0 0 16px 0;
 }
 
-.ppq-onboarding-modal__action-btn {
-	height: 40px;
+.ppq-next-steps__external {
+	color: #8c8f94;
+}
+
+/* Confetti (finish) */
+.ppq-confetti {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	border-radius: 16px;
+}
+
+.ppq-confetti__piece {
+	position: absolute;
+	top: -20px;
+	opacity: 0;
+	animation-name: ppq-confetti-fall;
+	animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
+	animation-fill-mode: forwards;
+}
+
+@keyframes ppq-confetti-fall {
+
+	0% {
+		opacity: 1;
+		transform: translate3d(0, 0, 0) rotate(0deg);
+	}
+
+	80% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 0;
+		transform: translate3d(var(--ppq-confetti-drift, 0), 720px, 0) rotate(var(--ppq-confetti-spin, 540deg));
+	}
+}
+
+/* ==========================================================================
+   Progress (tooltip, resume card, modal steps)
+   ========================================================================== */
+
+.ppq-tour-progress {
+	display: flex;
+	gap: 4px;
+	width: 100%;
+}
+
+.ppq-tour-progress__segment {
+	flex: 1;
+	height: 4px;
+	border-radius: 2px;
+	background: #e4e4e7;
+	transition: background-color 0.3s ease;
+}
+
+.ppq-tour-progress__segment--done {
+	background: #14b8a6;
+}
+
+.ppq-tour-progress__segment--current {
+	background: linear-gradient(90deg, #14b8a6 0 50%, #99f6e4 50% 100%);
+	background-size: 200% 100%;
+	animation: ppq-progress-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes ppq-progress-shimmer {
+
+	0%,
+	100% {
+		background-position: 100% 0;
+	}
+
+	50% {
+		background-position: 0 0;
+	}
 }
 
 /* ==========================================================================
@@ -154,32 +645,48 @@
 
 .ppq-spotlight__overlay {
 	pointer-events: none;
+	animation: ppq-fade-in 0.25s ease-out;
 }
 
+/* border-box: otherwise, on screens without a global reset, the border
+   makes the frame 6px bigger than the cutout it outlines. */
 .ppq-spotlight__highlight {
-	border: 3px solid #1890ff;
+	box-sizing: border-box;
+	border: 3px solid #14b8a6;
 	box-shadow:
-		0 0 0 4px rgba(24, 144, 255, 0.2),
-		0 0 20px rgba(24, 144, 255, 0.3);
-	transition: all 0.3s ease;
-}
-
-.ppq-spotlight__highlight--pulse {
+		0 0 0 4px rgba(20, 184, 166, 0.2),
+		0 0 22px rgba(20, 184, 166, 0.35);
 	animation: ppq-spotlight-pulse 2s ease-in-out infinite;
 }
 
 @keyframes ppq-spotlight-pulse {
+
 	0%,
 	100% {
 		box-shadow:
-			0 0 0 4px rgba(24, 144, 255, 0.2),
-			0 0 20px rgba(24, 144, 255, 0.3);
+			0 0 0 4px rgba(20, 184, 166, 0.2),
+			0 0 22px rgba(20, 184, 166, 0.35);
 	}
+
 	50% {
 		box-shadow:
-			0 0 0 8px rgba(24, 144, 255, 0.1),
-			0 0 30px rgba(24, 144, 255, 0.4);
+			0 0 0 9px rgba(20, 184, 166, 0.08),
+			0 0 32px rgba(20, 184, 166, 0.45);
 	}
+}
+
+/* While a spotlight shows, the screen's own toasts and menus rise above
+   the dimmed layer (it sits at 99998). */
+body.ppq-tour-spotlight .ant-message,
+body.ppq-tour-spotlight .ant-notification {
+	z-index: 100003;
+}
+
+/* The template step suggests Standard Graded. */
+body.ppq-tour-spotlight .ppq-apply-template-menu [data-menu-id$="preset:standard_graded"] {
+	background: #f0fdfa;
+	box-shadow: inset 3px 0 0 #14b8a6;
+	font-weight: 600;
 }
 
 /* ==========================================================================
@@ -188,115 +695,330 @@
 
 .ppq-tooltip {
 	position: fixed;
-	background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+	z-index: 100001;
+	box-sizing: border-box;
+	width: 340px;
+	max-width: calc(100vw - 24px);
+	background: #fff;
+	border: 1px solid #e4e4e7;
+	border-top: 3px solid #14b8a6;
 	border-radius: 12px;
-	padding: 20px;
-	min-width: 280px;
-	max-width: 360px;
+	padding: 14px 18px 14px;
+	color: #1d2327;
 	box-shadow:
-		0 8px 24px rgba(24, 144, 255, 0.35),
-		0 4px 12px rgba(0, 0, 0, 0.15),
-		0 0 0 1px rgba(24, 144, 255, 0.1);
-	animation: ppq-tooltip-in 0.2s ease-out;
-	transition: opacity 0.2s ease, top 0.2s ease, left 0.2s ease;
+		0 16px 36px rgba(15, 23, 42, 0.22),
+		0 4px 12px rgba(15, 23, 42, 0.08);
+	animation: ppq-tooltip-in 0.22s ease-out;
+}
+
+.ppq-tooltip--measuring {
+	visibility: hidden;
+}
+
+/* While the admin reads the screen: smaller, out of the way. */
+.ppq-tooltip--compact {
+	width: 288px;
+	padding: 12px 14px;
+}
+
+.ppq-tooltip--compact .ppq-tooltip__content {
+	margin: 10px 0 8px;
+}
+
+.ppq-tooltip--compact .ppq-tooltip__title {
+	font-size: 15px;
+	margin: 0;
+}
+
+.ppq-tooltip--compact .ppq-tasks {
+	margin-bottom: 10px;
 }
 
 @keyframes ppq-tooltip-in {
+
 	from {
 		opacity: 0;
-		transform: translateY(8px);
+		transform: translateY(6px) scale(0.98);
 	}
+
 	to {
 		opacity: 1;
-		transform: translateY(0);
+		transform: translateY(0) scale(1);
 	}
 }
 
-/* Arrow */
+/* Arrow: a rotated square on the edge that faces the target */
 .ppq-tooltip__arrow {
 	position: absolute;
-	width: 12px;
-	height: 12px;
-	background: #1890ff;
+	width: 14px;
+	height: 14px;
+	background: #fff;
 	transform: rotate(45deg);
 }
 
-.ppq-tooltip__arrow--top {
-	bottom: -6px;
-	left: 50%;
-	margin-left: -6px;
-	background: #096dd9;
-}
-
 .ppq-tooltip__arrow--bottom {
-	top: -6px;
-	left: 50%;
-	margin-left: -6px;
+	top: -9px;
+	background: #14b8a6;
 }
 
-.ppq-tooltip__arrow--left {
-	right: -6px;
-	top: 50%;
-	margin-top: -6px;
-	background: #096dd9;
+.ppq-tooltip__arrow--top {
+	bottom: -8px;
+	border-right: 1px solid #e4e4e7;
+	border-bottom: 1px solid #e4e4e7;
 }
 
 .ppq-tooltip__arrow--right {
-	left: -6px;
-	top: 50%;
-	margin-top: -6px;
+	left: -8px;
+	border-bottom: 1px solid #e4e4e7;
+	border-left: 1px solid #e4e4e7;
 }
 
-/* Close button */
+.ppq-tooltip__arrow--left {
+	right: -8px;
+	border-top: 1px solid #e4e4e7;
+	border-right: 1px solid #e4e4e7;
+}
+
+.ppq-tooltip__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.ppq-tooltip__eyebrow {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #0d9488;
+}
+
 .ppq-tooltip__close {
-	position: absolute;
-	top: 12px;
-	right: 12px;
-	width: 24px;
-	height: 24px;
+	width: 26px;
+	height: 26px;
+	margin: -4px -8px -4px 0;
 	border: none;
-	background: rgba(255, 255, 255, 0.15);
-	color: rgba(255, 255, 255, 0.8);
+	background: transparent;
+	color: #8c8f94;
 	cursor: pointer;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-radius: 4px;
+	border-radius: 6px;
 	font-size: 12px;
-	transition: all 0.2s ease;
 	padding: 0;
 }
 
-.ppq-tooltip__close:hover {
-	background: rgba(255, 255, 255, 0.25);
-	color: #fff;
+.ppq-tooltip__close:hover,
+.ppq-tooltip__close:focus-visible {
+	background: #f0f0f1;
+	color: #1d2327;
 }
 
-/* Content */
+/* "Question saved." */
+.ppq-tooltip__done {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 0;
+	padding: 7px 10px;
+	border-radius: 8px;
+	background: #f6ffed;
+	color: #237804;
+	font-size: 13px;
+	font-weight: 600;
+	animation: ppq-pop-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.ppq-tooltip__done .anticon {
+	color: #52c41a;
+	font-size: 15px;
+}
+
+.ppq-tooltip__done--centered {
+	justify-content: center;
+	margin: -6px auto 18px;
+	max-width: 360px;
+}
+
 .ppq-tooltip__content {
-	margin-bottom: 16px;
+	margin: 12px 0 10px;
 }
 
 .ppq-tooltip__title {
-	font-size: 16px;
-	font-weight: 600;
-	color: #fff;
-	margin: 0 0 8px 0;
-	padding-right: 20px;
+	font-size: 17px;
+	line-height: 1.3;
+	font-weight: 700;
+	color: #1d2327;
+	margin: 0 0 6px 0;
 }
 
 .ppq-tooltip__body {
-	font-size: 14px;
-	color: rgba(255, 255, 255, 0.9);
-	line-height: 1.6;
+	font-size: 13.5px;
+	color: #50575e;
+	line-height: 1.55;
 }
 
-.ppq-tooltip__body p {
-	margin: 0 0 8px 0;
+/* The checklist */
+.ppq-tasks {
+	margin: 0 0 12px;
+	padding: 6px;
+	list-style: none;
+	background: #f9fafb;
+	border: 1px solid #f0f0f1;
+	border-radius: 10px;
 }
 
-.ppq-tooltip__body p:last-child {
-	margin-bottom: 0;
+.ppq-task {
+	margin: 0;
+}
+
+.ppq-task__button {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	width: 100%;
+	padding: 6px 8px;
+	border: none;
+	border-radius: 7px;
+	background: transparent;
+	color: #646970;
+	font-size: 13px;
+	line-height: 1.35;
+	text-align: left;
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ppq-task__button:hover,
+.ppq-task__button:focus-visible {
+	background: #fff;
+	color: #1d2327;
+}
+
+.ppq-task__mark {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	border: 2px solid #c3c4c7;
+	background: #fff;
+	color: #8c8f94;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.25s ease;
+}
+
+.ppq-task__text {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+	padding-top: 1px;
+}
+
+/* How to do the current task. */
+.ppq-task__hint {
+	font-size: 12.5px;
+	font-weight: 400;
+	line-height: 1.45;
+	color: #115e59;
+}
+
+/* The step moves on by itself: no Next to look for. */
+.ppq-tooltip__auto {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0 0 10px;
+	padding: 8px 10px;
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: #3c434a;
+	background: #f6f7f7;
+	border-radius: 8px;
+}
+
+.ppq-tooltip__auto .anticon {
+	flex: 0 0 auto;
+	margin-top: 3px;
+	color: #0d9488;
+}
+
+.ppq-task--active .ppq-task__button {
+	background: #f0fdfa;
+	color: #0f766e;
+	font-weight: 600;
+}
+
+.ppq-task--active .ppq-task__mark {
+	border-color: #14b8a6;
+	color: #0f766e;
+	box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.18);
+	animation: ppq-task-ping 1.6s ease-in-out infinite;
+}
+
+.ppq-task--done .ppq-task__mark {
+	border-color: #14b8a6;
+	background: #14b8a6;
+	color: #fff;
+	animation: ppq-tick 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+}
+
+.ppq-task--done .ppq-task__label {
+	color: #8c8f94;
+}
+
+.ppq-task--done.ppq-task--active .ppq-task__label {
+	color: #0f766e;
+}
+
+@keyframes ppq-task-ping {
+
+	0%,
+	100% {
+		box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+	}
+
+	50% {
+		box-shadow: 0 0 0 6px rgba(20, 184, 166, 0.08);
+	}
+}
+
+@keyframes ppq-tick {
+
+	from {
+		transform: scale(0.4);
+	}
+
+	to {
+		transform: scale(1);
+	}
+}
+
+.ppq-tooltip__extras {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 0 0 10px;
+}
+
+.ppq-tooltip .ppq-tooltip__alt {
+	margin-left: auto;
+	padding-inline: 0;
+	color: #0d9488;
+	font-weight: 600;
+}
+
+.ppq-tooltip .ppq-tooltip__alt:hover {
+	color: #0f766e;
 }
 
 /* Navigation */
@@ -304,205 +1026,107 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding-top: 16px;
-	border-top: 1px solid rgba(255, 255, 255, 0.2);
 	gap: 8px;
+	padding-top: 12px;
+	border-top: 1px solid #f0f0f1;
 }
 
 .ppq-tooltip__nav-left,
-.ppq-tooltip__nav-center,
 .ppq-tooltip__nav-right {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-}
-
-.ppq-tooltip__nav-left {
-	flex: 0 0 auto;
-}
-
-.ppq-tooltip__nav-center {
-	flex: 1;
-	justify-content: center;
+	gap: 6px;
 }
 
 .ppq-tooltip__nav-right {
-	flex: 0 0 auto;
+	margin-left: auto;
 }
 
-.ppq-tooltip__step-indicator {
-	font-size: 12px;
-	color: rgba(255, 255, 255, 0.7);
-}
-
-/* The disabled Next's reason needs a hoverable wrapper (disabled buttons
-   swallow mouse events). */
-.ppq-tooltip__next-wrap {
-	display: inline-block;
-}
-
-/* Override Ant Design button styles in tooltip */
 .ppq-tooltip .ant-btn-text {
-	color: rgba(255, 255, 255, 0.85);
+	color: #646970;
 }
 
 .ppq-tooltip .ant-btn-text:hover {
-	color: #fff;
-	background: rgba(255, 255, 255, 0.15);
-}
-
-.ppq-tooltip .ant-btn-primary {
-	background: #fff;
-	color: #1890ff;
-	border-color: #fff;
-}
-
-.ppq-tooltip .ant-btn-primary:hover {
-	background: rgba(255, 255, 255, 0.9);
-	color: #096dd9;
-	border-color: rgba(255, 255, 255, 0.9);
-}
-
-/* Next waits for the step's action: it must look disabled. */
-.ppq-tooltip .ant-btn-primary:disabled,
-.ppq-tooltip .ant-btn-primary:disabled:hover {
-	background: rgba(255, 255, 255, 0.3);
-	color: rgba(255, 255, 255, 0.75);
-	border-color: transparent;
-	cursor: not-allowed;
+	color: #1d2327;
+	background: #f6f7f7;
 }
 
 /* ==========================================================================
-   Floating Tooltip (when spotlight target not found)
+   Paused card (a tour in progress, on a phone-sized screen)
    ========================================================================== */
 
-.ppq-onboarding-floating {
+.ppq-paused-card {
 	position: fixed;
-	bottom: 24px;
-	right: 24px;
 	z-index: 100000;
+	right: 12px;
+	bottom: 12px;
+	left: 12px;
+	box-sizing: border-box;
+	padding: 14px 16px 16px;
+	background: #fff;
+	border: 1px solid #e4e4e7;
+	border-top: 3px solid #14b8a6;
+	border-radius: 12px;
+	box-shadow:
+		0 16px 36px rgba(15, 23, 42, 0.2),
+		0 4px 12px rgba(15, 23, 42, 0.08);
 	animation: ppq-slide-up 0.3s ease-out;
 }
 
+.ppq-paused-card__title {
+	margin: 12px 0 2px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #1d2327;
+}
+
+.ppq-paused-card__text {
+	margin: 0;
+	font-size: 13px;
+	color: #50575e;
+}
+
 @keyframes ppq-slide-up {
+
 	from {
 		opacity: 0;
 		transform: translateY(20px);
 	}
+
 	to {
 		opacity: 1;
 		transform: translateY(0);
 	}
 }
 
-.ppq-onboarding-floating__content {
-	background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
-	border-radius: 12px;
-	padding: 20px;
-	width: 320px;
-	max-width: calc(100vw - 48px);
-	box-shadow:
-		0 8px 24px rgba(24, 144, 255, 0.35),
-		0 4px 12px rgba(0, 0, 0, 0.15);
-	position: relative;
+/* ==========================================================================
+   Brand buttons (bases before hovers for specificity ordering)
+   ========================================================================== */
+
+.ppq-onboarding-modal .ant-btn-primary,
+.ppq-tooltip .ant-btn-primary {
+	background: #14b8a6;
+	border-color: #14b8a6;
+	color: #fff;
+	box-shadow: 0 2px 0 rgba(13, 148, 136, 0.15);
 }
 
-.ppq-onboarding-floating__close {
-	position: absolute;
-	top: 12px;
-	right: 12px;
-	width: 24px;
-	height: 24px;
-	border: none;
-	background: rgba(255, 255, 255, 0.15);
-	color: rgba(255, 255, 255, 0.8);
-	cursor: pointer;
-	font-size: 20px;
-	line-height: 1;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border-radius: 4px;
-	transition: all 0.2s ease;
-	padding: 0;
-}
-
-.ppq-onboarding-floating__close:hover {
-	background: rgba(255, 255, 255, 0.25);
+.ppq-onboarding-modal .ant-btn-primary:not(:disabled):hover,
+.ppq-tooltip .ant-btn-primary:not(:disabled):hover {
+	background: #0d9488;
+	border-color: #0d9488;
 	color: #fff;
 }
 
-.ppq-onboarding-floating__title {
-	font-size: 16px;
-	font-weight: 600;
-	color: #fff;
-	margin: 0 0 8px 0;
-	padding-right: 24px;
-}
-
-.ppq-onboarding-floating__text {
-	font-size: 14px;
-	color: rgba(255, 255, 255, 0.9);
-	line-height: 1.6;
-	margin: 0 0 16px 0;
-}
-
-.ppq-onboarding-floating__nav {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding-top: 16px;
-	border-top: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.ppq-onboarding-floating__btn {
-	padding: 6px 16px;
-	border-radius: 6px;
-	font-size: 14px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: all 0.2s ease;
-}
-
-.ppq-onboarding-floating__btn--back {
-	background: rgba(255, 255, 255, 0.15);
-	border: 1px solid rgba(255, 255, 255, 0.3);
-	color: #fff;
-}
-
-.ppq-onboarding-floating__btn--back:hover {
-	background: rgba(255, 255, 255, 0.25);
-	border-color: rgba(255, 255, 255, 0.5);
-}
-
-.ppq-onboarding-floating__btn--next {
-	background: #fff;
-	border: 1px solid #fff;
-	color: #1890ff;
-}
-
-.ppq-onboarding-floating__btn--next:hover {
-	background: rgba(255, 255, 255, 0.9);
-	border-color: rgba(255, 255, 255, 0.9);
-}
-
-.ppq-onboarding-floating__btn--next:disabled,
-.ppq-onboarding-floating__btn--next:disabled:hover {
-	background: rgba(255, 255, 255, 0.3);
-	border-color: transparent;
-	color: rgba(255, 255, 255, 0.75);
+/* The teal above would otherwise swallow Ant's disabled look: a disabled
+   Next must look disabled. */
+.ppq-onboarding-modal .ant-btn-primary:disabled,
+.ppq-tooltip .ant-btn-primary:disabled {
+	background: #f5f5f5;
+	border-color: #d9d9d9;
+	color: rgba(0, 0, 0, 0.3);
+	box-shadow: none;
 	cursor: not-allowed;
-}
-
-.ppq-onboarding-floating__hint {
-	font-size: 13px;
-	color: rgba(255, 255, 255, 0.85);
-	margin: 0 0 12px;
-}
-
-.ppq-onboarding-floating__step {
-	font-size: 12px;
-	color: rgba(255, 255, 255, 0.7);
 }
 
 /* ==========================================================================
@@ -510,22 +1134,76 @@
    ========================================================================== */
 
 @keyframes ppq-fade-in {
+
 	from {
 		opacity: 0;
 	}
+
 	to {
 		opacity: 1;
 	}
 }
 
 @keyframes ppq-scale-in {
+
 	from {
 		opacity: 0;
-		transform: scale(0.95);
+		transform: scale(0.94) translateY(8px);
 	}
+
+	to {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+}
+
+@keyframes ppq-pop-in {
+
+	from {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+
 	to {
 		opacity: 1;
 		transform: scale(1);
+	}
+}
+
+@keyframes ppq-rise-in {
+
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes ppq-wave {
+
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+
+	20% {
+		transform: rotate(-6deg);
+	}
+
+	40% {
+		transform: rotate(5deg);
+	}
+
+	60% {
+		transform: rotate(-4deg);
+	}
+
+	80% {
+		transform: rotate(2deg);
 	}
 }
 
@@ -534,37 +1212,50 @@
    ========================================================================== */
 
 @media screen and (max-width: 640px) {
+
 	.ppq-onboarding-modal {
-		margin: 16px;
-		padding: 32px 24px;
+		padding: 32px 20px 24px;
+	}
+
+	.ppq-onboarding-modal--welcome {
+		padding: 0;
+	}
+
+	.ppq-onboarding-modal__body {
+		padding: 22px 20px 24px;
+	}
+
+	.ppq-onboarding-hero {
+		height: 120px;
+	}
+
+	.ppq-onboarding-hero__mascot-wrap {
+		right: 54px;
+		width: 100px;
+		height: 100px;
+		margin-top: -50px;
 	}
 
 	.ppq-onboarding-modal__title {
 		font-size: 22px;
 	}
 
-	.ppq-tooltip {
-		min-width: 240px;
-		max-width: calc(100vw - 40px);
-		padding: 16px;
+	.ppq-roadmap {
+		flex-wrap: wrap;
+		justify-content: center;
+		row-gap: 14px;
 	}
 
-	.ppq-tooltip__title {
-		font-size: 15px;
+	.ppq-roadmap__item {
+		flex: 0 0 30%;
 	}
 
-	.ppq-tooltip__body {
-		font-size: 13px;
+	.ppq-roadmap__item::after {
+		display: none;
 	}
 
-	.ppq-onboarding-floating {
-		bottom: 16px;
-		right: 16px;
-		left: 16px;
-	}
-
-	.ppq-onboarding-floating__content {
-		width: 100%;
+	.ppq-onboarding-modal__nav {
+		flex-wrap: wrap;
 	}
 }
 
@@ -573,19 +1264,29 @@
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
 	.ppq-onboarding-overlay,
 	.ppq-onboarding-modal,
+	.ppq-onboarding-hero__mascot,
+	.ppq-onboarding-modal__mascot-wrap,
+	.ppq-onboarding-modal__icon--success,
+	.ppq-onboarding-page__badge--live,
+	.ppq-onboarding-attempt--found,
+	.ppq-roadmap__item,
+	.ppq-next-steps li,
+	.ppq-tour-progress__segment--current,
+	.ppq-spotlight__overlay,
+	.ppq-spotlight__highlight,
 	.ppq-tooltip,
-	.ppq-onboarding-floating {
+	.ppq-tooltip__done,
+	.ppq-task__mark,
+	.ppq-paused-card {
 		animation: none;
 	}
 
-	.ppq-spotlight__highlight--pulse {
-		animation: none;
-	}
-
-	.ppq-tooltip {
+	.ppq-next-steps__link,
+	.ppq-task__button,
+	.ppq-task__mark {
 		transition: none;
 	}
 }
-

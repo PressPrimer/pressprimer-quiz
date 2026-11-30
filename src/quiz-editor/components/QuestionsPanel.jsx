@@ -312,7 +312,7 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 	];
 
 	return (
-		<Card>
+		<Card className="ppq-quiz-questions-panel" data-item-count={items.length}>
 			<Space direction="vertical" style={{ width: '100%' }} size="large">
 				<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 					<div>

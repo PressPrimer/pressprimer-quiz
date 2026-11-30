@@ -205,8 +205,9 @@ const ApplyTemplateButton = ({ form, quizData = {}, onApply }) => {
 				menu={{ items: menuItems, onClick: onMenuClick }}
 				trigger={['click']}
 				disabled={loading}
+				rootClassName="ppq-apply-template-menu"
 			>
-				<Button icon={<AppstoreAddOutlined />}>
+				<Button icon={<AppstoreAddOutlined />} className="ppq-apply-template-button">
 					{loading ? (
 						<Spin size="small" style={{ marginRight: 8 }} />
 					) : null}
@@ -215,6 +216,7 @@ const ApplyTemplateButton = ({ form, quizData = {}, onApply }) => {
 			</Dropdown>
 
 			<Modal
+				rootClassName="ppq-apply-template-modal"
 				open={!!selected}
 				title={
 					selected

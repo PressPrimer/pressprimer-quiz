@@ -1,27 +1,44 @@
 /**
  * Onboarding Component
  *
- * The tour engine: renders the current step (a modal, or a spotlight on its
- * own screen), advances a step when its real action happens (an editor
- * event), and steps aside while the screen's own modal is open.
+ * The tour engine: renders the current step (a modal, or a spotlight card),
+ * follows the step's checklist as the admin works, advances when the step's
+ * real action happens (an editor event), and steps aside while the screen's
+ * own modal is open. It never changes the page: a step on another screen
+ * starts its checklist with the way there (the admin menu, then Add New),
+ * framed on the real links. On phone-sized screens it waits for a computer.
  *
  * @package PressPrimer_Quiz
  * @since 1.0.0
  */
 
-import { useEffect, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { useEffect, useRef, useState } from '@wordpress/element';
 
 import useOnboarding from '../hooks/useOnboarding';
-import { isOnCorrectPage, STEP_TYPE } from '../tourSteps';
+import { contentSignature, findTarget, getOpenModalWraps, scrollIntoComfortableView } from '../dom';
+import {
+	STEP_TYPE,
+	TOUR_PATH,
+	getRouteTasks,
+	getStepById,
+	getStepContent,
+	getTaskSelector,
+	isOnCorrectPage,
+	resolveText,
+} from '../tourSteps';
+import { hasTraveled, hidePhoneTour, isPhoneTourHidden, markTraveled } from '../setupSession';
 import WelcomeModal from './WelcomeModal';
+import PageModal from './PageModal';
 import CompletionModal from './CompletionModal';
-import SpotlightTooltip from './SpotlightTooltip';
+import Spotlight from './Spotlight';
+import Tooltip from './Tooltip';
+import PausedCard from './PausedCard';
 
 /**
- * The selector polling interval and limit (ms)
+ * How often the checklist reads the screen, and how long the tour waits for
+ * any target before docking its tooltip (ms)
  */
-const RESOLVE_INTERVAL = 200;
+const POLL_INTERVAL = 250;
 const RESOLVE_LIMIT = 4000;
 
 /**
@@ -30,90 +47,241 @@ const RESOLVE_LIMIT = 4000;
 const RELOAD_GRACE = 4000;
 
 /**
- * Find the first selector, of a comma-separated list, that matches
- *
- * @param {string} selector Selector list.
- * @return {string|null} Matching selector or null.
+ * How long a modal step waits after an advance, so the screen's own
+ * confirmation shows first (ms)
  */
-const findValidSelector = (selector) => {
-	if (!selector) return null;
+const MODAL_DELAY = 900;
 
-	const selectors = selector.split(',').map((s) => s.trim());
+/**
+ * How long a clicked checklist row keeps the spotlight (ms)
+ */
+const PIN_MS = 3000;
 
-	for (const sel of selectors) {
-		if (document.querySelector(sel)) {
-			return sel;
+/**
+ * How long after the last keystroke or paste a text task keeps the
+ * spotlight (ms)
+ */
+const SETTLE_MS = 2000;
+
+/**
+ * How long a step must be off its screen before its card keeps the way
+ * there once the admin arrives (ms). An editor that changes its own address
+ * after saving doesn't count.
+ */
+const TRAVEL_MS = 1200;
+
+/**
+ * Screens this narrow get WordPress's phone layout (the admin menu behind
+ * a button): the tour waits for a computer
+ */
+const PHONE_QUERY = '(max-width: 782px)';
+
+/**
+ * Whether the screen is phone-sized, following rotation and resizing
+ *
+ * @return {boolean} True on a phone-sized screen.
+ */
+const usePhone = () => {
+	const [phone, setPhone] = useState(() => !!window.matchMedia && window.matchMedia(PHONE_QUERY).matches);
+
+	useEffect(() => {
+		if (!window.matchMedia) {
+			return undefined;
 		}
-	}
 
-	return null;
+		const query = window.matchMedia(PHONE_QUERY);
+		const onChange = () => setPhone(query.matches);
+		query.addEventListener('change', onChange);
+		onChange();
+
+		return () => query.removeEventListener('change', onChange);
+	}, []);
+
+	return phone;
 };
 
 /**
- * Whether one of the screen's own Ant Design modals is open
+ * Whether the admin is typing inside an element: focus is in a text field
+ * or an editor frame (TinyMCE edits in an iframe) within it. Radios,
+ * checkboxes, selects and buttons don't count.
  *
- * Closed modals keep their wrapper in the DOM, hidden.
- *
- * @return {boolean} True when a modal is showing.
+ * @param {Element|null} element Element.
+ * @return {boolean} True when they're typing in it.
  */
-const isScreenModalOpen = () =>
-	[...document.querySelectorAll('.ant-modal-wrap')].some((wrap) => window.getComputedStyle(wrap).display !== 'none');
+const isTypingIn = (element) => {
+	const active = element ? element.ownerDocument.activeElement : null;
+	if (!active || !element.contains(active)) {
+		return false;
+	}
+
+	if ('IFRAME' === active.tagName || 'TEXTAREA' === active.tagName || active.isContentEditable) {
+		return true;
+	}
+
+	return 'INPUT' === active.tagName && ['text', 'search', 'email', 'url', 'number', ''].includes(active.type) && !active.closest('.ant-select');
+};
+
+/**
+ * Which screen modal is open
+ *
+ * @param {Object|null} step Current step.
+ * @return {string} 'none'; 'step' when only the step's own modal is open
+ *     (the tour guides inside it); 'other' when another one is (the tour
+ *     steps aside).
+ */
+const getScreenModalState = (step) => {
+	const wraps = getOpenModalWraps();
+	if (!wraps.length) {
+		return 'none';
+	}
+
+	return step && step.modal && wraps.every((wrap) => wrap.closest(step.modal)) ? 'step' : 'other';
+};
 
 /**
  * Onboarding Component
  *
- * @param {Object} props Component props
+ * @param {Object} props             Component props
  * @param {Object} props.initialData Initial data from PHP
  */
 const Onboarding = ({ initialData = {} }) => {
+	const tour = useOnboarding(initialData);
 	const {
 		isActive,
-		isLoading,
 		step,
+		stepId,
 		stepNumber,
 		totalSteps,
 		prevStepId,
 		run,
+		justDone,
+		resumed,
 		startTour,
 		nextStep,
 		prevStep,
 		advance,
+		switchPath,
 		recordRun,
 		skipTour,
 		completeTour,
 		closeTour,
-	} = useOnboarding(initialData);
+		restartTour,
+		clearJustDone,
+	} = tour;
 
-	// undefined = still resolving (render nothing yet),
-	// null      = gave up (render the floating fallback),
-	// string    = found.
-	const [resolvedSelector, setResolvedSelector] = useState(undefined);
+	const phone = usePhone();
+	// "Got it" or X on a phone hides the tour for the rest of the visit.
+	const [phoneHidden, setPhoneHidden] = useState(isPhoneTourHidden);
+	const hideOnPhone = () => {
+		hidePhoneTour();
+		setPhoneHidden(true);
+	};
 
-	// The screen's own modal is open (a template preview, the question picker).
-	const [screenModalOpen, setScreenModalOpen] = useState(false);
+	// The screen's modals: 'none', 'step' (the step's own, which the tour
+	// guides inside) or 'other' (the tour steps aside).
+	const [screenModal, setScreenModal] = useState('none');
+
+	// Whether the step's work already exists (they came back with Back).
+	const [stepComplete, setStepComplete] = useState(false);
 
 	// After an advance on a screen that reloads, the tour stays hidden until
 	// the reload, so the next step renders once, after it.
 	const [awaitingReload, setAwaitingReload] = useState(false);
 
+	// The checklist as last read, and the selector the spotlight points at:
+	// undefined while still looking, null when nothing appeared in time.
+	const [tasks, setTasks] = useState([]);
+	const [targetSelector, setTargetSelector] = useState(undefined);
+
+	// A modal step that follows an advance waits a moment.
+	const [modalHeld, setModalHeld] = useState(false);
+
+	const sticky = useRef({});
+	// Rows that appear only when needed (showIf), once they have.
+	const shown = useRef({});
+	// The checklist's task definitions as last read: the way there, if
+	// any, then the step's own rows.
+	const taskDefs = useRef([]);
+	// When the step was first seen off its screen on this page.
+	const offSince = useRef(null);
+	const pinned = useRef(null);
+	// Text tasks: what was in the field and when it last changed, and the
+	// ones the spotlight has moved on from (it doesn't go back to them).
+	const typed = useRef({});
+	const released = useRef({});
+	// The tasks already done when the step first read the screen.
+	const doneAtStart = useRef(null);
+	const previousStep = useRef(stepId);
+	// The step was left because its real action happened (not Next or Back).
+	const advancedByAction = useRef(false);
+
 	const isSpotlight = !!step && step.type === STEP_TYPE.SPOTLIGHT;
-	const onStepScreen = isOnCorrectPage(step);
+	const onStepScreen = isOnCorrectPage(step, run);
+	const guiding = isActive && isSpotlight && !phone;
+	const showingSpotlight = guiding && !awaitingReload && 'other' !== screenModal;
 
 	/**
-	 * Step aside while the screen's own modal is open
+	 * A new step: a fresh checklist, and a beat before a modal that follows
+	 * the admin's action (so the screen's own confirmation shows first)
 	 */
 	useEffect(() => {
-		if (!isActive || !isSpotlight || !onStepScreen) {
-			setScreenModalOpen(false);
+		if (previousStep.current === stepId) {
+			return;
+		}
+
+		previousStep.current = stepId;
+		sticky.current = {};
+		shown.current = {};
+		taskDefs.current = [];
+		offSince.current = null;
+		pinned.current = null;
+		typed.current = {};
+		released.current = {};
+		doneAtStart.current = null;
+		setStepComplete(false);
+		setTasks([]);
+		setTargetSelector(undefined);
+		setModalHeld(!!step && STEP_TYPE.MODAL === step.type && advancedByAction.current);
+		advancedByAction.current = false;
+	}, [stepId, step]);
+
+	/**
+	 * Release a held modal
+	 */
+	useEffect(() => {
+		if (!modalHeld) {
 			return undefined;
 		}
 
-		const check = () => setScreenModalOpen(isScreenModalOpen());
+		const timer = setTimeout(() => setModalHeld(false), MODAL_DELAY);
+		return () => clearTimeout(timer);
+	}, [modalHeld]);
+
+	/**
+	 * Mark the page while a spotlight shows (the screen's toasts and menus
+	 * rise above the dimmed layer)
+	 */
+	useEffect(() => {
+		document.body.classList.toggle('ppq-tour-spotlight', showingSpotlight);
+		return () => document.body.classList.remove('ppq-tour-spotlight');
+	}, [showingSpotlight]);
+
+	/**
+	 * Watch the screen's modals: guide inside the step's own, step aside
+	 * for any other
+	 */
+	useEffect(() => {
+		if (!guiding) {
+			setScreenModal('none');
+			return undefined;
+		}
+
+		const check = () => setScreenModal(getScreenModalState(step));
 		const interval = setInterval(check, 300);
 		check();
 
 		return () => clearInterval(interval);
-	}, [isActive, isSpotlight, onStepScreen]);
+	}, [guiding, step]);
 
 	/**
 	 * Advance when the step's real action happens
@@ -125,188 +293,354 @@ const Onboarding = ({ initialData = {} }) => {
 			return undefined;
 		}
 
-		const { event, when, record } = step.advanceOn;
+		const listeners = step.advanceOn.map((def) => {
+			const onEvent = (e) => {
+				const detail = e.detail || {};
+				const changes = def.record ? def.record(detail, run) : null;
+				const merged = changes ? { ...run, ...changes } : run;
 
-		const onEvent = (e) => {
-			const detail = e.detail || {};
-			const changes = record ? record(detail, run) : null;
-			const merged = changes ? { ...run, ...changes } : run;
-
-			if (when && !when(detail, merged)) {
-				if (changes) {
-					recordRun(changes);
+				if (def.when && !def.when(detail, merged)) {
+					if (changes) {
+						recordRun(changes);
+					}
+					return;
 				}
-				return;
-			}
 
-			if (step.reloadsAfterAdvance) {
-				setAwaitingReload(true);
-				// If the reload never comes, show the tour again.
-				setTimeout(() => setAwaitingReload(false), RELOAD_GRACE);
-			}
+				if (step.reloadsAfterAdvance) {
+					setAwaitingReload(true);
+					// If the reload never comes, show the tour again.
+					setTimeout(() => setAwaitingReload(false), RELOAD_GRACE);
+				}
 
-			advance(changes);
-		};
+				const message = !def.to && step.doneMessage ? step.doneMessage(detail) : '';
+				advancedByAction.current = true;
+				advance(changes, def.to || null, message);
+			};
 
-		document.addEventListener(event, onEvent);
-		return () => document.removeEventListener(event, onEvent);
+			document.addEventListener(def.event, onEvent);
+			return [def.event, onEvent];
+		});
+
+		return () => listeners.forEach(([event, handler]) => document.removeEventListener(event, handler));
 	}, [isActive, step, run, advance, recordRun]);
 
 	/**
-	 * Resolve the spotlight target
+	 * Read the checklist and choose the spotlight's target
 	 *
-	 * Polls, because the React screens mount after the page loads: one early
-	 * check would race them and fall back to the whole container.
+	 * Off the step's screen, the checklist starts with the way there (the
+	 * admin menu item, then what to click), and the step's own rows wait.
+	 * The way stays on the list, ticked, once the admin arrives. The
+	 * spotlight follows the first task not yet done. A text task the admin
+	 * is still typing in keeps it (holdWhileTyping) until they stop for
+	 * SETTLE_MS, so the frame doesn't leave the question while they write
+	 * it, and does move on after a paste; its tick shows straight away.
+	 * While the step's own modal is open, the tasks before the modal's count
+	 * as done. Polls, because the React screens mount after the page loads.
 	 */
 	useEffect(() => {
-		setResolvedSelector(undefined);
-
-		if (!isActive || !isSpotlight || !onStepScreen) {
+		if (!guiding) {
 			return undefined;
 		}
 
 		const startedAt = Date.now();
-		let poll = null;
 
-		const stop = () => {
-			if (poll) {
-				clearInterval(poll);
-				poll = null;
+		/**
+		 * Whether the admin is still typing in a text task's field
+		 *
+		 * @param {Object} task Task.
+		 * @return {boolean} True while focused there and changed lately.
+		 */
+		const stillTyping = (task) => {
+			const element = findTarget(getTaskSelector(task, run));
+			const signature = contentSignature(element);
+			const last = typed.current[task.id];
+
+			if (!last || last.signature !== signature) {
+				// The first read is a baseline, not a keystroke.
+				typed.current[task.id] = { signature, at: last ? Date.now() : 0 };
 			}
+
+			return isTypingIn(element) && Date.now() - typed.current[task.id].at < SETTLE_MS;
 		};
 
-		const tryResolve = () => {
-			const found = findValidSelector(step.selector);
+		const read = () => {
+			let activeIndex = -1;
+			const here = isOnCorrectPage(step, run);
+			const inStepModal = here && 'step' === getScreenModalState(step);
+
+			// Off the step's screen long enough to be travelling there (not
+			// an editor swapping its own address): keep the way once there.
+			if (here) {
+				offSince.current = null;
+			} else if (null === offSince.current) {
+				offSince.current = Date.now();
+			} else if (Date.now() - offSince.current > TRAVEL_MS) {
+				markTraveled(step.id);
+			}
+
+			const ownTasks = (step.tasks || []).filter((task) => {
+				if (!task.showIf || shown.current[task.id]) {
+					return true;
+				}
+				if (here && task.showIf(run)) {
+					shown.current[task.id] = true;
+					return true;
+				}
+				return false;
+			});
+			const stepTasks = [...(!here || hasTraveled(step.id) ? getRouteTasks(step, run) : []), ...ownTasks];
+			const firstModalTask = stepTasks.findIndex((task) => task.inModal);
+			taskDefs.current = stepTasks;
+
+			const rows = stepTasks.map((task, index) => {
+				let done;
+				if (!here && !task.route) {
+					// The step's own rows wait for its screen.
+					done = false;
+				} else if (task.inModal) {
+					done = inStepModal && (!!sticky.current[task.id] || (typeof task.done === 'function' && !!task.done(run)));
+				} else if (inStepModal && index < firstModalTask) {
+					// The modal is open: what opened it is done.
+					done = true;
+				} else {
+					// A task without a check is never done (it's the step's action).
+					done = !!sticky.current[task.id] || (typeof task.done === 'function' && !!task.done(run));
+				}
+
+				if (done && task.sticky) {
+					sticky.current[task.id] = true;
+				}
+
+				// Read on every poll, done or not, so the first keystroke
+				// counts as one.
+				const typing = here && !!task.holdWhileTyping && stillTyping(task);
+				const holding = done && typing && !released.current[task.id];
+				if (done && !holding && task.holdWhileTyping) {
+					released.current[task.id] = true;
+				}
+
+				if (-1 === activeIndex && !(done && !holding)) {
+					activeIndex = index;
+				}
+
+				return { id: task.id, label: resolveText(task.label, run), hint: resolveText(task.hint, run), done, active: false };
+			});
+
+			setStepComplete(!!step.complete && !!step.complete(run));
+
+			if (activeIndex >= 0) {
+				rows[activeIndex].active = true;
+			}
+
+			// The last step's message gives way once the admin does
+			// something new here.
+			const doneIds = rows.filter((row) => row.done).map((row) => row.id);
+			if (null === doneAtStart.current) {
+				doneAtStart.current = doneIds;
+			} else if (doneIds.some((id) => !doneAtStart.current.includes(id))) {
+				clearJustDone();
+			}
+
+			setTasks((current) =>
+				JSON.stringify(current) === JSON.stringify(rows) ? current : rows
+			);
+
+			// The target: a clicked row for a moment, else the active task's,
+			// else the step's, else its fallback.
+			const pin = pinned.current && pinned.current.until > Date.now() ? stepTasks.find((task) => task.id === pinned.current.id) : null;
+			// With every task done, the frame stays on the last one's target.
+			const activeTask = pin || stepTasks[activeIndex] || stepTasks[stepTasks.length - 1];
+			const candidates = [
+				activeTask && activeTask.targetFor ? activeTask.targetFor(run) : '',
+				activeTask ? getTaskSelector(activeTask, run) : '',
+				step.selector,
+				step.fallbackSelector,
+			].filter(Boolean);
+
+			const found = candidates.find((selector) => findTarget(selector));
 
 			if (found) {
-				setResolvedSelector(found);
-				stop();
-				return;
-			}
-
-			// The target never appeared: frame the fallback container, or
-			// float the tooltip if even that is missing.
-			if (Date.now() - startedAt > RESOLVE_LIMIT) {
-				setResolvedSelector(step.fallbackSelector && document.querySelector(step.fallbackSelector) ? step.fallbackSelector : null);
-				stop();
+				setTargetSelector(found);
+			} else if (Date.now() - startedAt > RESOLVE_LIMIT) {
+				setTargetSelector(null);
 			}
 		};
 
-		poll = setInterval(tryResolve, RESOLVE_INTERVAL);
-		tryResolve();
+		const interval = setInterval(read, POLL_INTERVAL);
+		read();
 
-		return stop;
-	}, [isActive, step, isSpotlight, onStepScreen]);
+		return () => clearInterval(interval);
+	}, [guiding, step, run, clearJustDone]);
 
-	if (!isActive || !step || isLoading || awaitingReload) {
+	/**
+	 * Point at a checklist row's target for a moment
+	 *
+	 * @param {string} taskId Task id.
+	 */
+	const onTaskClick = (taskId) => {
+		const task = taskDefs.current.find((item) => item.id === taskId);
+		const element = task ? findTarget((task.targetFor && task.targetFor(run)) || getTaskSelector(task, run)) : null;
+
+		if (!element) {
+			return;
+		}
+
+		pinned.current = { id: taskId, until: Date.now() + PIN_MS };
+		scrollIntoComfortableView(element);
+	};
+
+	if (!isActive || !step || awaitingReload) {
 		return null;
 	}
 
-	// Welcome Modal
-	if (step.id === 'welcome') {
+	// Phone-sized screens: the welcome says the tour waits for a computer,
+	// and a tour in progress shows where it stands. Nothing is skipped. The
+	// finish is a modal that fits.
+	if (phone && 'complete' !== step.id) {
+		if (phoneHidden) {
+			return null;
+		}
+
+		if ('welcome' === step.id) {
+			return <WelcomeModal title={step.title} phone onHide={hideOnPhone} />;
+		}
+
+		return (
+			<PausedCard
+				title={step.title}
+				currentStep={stepNumber}
+				totalSteps={totalSteps}
+				pluginName={initialData.pluginName || 'PressPrimer Quiz'}
+				onClose={hideOnPhone}
+			/>
+		);
+	}
+
+	// Welcome
+	if ('welcome' === step.id) {
+		const ai = initialData.ai || {};
+
 		return (
 			<WelcomeModal
 				title={step.title}
-				content={step.content}
-				onStart={() => startTour()}
+				path={ai.enabled ? TOUR_PATH.AI : TOUR_PATH.MANUAL}
+				provider={ai.provider || ''}
+				onStart={(path) => startTour(path)}
 				onSkip={skipTour}
 			/>
 		);
 	}
 
-	// Completion Modal
-	if (step.id === 'complete') {
+	if (modalHeld) {
+		return null;
+	}
+
+	// Relaunched where they left off: "Welcome back", and a way to start over.
+	const resumedNote = resumed ? { onStartOver: restartTour } : null;
+
+	// The page step
+	if ('page' === step.id) {
 		return (
-			<CompletionModal
+			<PageModal
 				title={step.title}
-				content={step.content}
-				onComplete={completeTour}
-				urls={initialData.urls || {}}
+				run={run}
+				justDone={justDone}
+				currentStep={stepNumber}
+				totalSteps={totalSteps}
+				onRecord={recordRun}
+				onPrev={prevStepId ? prevStep : null}
+				onNext={nextStep}
+				onClose={closeTour}
+				resumed={resumedNote}
 			/>
 		);
+	}
+
+	// Finish
+	if ('complete' === step.id) {
+		return <CompletionModal title={step.title} run={run} onComplete={completeTour} />;
 	}
 
 	if (!isSpotlight) {
 		return null;
 	}
 
-	// A mid-tour step renders only on its own screen. Elsewhere the tour
-	// stays out of the way until the admin returns.
-	if (!onStepScreen || screenModalOpen || resolvedSelector === undefined) {
+	/**
+	 * The step's way round, as a button: "Write a question myself instead"
+	 * ("Write a question here instead" on the question editor)
+	 *
+	 * @return {Object|null} { label, onClick } or null.
+	 */
+	const getAltAction = () => {
+		const alt = step.altAction;
+		if (!alt) {
+			return null;
+		}
+
+		if ('switch-path' !== alt.type) {
+			return { label: alt.label, onClick: nextStep };
+		}
+
+		const here = isOnCorrectPage(getStepById(alt.to), { ...run, path: alt.path });
+
+		return {
+			label: here && alt.hereLabel ? alt.hereLabel : alt.label,
+			onClick: () => switchPath(alt.path, alt.to),
+		};
+	};
+
+	if ('other' === screenModal || undefined === targetSelector) {
 		return null;
 	}
 
-	// Users advance by doing the real thing, not by clicking past it:
-	// otherwise the next step has nothing to point at.
-	const nextDisabled = !!step.advanceOn;
-	const nextDisabledReason = nextDisabled ? step.nextDisabledReason || null : null;
+	// Steps with a real action move on when it happens; Next shows only
+	// when there's nothing to wait for, or it's done already (they came
+	// back with Back).
+	const canNext = !step.advanceOn || stepComplete;
+	const onPrev = prevStepId ? prevStep : null;
+	const alt = getAltAction();
 
-	// Back never returns to the welcome modal (starting again starts a new run).
-	const onPrev = prevStepId && prevStepId !== 'welcome' ? prevStep : null;
+	const stepTasks = taskDefs.current;
+	const activeTask = stepTasks.find((task) => tasks.some((row) => row.id === task.id && row.active)) || stepTasks[stepTasks.length - 1];
 
-	// The target never appeared: show the content in a floating tooltip
-	if (!resolvedSelector) {
-		return (
-			<div className="ppq-onboarding-floating">
-				<div className="ppq-onboarding-floating__content">
-					<button
-						type="button"
-						className="ppq-onboarding-floating__close"
-						onClick={closeTour}
-						aria-label={__('Close', 'pressprimer-quiz')}
-					>
-						&times;
-					</button>
-					<h3 className="ppq-onboarding-floating__title">{step.title}</h3>
-					<div className="ppq-onboarding-floating__text">{step.content}</div>
-					{nextDisabledReason && (
-						<p className="ppq-onboarding-floating__hint">{nextDisabledReason}</p>
-					)}
-					<div className="ppq-onboarding-floating__nav">
-						{onPrev ? (
-							<button
-								type="button"
-								className="ppq-onboarding-floating__btn ppq-onboarding-floating__btn--back"
-								onClick={onPrev}
-							>
-								{__('Back', 'pressprimer-quiz')}
-							</button>
-						) : (
-							<span />
-						)}
-						<span className="ppq-onboarding-floating__step">
-							{stepNumber} / {totalSteps}
-						</span>
-						<button
-							type="button"
-							className="ppq-onboarding-floating__btn ppq-onboarding-floating__btn--next"
-							onClick={nextStep}
-							disabled={nextDisabled}
-						>
-							{stepNumber === totalSteps ? __('Finish', 'pressprimer-quiz') : __('Next', 'pressprimer-quiz')}
-						</button>
-					</div>
-				</div>
-			</div>
-		);
+	const review = !!(activeTask && activeTask.review);
+
+	const renderTooltip = (frame, { offscreen, showMe }) => (
+		<Tooltip
+			frame={frame}
+			targetKey={targetSelector || ''}
+			compact={review}
+			docked={review}
+			offscreen={offscreen}
+			onShowMe={showMe}
+			title={step.title}
+			content={getStepContent(step, run, onStepScreen)}
+			tasks={tasks}
+			justDone={justDone}
+			resumed={resumedNote}
+			position={(activeTask && activeTask.position) || step.position || 'bottom'}
+			keepVisible={activeTask ? resolveText(activeTask.keepVisible, run) : ''}
+			typeAt={activeTask ? resolveText(activeTask.typeAt, run) : ''}
+			currentStep={stepNumber}
+			totalSteps={totalSteps}
+			autoNote={canNext ? '' : step.autoNote || ''}
+			altAction={alt}
+			onTaskClick={onTaskClick}
+			onPrev={onPrev}
+			onNext={canNext ? nextStep : null}
+			onClose={closeTour}
+		/>
+	);
+
+	// Nothing to point at: the tooltip docks in a corner.
+	if (!targetSelector) {
+		return renderTooltip(null, { offscreen: false, showMe: () => {} });
 	}
 
 	return (
-		<SpotlightTooltip
-			selector={resolvedSelector}
-			title={step.title}
-			content={step.content}
-			position={step.position || 'bottom'}
-			fitContent={!!step.fitContent}
-			currentStep={stepNumber}
-			totalSteps={totalSteps}
-			nextDisabled={nextDisabled}
-			nextDisabledReason={nextDisabledReason}
-			onPrev={onPrev}
-			onNext={nextStep}
-			onSkip={closeTour}
-			onClose={closeTour}
-		/>
+		<Spotlight selector={targetSelector} dim={!review} group={!!(activeTask && activeTask.group)}>
+			{renderTooltip}
+		</Spotlight>
 	);
 };
 

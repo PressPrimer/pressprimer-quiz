@@ -238,6 +238,7 @@ const BankEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved, on
 										icon={<SaveOutlined />}
 										loading={saving}
 										onClick={() => form.submit()}
+										className="ppq-bank-save-button"
 									>
 										{isNew
 											? __('Create Bank', 'pressprimer-quiz')
@@ -263,6 +264,7 @@ const BankEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved, on
 							>
 								<Form.Item
 									name="name"
+									className="ppq-bank-name-field"
 									label={__('Name', 'pressprimer-quiz')}
 									rules={[
 										{

@@ -157,6 +157,7 @@ const AnswersList = ({ answers, questionType, questionId, onChange, feedbackRevi
 
 	return (
 		<Card
+			className="ppq-question-answers-card"
 			title={
 				<Space>
 					<Title level={4} style={{ margin: 0 }}>

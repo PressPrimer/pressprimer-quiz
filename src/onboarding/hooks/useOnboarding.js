@@ -1,35 +1,41 @@
 /**
  * useOnboarding Hook
  *
- * Tour state across the page loads the tour choreographs: the current step
- * (by id) and the run's records, persisted over admin-ajax.
+ * Tour state across the page loads the admin makes: the current step (by
+ * id) and the run's records, persisted over admin-ajax. The tour never
+ * changes the page itself: a step on another screen shows the way there.
  *
  * @package PressPrimer_Quiz
  * @since 1.0.0
  */
 
-import { useState, useCallback } from '@wordpress/element';
+import { useState, useCallback, useRef } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import { message } from 'antd';
 import {
-	STEP_TYPE,
 	TOUR_PATH,
 	getAdjacentStepId,
 	getPath,
 	getStepById,
 	getStepNumber,
-	getStepUrl,
 	getTotalSteps,
-	isOnCorrectPage,
+	getUsableStepId,
 } from '../tourSteps';
-import { clearSetupSession, consumeAdvancePending, writeAdvancePending } from '../setupSession';
+import {
+	clearSetupSession,
+	consumeAdvancePending,
+	consumeJustDone,
+	writeAdvancePending,
+	writeJustDone,
+} from '../setupSession';
 
 /**
  * Send a progress update
  *
  * keepalive lets the request finish while the page navigates or reloads.
- * Callers that navigate wait for it, so the landing step is stored first.
  *
  * @param {Object} initialData Localized data (nonce, ajaxUrl).
- * @param {string} action      start, progress, complete, skip or reset.
+ * @param {string} action      start, progress, complete, skip, resume or reset.
  * @param {Object} extra       Extra fields (step_id, run, permanent).
  * @return {Promise} Fetch promise (never rejects).
  */
@@ -57,34 +63,70 @@ const sendProgress = (initialData, action, extra = {}) => {
 let healSent = false;
 
 /**
+ * Tell the page the tour closed, with where it stood (a relaunch continues
+ * from there)
+ *
+ * @param {string} stepId Step id.
+ * @param {Object} run    Run record.
+ */
+const announceClosed = (stepId, run) => {
+	document.dispatchEvent(new window.CustomEvent('ppq-onboarding-closed', { detail: { step_id: stepId, run } }));
+};
+
+/**
  * The step to start this page load on
  *
  * When the previous page marked an advance pending and the server still
- * reports the step it left, the advance wins: the reload beat the request
- * that stored it, so it's sent again.
+ * reports the step it left, the advance wins: the page load beat the
+ * request that stored it, so it's sent again. A step whose records have
+ * gone (the admin deleted the quiz) returns to the step that makes them.
  *
  * @param {Object} initialData Localized data.
- * @return {string} Step id.
+ * @return {{stepId: string, run: Object}} The step and the run to start with.
  */
-const getInitialStepId = (initialData) => {
+const getInitialStep = (initialData) => {
 	const state = initialData.state || {};
-	const path = getPath(state.run);
+	let run = state.run || {};
 	let stepId = state.step_id || 'welcome';
+	let heal = false;
 
 	// Always consume: the marker only ever affects the next page load.
 	const pending = consumeAdvancePending();
 
-	if (pending && pending.from === stepId && getStepNumber(pending.to, path)) {
+	// On the path the advance leads to: a path switch carries it in its run.
+	if (pending && pending.from === stepId && getStepNumber(pending.to, getPath({ ...run, ...(pending.run || {}) }))) {
 		stepId = pending.to;
+		heal = true;
+	}
 
-		if (!healSent) {
-			healSent = true;
-			sendProgress(initialData, 'progress', { step_id: stepId });
-		}
+	// The run fields the advance recorded may not have reached the server
+	// either: apply them here and send them again.
+	if (pending && pending.to === stepId && pending.run) {
+		run = { ...run, ...pending.run };
+		heal = true;
 	}
 
 	// A step this path doesn't have (or doesn't have yet) starts over.
-	return getStepNumber(stepId, path) ? stepId : 'welcome';
+	if (!getStepNumber(stepId, getPath(run))) {
+		return { stepId: 'welcome', run };
+	}
+
+	const usable = getUsableStepId(stepId, run);
+	if (usable !== stepId) {
+		stepId = usable;
+		heal = true;
+	}
+
+	if (heal && !healSent) {
+		healSent = true;
+		const extra = { step_id: stepId };
+		if (pending && pending.run) {
+			extra.run = JSON.stringify(pending.run);
+		}
+		sendProgress(initialData, 'progress', extra);
+	}
+
+	return { stepId, run };
 };
 
 /**
@@ -94,48 +136,53 @@ const getInitialStepId = (initialData) => {
  * @return {Object} Onboarding state and actions
  */
 const useOnboarding = (initialData = {}) => {
-	const [isLoading, setIsLoading] = useState(false);
+	const [initial] = useState(() => getInitialStep(initialData));
 	const [isActive, setIsActive] = useState(initialData.state?.should_show || false);
-	const [run, setRun] = useState(() => initialData.state?.run || {});
-	const [stepId, setStepId] = useState(() => getInitialStepId(initialData));
+	const [run, setRun] = useState(initial.run);
+	const [stepId, setStepId] = useState(initial.stepId);
+	// The message for the step just completed ("Question saved.").
+	const [justDone, setJustDone] = useState(() => consumeJustDone(initial.stepId));
+	// Relaunched where the admin left off: the step shows "Welcome back",
+	// with a way to start over, until the tour moves on.
+	const [resumedStepId, setResumedStepId] = useState(initialData.resumed ? initial.stepId : '');
 
 	const path = getPath(run);
 	const step = getStepById(stepId);
 
+	// The step on screen, for goTo's marker (goTo outlives renders).
+	const stepIdRef = useRef(stepId);
+	stepIdRef.current = stepId;
+
 	/**
-	 * Move to a step, storing it (and any run fields) first
+	 * Move to a step, storing it (and any run fields)
 	 *
-	 * @param {string}      targetId     Step id.
-	 * @param {string}      action       'start' or 'progress'.
-	 * @param {Object|null} runChanges   Run fields to merge (or the fresh run on start).
-	 * @param {Object}      baseRun      Run the changes merge into.
+	 * The page stays put: a step on another screen shows the way there. The
+	 * move is also marked pending for the next page load, because the admin
+	 * may click through before the request that stores it lands (or it's
+	 * lost): the marker still lands them on the step.
+	 *
+	 * @param {string}      targetId   Step id.
+	 * @param {string}      action     'start' or 'progress'.
+	 * @param {Object|null} runChanges Run fields to merge (or the fresh run on start).
+	 * @param {Object}      baseRun    Run the changes merge into.
+	 * @param {string}      message    Message for the target step ('' for none).
 	 */
-	const goTo = useCallback((targetId, action, runChanges, baseRun) => {
-		const target = getStepById(targetId);
+	const goTo = useCallback((targetId, action, runChanges, baseRun, doneText = '') => {
 		const nextRun = runChanges ? { ...baseRun, ...runChanges } : baseRun;
-		const needsNavigation = target && target.type === STEP_TYPE.SPOTLIGHT && !isOnCorrectPage(target);
 
 		setRun(nextRun);
 		setStepId(targetId);
+		setJustDone(doneText);
+		setResumedStepId('');
 
-		// Hide the tour until the step's screen takes over.
-		if (needsNavigation) {
-			setIsLoading(true);
-		}
+		writeAdvancePending(stepIdRef.current, targetId, runChanges);
 
 		const extra = { step_id: targetId };
 		if (runChanges) {
 			extra.run = JSON.stringify(runChanges);
 		}
 
-		sendProgress(initialData, action, extra).then(() => {
-			if (needsNavigation) {
-				const url = getStepUrl(target, nextRun);
-				if (url) {
-					window.location.href = url;
-				}
-			}
-		});
+		sendProgress(initialData, action, extra);
 	}, [initialData]);
 
 	/**
@@ -143,7 +190,9 @@ const useOnboarding = (initialData = {}) => {
 	 */
 	const completeTour = useCallback(() => {
 		setIsActive(false);
+		clearSetupSession();
 		sendProgress(initialData, 'complete');
+		announceClosed('complete', {});
 	}, [initialData]);
 
 	/**
@@ -177,8 +226,16 @@ const useOnboarding = (initialData = {}) => {
 
 	/**
 	 * Go to the previous step
+	 *
+	 * After "Write a question myself instead", Back returns to the AI step
+	 * it left (the run has its bank), not to the welcome.
 	 */
 	const prevStep = useCallback(() => {
+		if ('write-question' === stepId && TOUR_PATH.MANUAL === path && run.bank_id) {
+			goTo('generate', 'progress', { path: TOUR_PATH.AI }, run);
+			return;
+		}
+
 		const prevId = getAdjacentStepId(stepId, path, -1);
 
 		if (prevId) {
@@ -190,21 +247,39 @@ const useOnboarding = (initialData = {}) => {
 	 * Advance because the step's real action happened
 	 *
 	 * @param {Object|null} runChanges Run fields the action produced.
+	 * @param {string|null} to         A later step to jump to (default: the next).
+	 * @param {string}      message    Message for the step it lands on.
 	 */
-	const advance = useCallback((runChanges = null) => {
-		const nextId = getAdjacentStepId(stepId, path, 1);
+	const advance = useCallback((runChanges = null, to = null, doneText = '') => {
+		const nextId = to && getStepNumber(to, path) ? to : getAdjacentStepId(stepId, path, 1);
 
 		if (!nextId) {
 			completeTour();
 			return;
 		}
 
-		if (step && step.reloadsAfterAdvance) {
-			writeAdvancePending(stepId, nextId);
+		goTo(nextId, 'progress', runChanges, run, doneText);
+
+		// The screen reloads or redirects (the editor's own move): the
+		// message must survive it.
+		if (step && step.reloadsAfterAdvance && doneText) {
+			writeJustDone(nextId, doneText);
+		}
+	}, [step, stepId, path, run, goTo, completeTour]);
+
+	/**
+	 * Switch question paths (the AI path's "Write one instead")
+	 *
+	 * @param {string} newPath TOUR_PATH value.
+	 * @param {string} to      Step id on the new path.
+	 */
+	const switchPath = useCallback((newPath, to) => {
+		if (!getStepNumber(to, newPath)) {
+			return;
 		}
 
-		goTo(nextId, 'progress', runChanges, run);
-	}, [step, stepId, path, run, goTo, completeTour]);
+		goTo(to, 'progress', { path: newPath }, run);
+	}, [run, goTo]);
 
 	/**
 	 * Keep run fields without moving
@@ -217,30 +292,62 @@ const useOnboarding = (initialData = {}) => {
 	}, [initialData]);
 
 	/**
-	 * Skip the tour (with optional permanent flag)
+	 * Close the tour (the X, "Maybe later", Escape)
 	 *
-	 * @param {boolean} permanent Don't show it again.
+	 * It doesn't reopen by itself; the step and run are kept, so relaunching
+	 * from Quick Actions continues here. A short message says so.
+	 *
+	 * @param {boolean} permanent "Don't show this again".
 	 */
 	const skipTour = useCallback((permanent = false) => {
 		setIsActive(false);
 		sendProgress(initialData, 'skip', { permanent: permanent ? '1' : '' });
-	}, [initialData]);
+		announceClosed(stepIdRef.current, run);
+
+		let text = __('Setup tour closed. You can pick it up again from Quick Actions on the Dashboard.', 'pressprimer-quiz');
+		if (permanent) {
+			text = __("The setup tour won't open by itself again. You can still start it from Quick Actions on the Dashboard.", 'pressprimer-quiz');
+		} else if ('welcome' === stepIdRef.current) {
+			text = __('Setup tour closed. You can start it any time from Quick Actions on the Dashboard.', 'pressprimer-quiz');
+		}
+		message.info(text);
+	}, [initialData, run]);
 
 	/**
-	 * Close the tour: it doesn't reopen until relaunched
+	 * Close the tour
 	 */
 	const closeTour = useCallback(() => {
 		skipTour(false);
 	}, [skipTour]);
 
+	/**
+	 * Start over from the welcome, with a fresh run (from "Welcome back")
+	 *
+	 * What the earlier run made stays on the site.
+	 */
+	const restartTour = useCallback(() => {
+		clearSetupSession();
+		setRun({});
+		setStepId('welcome');
+		setJustDone('');
+		setResumedStepId('');
+		sendProgress(initialData, 'reset');
+	}, [initialData]);
+
+	/**
+	 * Hide the message for the step just completed
+	 */
+	const clearJustDone = useCallback(() => setJustDone(''), []);
+
 	return {
 		// State
-		isLoading,
 		isActive,
 		step,
 		stepId,
 		run,
 		path,
+		justDone,
+		resumed: !!resumedStepId && resumedStepId === stepId,
 		stepNumber: getStepNumber(stepId, path),
 		totalSteps: getTotalSteps(path),
 		prevStepId: getAdjacentStepId(stepId, path, -1),
@@ -250,10 +357,13 @@ const useOnboarding = (initialData = {}) => {
 		nextStep,
 		prevStep,
 		advance,
+		switchPath,
 		recordRun,
 		skipTour,
 		completeTour,
 		closeTour,
+		restartTour,
+		clearJustDone,
 	};
 };
 

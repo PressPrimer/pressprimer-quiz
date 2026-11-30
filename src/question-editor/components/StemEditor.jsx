@@ -252,6 +252,7 @@ const StemEditor = ({ value, onChange }) => {
 
 	return (
 		<Card
+			className="ppq-question-stem-card"
 			title={
 				<Space>
 					<Title level={4} style={{ margin: 0 }}>

@@ -64,28 +64,11 @@ const Dashboard = ({ initialData = {} }) => {
 
 	/**
 	 * Launch the onboarding tour
+	 *
+	 * The tour decides: a tour closed partway continues where it stood,
+	 * otherwise it starts fresh.
 	 */
-	const handleLaunchTour = useCallback(async () => {
-		// Reset onboarding state via AJAX to start from step 1
-		const onboardingData = window.pressprimerQuizOnboardingData || {};
-
-		try {
-			// Call reset action first
-			const formData = new FormData();
-			formData.append('action', 'pressprimer_quiz_onboarding_progress');
-			formData.append('onboarding_action', 'reset');
-			formData.append('nonce', onboardingData.nonce || '');
-
-			await fetch(onboardingData.ajaxUrl || '/wp-admin/admin-ajax.php', {
-				method: 'POST',
-				body: formData,
-				credentials: 'same-origin',
-			});
-		} catch (err) {
-			// Silently fail - reset is best-effort
-		}
-
-		// Launch the onboarding wizard
+	const handleLaunchTour = useCallback(() => {
 		if (typeof window.ppqLaunchOnboarding === 'function') {
 			window.ppqLaunchOnboarding();
 		}

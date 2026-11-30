@@ -81,6 +81,8 @@ const toFormMaScoring = (value, quizData) => {
 const QuizEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved, initial = {}, onDirtyChange }) => {
 	const quizData = data;
 	const [form] = Form.useForm();
+	const watchedTitle = Form.useWatch('title', form);
+	const watchedStatus = Form.useWatch('status', form);
 	const [loading, setLoading] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [generationMode, setGenerationMode] = useState(quizData.generation_mode || 'fixed');
@@ -720,7 +722,13 @@ const QuizEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved, in
 
 	return (
 		<EditorProvider value={{ surface, nav, site, slots }}>
-		<div className="ppq-quiz-editor-container" ref={slotEnv.rootRef}>
+		<div
+			className="ppq-quiz-editor-container"
+			ref={slotEnv.rootRef}
+			// Read by the setup tour's checklist.
+			data-title-filled={String(watchedTitle || '').trim() ? '1' : '0'}
+			data-status={watchedStatus || ''}
+		>
 			<Spin spinning={loading || saving} tip={saving ? __('Saving quiz...', 'pressprimer-quiz') : __('Loading quiz...', 'pressprimer-quiz')}>
 				<Form
 					form={form}
@@ -781,6 +789,7 @@ const QuizEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved, in
 										htmlType="submit"
 										loading={saving}
 										size="large"
+										className="ppq-quiz-save-button"
 									>
 										{__('Save Quiz', 'pressprimer-quiz')}
 									</Button>
@@ -844,6 +853,7 @@ const QuizEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved, in
 							htmlType="submit"
 							loading={saving}
 							size="large"
+							className="ppq-quiz-save-button"
 						>
 							{__('Save Quiz', 'pressprimer-quiz')}
 						</Button>

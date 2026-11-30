@@ -62,6 +62,7 @@ const MetadataPanel = ({ form }) => {
 			{/* Status */}
 			<Form.Item
 				name="status"
+				className="ppq-question-status-field"
 				label={
 					<Space>
 						<EyeOutlined />

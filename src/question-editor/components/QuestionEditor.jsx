@@ -51,6 +51,14 @@ const { Content, Sider } = Layout;
 const { Title, Paragraph } = Typography;
 
 /**
+ * Whether rich text has any visible text.
+ *
+ * @param {string} html Text or HTML.
+ * @return {boolean} True when there's text.
+ */
+const hasText = (html) => !!String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+
+/**
  * Main Question Editor Component
  *
  * @param {Object}   props               Component props
@@ -428,6 +436,7 @@ const QuestionEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved
 							loading={saving}
 							size="large"
 							block
+							className="ppq-question-save-button"
 						>
 							{__('Save Question', 'pressprimer-quiz')}
 						</Button>
@@ -489,7 +498,15 @@ const QuestionEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved
 
 	return (
 		<EditorProvider value={{ surface, nav, site, slots }}>
-		<div className="ppq-question-editor-container" ref={slotEnv.rootRef}>
+		<div
+			className="ppq-question-editor-container"
+			ref={slotEnv.rootRef}
+			// Read by the setup tour's checklist.
+			data-stem-filled={hasText(stem) ? '1' : '0'}
+			data-answers-filled={answers.filter((answer) => hasText(answer.text)).length}
+			data-correct-count={answers.filter((answer) => answer.isCorrect).length}
+			data-status={status || ''}
+		>
 			<Spin spinning={loading} tip={__('Loading question...', 'pressprimer-quiz')}>
 				<Form
 					form={form}
@@ -536,6 +553,7 @@ const QuestionEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved
 										htmlType="submit"
 										loading={saving}
 										size="large"
+										className="ppq-question-save-button"
 									>
 										{__('Save Question', 'pressprimer-quiz')}
 									</Button>

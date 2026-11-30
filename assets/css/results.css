@@ -18,6 +18,58 @@
 }
 
 /* ==========================================================================
+   Setup Tour Note (3.2)
+   Only the admin taking the setup tour sees it, on their own attempt at the
+   tour's quiz: close this tab to go back to the tour. Colours are set here
+   so a quiz theme doesn't restyle it.
+   ========================================================================== */
+
+.ppq-tour-return {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 0 0 1.5rem;
+	padding: 14px 18px;
+	background: #f0fdfa;
+	border: 1px solid #99f6e4;
+	border-left: 4px solid #14b8a6;
+	border-radius: 10px;
+	color: #134e4a;
+	font-size: 15px;
+	line-height: 1.5;
+	text-align: left;
+}
+
+.ppq-tour-return__icon {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: #14b8a6;
+	color: #fff;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.ppq-tour-return__text strong {
+	display: block;
+	color: #0f766e;
+	font-size: 13px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+[dir="rtl"] .ppq-tour-return {
+	border-left-width: 1px;
+	border-right: 4px solid #14b8a6;
+	text-align: right;
+}
+
+/* ==========================================================================
    Results Header
    ========================================================================== */
 

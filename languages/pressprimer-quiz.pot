@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T17:36:10+00:00\n"
+"POT-Creation-Date: 2026-11-30T18:15:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pressprimer-quiz\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: pressprimer-quiz.php
 #: includes/admin/class-ppq-admin.php:88
-#: includes/admin/class-ppq-admin.php:349
+#: includes/admin/class-ppq-admin.php:360
 #: includes/admin/class-ppq-onboarding.php:980
 #: includes/blocks/class-ppq-blocks.php:63
 #: includes/integrations/class-ppq-learndash.php:139
@@ -26,7 +26,8 @@ msgstr ""
 #: includes/integrations/class-ppq-lifterlms.php:113
 #: includes/integrations/class-ppq-tutorlms.php:149
 #: includes/integrations/class-ppq-tutorlms.php:528
-#: includes/utilities/class-ppq-privacy.php:130
+#: includes/utilities/class-ppq-privacy.php:74
+#: includes/utilities/class-ppq-privacy.php:224
 #: assets/js/learndash-editor.js:237
 #: assets/js/tutorlms-editor.js:206
 #: src/onboarding/tourSteps.js:167
@@ -63,8 +64,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-questions.php:243
 #: includes/admin/class-ppq-admin-quizzes.php:262
 #: includes/admin/class-ppq-admin-settings.php:1616
-#: includes/admin/class-ppq-admin.php:584
-#: includes/admin/class-ppq-admin.php:675
+#: includes/admin/class-ppq-admin.php:642
+#: includes/admin/class-ppq-admin.php:733
 #: includes/admin/class-ppq-upgrade-page.php:217
 msgid "You do not have permission to access this page."
 msgstr ""
@@ -75,8 +76,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-categories.php:75
 #: includes/admin/class-ppq-admin-questions.php:244
 #: includes/admin/class-ppq-admin-settings.php:1617
-#: includes/admin/class-ppq-admin.php:585
-#: includes/admin/class-ppq-admin.php:676
+#: includes/admin/class-ppq-admin.php:643
+#: includes/admin/class-ppq-admin.php:734
 #: includes/admin/class-ppq-upgrade-page.php:218
 msgid "Permission Denied"
 msgstr ""
@@ -108,7 +109,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1303
 #: includes/admin/class-ppq-admin-banks.php:1366
 #: includes/admin/class-ppq-admin-banks.php:1427
-#: includes/admin/class-ppq-admin.php:1047
+#: includes/admin/class-ppq-admin.php:1105
 #: includes/api/class-ppq-rest-ai-controller.php:565
 #: includes/api/class-ppq-rest-controller.php:920
 #: includes/api/class-ppq-rest-controller.php:942
@@ -123,7 +124,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:630
 #: includes/admin/class-ppq-admin-banks.php:643
 #: includes/admin/class-ppq-admin-categories.php:232
-#: src/dashboard/components/Dashboard.jsx:117
+#: src/dashboard/components/Dashboard.jsx:118
 #: src/reports/components/QuizPerformanceReport.jsx:216
 #: src/reports/components/RecentAttemptsReport.jsx:323
 #: src/reports/components/Reports.jsx:199
@@ -134,7 +135,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1231
 #: includes/admin/class-ppq-admin-banks.php:1371
 #: includes/admin/class-ppq-admin-banks.php:1432
-#: includes/admin/class-ppq-admin.php:1052
+#: includes/admin/class-ppq-admin.php:1110
 #: includes/api/class-ppq-rest-controller.php:946
 #: includes/api/class-ppq-rest-controller.php:2600
 msgid "You do not have permission to edit this bank."
@@ -344,8 +345,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-questions.php:1311
 #: includes/admin/class-ppq-admin-quizzes.php:491
 #: includes/admin/class-ppq-admin-quizzes.php:495
-#: includes/admin/class-ppq-admin.php:821
-#: includes/admin/class-ppq-admin.php:964
+#: includes/admin/class-ppq-admin.php:879
+#: includes/admin/class-ppq-admin.php:1022
 #: src/ai-generation/utils.js:31
 #: src/editors/QuestionPickerModal.jsx:358
 #: src/question-editor/components/QuestionTypeSelector.jsx:22
@@ -359,8 +360,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-questions.php:1312
 #: includes/admin/class-ppq-admin-quizzes.php:492
 #: includes/admin/class-ppq-admin-quizzes.php:496
-#: includes/admin/class-ppq-admin.php:822
-#: includes/admin/class-ppq-admin.php:965
+#: includes/admin/class-ppq-admin.php:880
+#: includes/admin/class-ppq-admin.php:1023
 #: src/ai-generation/utils.js:32
 #: src/editors/QuestionPickerModal.jsx:359
 #: src/question-editor/components/QuestionTypeSelector.jsx:28
@@ -374,8 +375,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-questions.php:1313
 #: includes/admin/class-ppq-admin-quizzes.php:493
 #: includes/admin/class-ppq-admin-quizzes.php:497
-#: includes/admin/class-ppq-admin.php:823
-#: includes/admin/class-ppq-admin.php:966
+#: includes/admin/class-ppq-admin.php:881
+#: includes/admin/class-ppq-admin.php:1024
 #: src/ai-generation/utils.js:33
 #: src/editors/QuestionPickerModal.jsx:360
 #: src/question-editor/components/QuestionTypeSelector.jsx:34
@@ -397,8 +398,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1072
 #: includes/admin/class-ppq-admin-questions.php:1075
 #: includes/admin/class-ppq-admin-questions.php:1333
-#: includes/admin/class-ppq-admin.php:829
-#: includes/admin/class-ppq-admin.php:972
+#: includes/admin/class-ppq-admin.php:887
+#: includes/admin/class-ppq-admin.php:1030
 #: src/bank-editor/components/BankQuestionsPanel.jsx:158
 #: src/editors/QuestionPickerModal.jsx:375
 #: src/question-editor/components/MetadataPanel.jsx:24
@@ -412,8 +413,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1073
 #: includes/admin/class-ppq-admin-questions.php:1078
 #: includes/admin/class-ppq-admin-questions.php:1334
-#: includes/admin/class-ppq-admin.php:830
-#: includes/admin/class-ppq-admin.php:973
+#: includes/admin/class-ppq-admin.php:888
+#: includes/admin/class-ppq-admin.php:1031
 #: src/bank-editor/components/BankQuestionsPanel.jsx:159
 #: src/editors/QuestionPickerModal.jsx:376
 #: src/question-editor/components/MetadataPanel.jsx:29
@@ -428,8 +429,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-questions.php:1081
 #: includes/admin/class-ppq-admin-questions.php:1335
 #: includes/admin/class-ppq-admin-settings.php:1834
-#: includes/admin/class-ppq-admin.php:831
-#: includes/admin/class-ppq-admin.php:974
+#: includes/admin/class-ppq-admin.php:889
+#: includes/admin/class-ppq-admin.php:1032
 #: src/bank-editor/components/BankQuestionsPanel.jsx:160
 #: src/editors/QuestionPickerModal.jsx:377
 #: src/question-editor/components/MetadataPanel.jsx:34
@@ -444,8 +445,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1075
 #: includes/admin/class-ppq-admin-questions.php:1084
 #: includes/admin/class-ppq-admin-questions.php:1336
-#: includes/admin/class-ppq-admin.php:832
-#: includes/admin/class-ppq-admin.php:975
+#: includes/admin/class-ppq-admin.php:890
+#: includes/admin/class-ppq-admin.php:1033
 #: src/ai-generation/utils.js:45
 #: src/bank-editor/components/BankQuestionsPanel.jsx:161
 #: src/editors/QuestionPickerModal.jsx:378
@@ -526,8 +527,8 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1087
 #: includes/admin/class-ppq-admin-categories.php:160
 #: includes/admin/class-ppq-admin-categories.php:301
-#: includes/admin/class-ppq-admin.php:857
-#: includes/admin/class-ppq-admin.php:1001
+#: includes/admin/class-ppq-admin.php:915
+#: includes/admin/class-ppq-admin.php:1059
 msgid "None"
 msgstr ""
 
@@ -562,9 +563,9 @@ msgstr[1] ""
 #: includes/admin/class-ppq-admin-settings.php:2376
 #: includes/admin/class-ppq-admin-settings.php:2429
 #: includes/admin/class-ppq-admin-settings.php:2477
-#: includes/admin/class-ppq-admin.php:709
-#: includes/admin/class-ppq-admin.php:884
-#: includes/admin/class-ppq-admin.php:1026
+#: includes/admin/class-ppq-admin.php:767
+#: includes/admin/class-ppq-admin.php:942
+#: includes/admin/class-ppq-admin.php:1084
 #: includes/admin/class-ppq-banks-list-table.php:257
 #: includes/admin/class-ppq-categories-list-table.php:190
 #: includes/frontend/class-ppq-ajax-handler.php:254
@@ -616,7 +617,7 @@ msgid "You can't add one or more of these questions to this bank."
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:1418
-#: includes/admin/class-ppq-admin.php:1038
+#: includes/admin/class-ppq-admin.php:1096
 msgid "Invalid bank or question ID."
 msgstr ""
 
@@ -1911,14 +1912,14 @@ msgid "Confirm"
 msgstr ""
 
 #. translators: %s: plugin name
-#: includes/admin/class-ppq-admin.php:375
+#: includes/admin/class-ppq-admin.php:386
 #, php-format
 msgid "Welcome to %s! Here's an overview of recent quiz activity."
 msgstr ""
 
-#: includes/admin/class-ppq-admin.php:714
-#: includes/admin/class-ppq-admin.php:889
-#: includes/admin/class-ppq-admin.php:1031
+#: includes/admin/class-ppq-admin.php:772
+#: includes/admin/class-ppq-admin.php:947
+#: includes/admin/class-ppq-admin.php:1089
 #: includes/api/class-ppq-rest-controller.php:855
 #: includes/api/class-ppq-rest-controller.php:901
 #: includes/api/class-ppq-rest-controller.php:1510
@@ -1928,7 +1929,7 @@ msgstr ""
 msgid "You do not have permission."
 msgstr ""
 
-#: includes/admin/class-ppq-admin.php:1063
+#: includes/admin/class-ppq-admin.php:1121
 msgid "Question removed from bank."
 msgstr ""
 
@@ -1970,12 +1971,12 @@ msgstr ""
 msgid "Invalid action."
 msgstr ""
 
-#: includes/admin/class-ppq-onboarding.php:1051
+#: includes/admin/class-ppq-onboarding.php:1056
 #: src/onboarding/components/PausedCard.jsx:26
 msgid "Setup tour"
 msgstr ""
 
-#: includes/admin/class-ppq-onboarding.php:1052
+#: includes/admin/class-ppq-onboarding.php:1057
 msgid "Nice work. This is what your students see when they finish. Close this tab to go back to the setup tour."
 msgstr ""
 
@@ -3295,7 +3296,7 @@ msgstr ""
 #: includes/integrations/uncanny-automator/triggers/class-ppq-quiz-failed.php:82
 #: includes/integrations/uncanny-automator/triggers/class-ppq-quiz-passed.php:82
 #: includes/services/class-ppq-statistics-service.php:1049
-#: includes/utilities/class-ppq-privacy.php:172
+#: includes/utilities/class-ppq-privacy.php:266
 #: src/dashboard/components/RecentActivity.jsx:111
 #: src/reports/components/AttemptDetailModal.jsx:349
 #: src/reports/components/QuizPerformanceReport.jsx:129
@@ -3521,7 +3522,7 @@ msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1423
 #: src/bank-editor/components/BankEditor.jsx:221
-#: src/dashboard/components/Dashboard.jsx:125
+#: src/dashboard/components/Dashboard.jsx:126
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:336
 #: src/reports/components/Reports.jsx:209
 msgid "Loading..."
@@ -3856,7 +3857,7 @@ msgstr ""
 #: includes/frontend/class-ppq-shortcodes.php:584
 #: includes/frontend/class-ppq-shortcodes.php:625
 #: includes/frontend/class-ppq-shortcodes.php:706
-#: includes/utilities/class-ppq-privacy.php:184
+#: includes/utilities/class-ppq-privacy.php:278
 #: src/dashboard/components/RecentActivity.jsx:121
 #: src/reports/components/AttemptDetailModal.jsx:365
 #: src/reports/components/RecentAttemptsReport.jsx:227
@@ -5211,7 +5212,7 @@ msgid "Result"
 msgstr ""
 
 #: includes/services/class-ppq-statistics-service.php:1067
-#: includes/utilities/class-ppq-privacy.php:188
+#: includes/utilities/class-ppq-privacy.php:282
 msgid "Marketing consent"
 msgstr ""
 
@@ -5297,57 +5298,101 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:66
-#: includes/utilities/class-ppq-privacy.php:83
+#: includes/utilities/class-ppq-privacy.php:95
+msgid "This plugin keeps a record of each quiz attempt in your site’s database. The plugin doesn’t send attempts or your users’ details to outside services. Use the text below as a starting point and adjust it to match how you use quizzes."
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:99
+msgid "The optional email sign-up shown to administrators sends only the address an administrator types in and submits, to pressprimer.com. It doesn’t involve your users’ data and needs no mention in your policy."
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:104
+msgid "Quiz attempts"
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:105
+msgid "When you take a quiz on this site, we keep a record of your attempt: your answers, your score and whether you passed, how confident you were in each answer if the quiz asks, the time you spent, when you started and finished, and the page you took it on. If you’re signed in, the attempt is linked to your account. We keep these records so you can see your results, and so the site’s administrators and instructors can review them."
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:108
+msgid "Taking a quiz without an account"
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:109
+msgid "If you take a quiz without signing in, we keep your email address, and your name if the quiz asks for it, with your attempt, and give you a private link to your results that works for 30 days. If we ask whether you’d like to hear from us and you agree, we record your answer and when you gave it."
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:112
+msgid "Results emails"
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:113
+msgid "If you ask for your results by email, or the site sends them automatically, we send them to your account’s email address or the one you entered."
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:116
+msgid "Your rights"
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:117
+msgid "You can ask us for a copy of the quiz records we hold about you, or ask us to erase them."
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:127
+msgid "Suggested text:"
+msgstr ""
+
+#: includes/utilities/class-ppq-privacy.php:160
+#: includes/utilities/class-ppq-privacy.php:177
 msgid "PressPrimer Quiz Guest Attempts"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:131
+#: includes/utilities/class-ppq-privacy.php:225
 msgid "Quiz attempts associated with your email address."
 msgstr ""
 
 #. translators: %d: quiz id.
-#: includes/utilities/class-ppq-privacy.php:156
+#: includes/utilities/class-ppq-privacy.php:250
 #, php-format
 msgid "Quiz #%d"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:160
+#: includes/utilities/class-ppq-privacy.php:254
 msgid "Not scored"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:163
+#: includes/utilities/class-ppq-privacy.php:257
 msgid "Not offered"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:165
+#: includes/utilities/class-ppq-privacy.php:259
 #: src/utils/ConsentBadge.jsx:43
 msgid "Consented"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:167
+#: includes/utilities/class-ppq-privacy.php:261
 #: src/utils/ConsentBadge.jsx:52
 msgid "Declined"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:176
+#: includes/utilities/class-ppq-privacy.php:270
 #: src/reports/components/AttemptDetailModal.jsx:458
 msgid "Started"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:180
+#: includes/utilities/class-ppq-privacy.php:274
 msgid "Completed"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:181
+#: includes/utilities/class-ppq-privacy.php:275
 msgid "Not completed"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:195
+#: includes/utilities/class-ppq-privacy.php:289
 msgid "Consent given at"
 msgstr ""
 
-#: includes/utilities/class-ppq-privacy.php:264
+#: includes/utilities/class-ppq-privacy.php:358
 msgid "Guest quiz attempts were anonymized: the email address, name, and marketing-consent details were removed. The anonymous attempt statistics were retained."
 msgstr ""
 
@@ -6204,12 +6249,16 @@ msgstr ""
 msgid "No quiz activity in this period"
 msgstr ""
 
-#: src/dashboard/components/Dashboard.jsx:56
+#: src/dashboard/components/Dashboard.jsx:57
 msgid "Failed to load dashboard data."
 msgstr ""
 
-#: src/dashboard/components/Dashboard.jsx:98
+#: src/dashboard/components/Dashboard.jsx:99
 msgid "Welcome to PressPrimer Quiz! Here's an overview of recent quiz activity."
+msgstr ""
+
+#: src/dashboard/components/EmailCourseCard.jsx:57
+msgid "Dismiss the email sign-up"
 msgstr ""
 
 #: src/dashboard/components/PopularQuizzes.jsx:54
@@ -6352,47 +6401,44 @@ msgstr ""
 msgid "An add-on panel couldn’t be shown."
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:37
+#: src/onboarding/components/CompletionModal.jsx:38
 msgid "Watch the video tutorials"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:43
+#: src/onboarding/components/CompletionModal.jsx:44
 msgid "Browse the knowledge base"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:49
-msgid "Build quizzes that draw from question banks"
-msgstr ""
-
-#: src/onboarding/components/CompletionModal.jsx:56
+#: src/onboarding/components/CompletionModal.jsx:51
 msgid "You built a quiz, put it on a page, and took it."
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:57
+#: src/onboarding/components/CompletionModal.jsx:52
 msgid "You built a quiz and put it on a page."
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:60
+#: src/onboarding/components/CompletionModal.jsx:55
 msgid "You built a quiz, put it on a page, and took it. Where to go next:"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:61
+#: src/onboarding/components/CompletionModal.jsx:56
 msgid "You built a quiz and put it on a page. Where to go next:"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:77
+#: src/onboarding/components/CompletionModal.jsx:72
 #: src/onboarding/components/PageModal.jsx:241
 #: src/onboarding/components/Tooltip.jsx:240
 #: src/onboarding/components/WelcomeModal.jsx:87
 msgid "Close the tour"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:106
+#: src/onboarding/components/CompletionModal.jsx:101
+#: src/shared/components/EmailOptinAsk.jsx:129
 #: src/shared/components/UpsellPrompt.jsx:57
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: src/onboarding/components/CompletionModal.jsx:121
+#: src/onboarding/components/CompletionModal.jsx:118
 msgid "Close Tour"
 msgstr ""
 
@@ -10757,6 +10803,42 @@ msgstr ""
 
 #: src/settings-panel/components/TemplatesTab.jsx:402
 msgid "This template stores no settings."
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:73
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:85
+msgid "You’re in. Check your inbox."
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:94
+msgid "Get more out of your quizzes"
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:98
+msgid "Sign up and we’ll send you tips on building better quizzes, plus occasional product news. Unsubscribe anytime."
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:107
+msgid "you@example.com"
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:108
+msgid "Email address"
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:112
+msgid "Sign me up"
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:123
+msgid "We only collect your email address."
+msgstr ""
+
+#: src/shared/components/EmailOptinAsk.jsx:128
+msgid "Privacy policy"
 msgstr ""
 
 #: src/shared/components/ExportCsvButton.jsx:42

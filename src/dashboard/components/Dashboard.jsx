@@ -18,6 +18,7 @@ import ActivityChart from './ActivityChart';
 import PopularQuizzes from './PopularQuizzes';
 import QuickActions from './QuickActions';
 import RecentActivity from './RecentActivity';
+import EmailCourseCard from './EmailCourseCard';
 
 /**
  * Dashboard Component
@@ -155,6 +156,9 @@ const Dashboard = ({ initialData = {} }) => {
 								quizzes={stats?.popular_quizzes || []}
 								loading={loading}
 							/>
+
+							{/* The email sign-up (admins; one ask at a time) */}
+							<EmailCourseCard optin={dashboardData.emailOptin || {}} />
 						</div>
 					</div>
 				</div>

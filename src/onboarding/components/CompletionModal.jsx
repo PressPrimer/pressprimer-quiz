@@ -2,8 +2,8 @@
  * Completion Modal Component
  *
  * The tour's finish: a celebration, and where to go next: the video
- * tutorials, the knowledge base, and question banks (knowledge base links
- * tagged utm_campaign=onboarding). The X, Close Tour and Escape finish it.
+ * tutorials and the knowledge base (tagged utm_campaign=onboarding), then
+ * the email sign-up when the server allows it. The X, Close Tour and Escape finish it.
  *
  * @package PressPrimer_Quiz
  * @since 1.0.0
@@ -12,9 +12,10 @@
 import { useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from 'antd';
-import { CheckCircleFilled, CloseOutlined, DatabaseOutlined, ExportOutlined, ReadOutlined, YoutubeOutlined } from '@ant-design/icons';
+import { CheckCircleFilled, CloseOutlined, ExportOutlined, ReadOutlined, YoutubeOutlined } from '@ant-design/icons';
 import TourModal from './TourModal';
 import Confetti from './Confetti';
+import EmailAskSlot from './EmailAskSlot';
 
 /**
  * CompletionModal Component
@@ -42,12 +43,6 @@ const CompletionModal = ({ title, run = {}, onComplete }) => {
 			icon: <ReadOutlined />,
 			label: __('Browse the knowledge base', 'pressprimer-quiz'),
 			url: links.kb,
-		},
-		{
-			key: 'banks',
-			icon: <DatabaseOutlined />,
-			label: __('Build quizzes that draw from question banks', 'pressprimer-quiz'),
-			url: links.banks,
 		},
 	].filter((item) => item.url);
 
@@ -109,6 +104,8 @@ const CompletionModal = ({ title, run = {}, onComplete }) => {
 					))}
 				</ul>
 			)}
+
+			<EmailAskSlot />
 
 			<div className="ppq-onboarding-modal__actions">
 				<Button

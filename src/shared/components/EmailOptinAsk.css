@@ -1,0 +1,91 @@
+/**
+ * EmailOptinAsk styles
+ *
+ * Shared by the setup tour's finish and the Dashboard card. Alignment
+ * comes from the host: centred in the tour's modal, left in the card.
+ *
+ * @package PressPrimer_Quiz
+ * @since 3.2.0
+ */
+
+.ppq-email-ask__headline {
+	margin: 0 0 6px;
+	font-size: 16px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.ppq-email-ask__body {
+	margin: 0 0 14px;
+	font-size: 13px;
+	line-height: 1.6;
+	color: #50575e;
+	text-wrap: pretty;
+}
+
+.ppq-email-ask__field-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 10px;
+}
+
+.ppq-email-ask__field-row .ant-input {
+	flex: 1 1 200px;
+	min-width: 0;
+}
+
+.ppq-email-ask__field-row .ant-btn-primary {
+	flex: 0 0 auto;
+	background: #14b8a6;
+	border-color: #14b8a6;
+}
+
+.ppq-email-ask__field-row .ant-btn-primary:not(:disabled):hover {
+	background: #0d9488;
+	border-color: #0d9488;
+}
+
+.ppq-email-ask__error {
+	margin: 0 0 10px;
+	font-size: 12px;
+	color: #d63638;
+}
+
+.ppq-email-ask__disclosure {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #8c8f94;
+}
+
+.ppq-email-ask__disclosure a {
+	color: #0d9488;
+	text-decoration: none;
+}
+
+.ppq-email-ask__disclosure a:hover,
+.ppq-email-ask__disclosure a:focus-visible {
+	text-decoration: underline;
+}
+
+/* Signed up */
+.ppq-email-ask--done {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+}
+
+.ppq-email-ask__done-icon {
+	font-size: 20px;
+	color: #52c41a;
+}
+
+.ppq-email-ask__done-text {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+	color: #1d2327;
+}

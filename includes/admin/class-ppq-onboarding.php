@@ -987,11 +987,16 @@ class PressPrimer_Quiz_Onboarding {
 			// The page step's page gets the block, or the shortcode (FR-005).
 			'blockEditor'     => function_exists( 'use_block_editor_for_post_type' ) && use_block_editor_for_post_type( 'page' ),
 			'lms'             => self::get_active_lms( $white_label ),
+			// The email sign-up on the finish (feature 10): the server decides.
+			'emailOptin'      => array(
+				'eligible'   => class_exists( 'PressPrimer_Quiz_Email_Optin_Service' )
+					&& PressPrimer_Quiz_Email_Optin_Service::is_eligible( get_current_user_id(), 'wizard' ),
+				'privacyUrl' => 'https://pressprimer.com/privacy-policy/',
+			),
 			// PressPrimer's videos and knowledge base: none under white-label (A21).
 			'links'           => $white_label ? array() : array(
 				'videos' => 'https://www.youtube.com/@PressPrimer',
 				'kb'     => self::kb_url( '', 'finish-kb' ),
-				'banks'  => self::kb_url( 'quiz-basics/introduction-to-question-banks/', 'finish-banks' ),
 			),
 			// The mascots are PressPrimer's: none under white-label.
 			'mascots'         => $white_label ? array() : array(

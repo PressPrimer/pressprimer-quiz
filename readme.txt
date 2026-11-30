@@ -198,7 +198,7 @@ No. PressPrimer Quiz operates independently from native LMS quiz features. You c
 
 == External Services ==
 
-This plugin connects to external third-party services. Use of these services is optional and requires explicit user configuration.
+This plugin can connect to the external services below. Each one is optional: nothing is sent unless a user sets the service up or submits its form.
 
 = OpenAI API =
 
@@ -249,6 +249,26 @@ This plugin also offers optional AI-powered question generation using the Anthro
 * [Usage Policy](https://www.anthropic.com/legal/aup)
 
 **Note:** You are responsible for your own use of the Anthropic API and must agree to Anthropic's terms when obtaining an API key. API usage costs are billed directly by Anthropic to the API key holder.
+
+= PressPrimer email sign-up (pressprimer.com) =
+
+This plugin offers administrators an optional email sign-up for tips on using it. When (and only when) an administrator types an email address into the sign-up form and clicks the button, the plugin sends it to pressprimer.com to register the subscription.
+
+**When data is sent:**
+* Only when an administrator submits the sign-up form
+* Never automatically: no telemetry, no activation pings, no site or environment data
+
+**What data is sent:**
+* The email address typed into the form
+* A tag naming the screen the form was on (the setup tour's finish or the Dashboard)
+
+**Unsubscribing:** every email includes an unsubscribe link.
+
+**Service provider:** PressPrimer
+* [Terms of Service](https://pressprimer.com/terms-conditions/)
+* [Privacy Policy](https://pressprimer.com/privacy-policy/)
+
+Dismissing the sign-up is remembered on your own site only.
 
 == Screenshots ==
 

@@ -498,6 +498,23 @@
 	color: #0d9488;
 }
 
+/* The email sign-up on the finish (3.2) */
+.ppq-onboarding-email-ask {
+	margin: 0 0 22px;
+	padding: 18px 20px 16px;
+	border: 1px solid #ccfbf1;
+	border-radius: 12px;
+	background: #f0fdfa;
+}
+
+.ppq-onboarding-email-ask .ppq-email-ask__field-row {
+	justify-content: center;
+}
+
+.ppq-onboarding-email-ask .ppq-email-ask__field-row .ant-input {
+	flex: 0 1 280px;
+}
+
 /* Next steps (finish) */
 .ppq-next-steps {
 	display: grid;

@@ -333,6 +333,17 @@ class PressPrimer_Quiz_Admin {
 			$asset['version']
 		);
 
+		// wp-scripts puts styles imported from outside the entry (the shared
+		// email sign-up's) in a second file per entry.
+		if ( file_exists( PRESSPRIMER_QUIZ_PLUGIN_PATH . 'build/dashboard.css' ) ) {
+			wp_enqueue_style(
+				'ppq-dashboard-shared',
+				PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/dashboard.css',
+				[ 'ppq-dashboard' ],
+				$asset['version']
+			);
+		}
+
 		// Determine if user is a teacher (has group management but not full admin).
 		$is_teacher = current_user_can( 'pressprimer_quiz_educator_manage_own_groups' )
 			&& ! current_user_can( 'pressprimer_quiz_manage_all' );
@@ -388,6 +399,11 @@ class PressPrimer_Quiz_Admin {
 				'welcomeText'   => $welcome_text,
 				// Quick Actions offers the tour only to users who can run it.
 				'canUseTour'    => class_exists( 'PressPrimer_Quiz_Onboarding' ) && PressPrimer_Quiz_Onboarding::user_can_use_tour(),
+				// The email sign-up card (feature 10): one ask at a time.
+				'emailOptin'    => [
+					'eligible'   => self::email_card_eligible( get_current_user_id() ),
+					'privacyUrl' => 'https://pressprimer.com/privacy-policy/',
+				],
 				'urls'          => [
 					'create_quiz'  => admin_url( 'admin.php?page=pressprimer-quiz-quizzes&action=new' ),
 					'add_question' => admin_url( 'admin.php?page=pressprimer-quiz-questions&action=new' ),
@@ -396,6 +412,38 @@ class PressPrimer_Quiz_Admin {
 				],
 			]
 		);
+	}
+
+	/**
+	 * Whether the Dashboard's email sign-up card may show (feature 10).
+	 *
+	 * The opt-in's own rules (site admins, the intake and the prompt switch
+	 * on, not answered, the card not dismissed), and one ask at a time: it
+	 * waits while the setup tour would show or is in progress (its finish
+	 * asks the same), and while the review notice is due.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	private static function email_card_eligible( $user_id ) {
+		if ( ! class_exists( 'PressPrimer_Quiz_Email_Optin_Service' ) || ! PressPrimer_Quiz_Email_Optin_Service::is_eligible( $user_id, 'dashboard-card' ) ) {
+			return false;
+		}
+
+		if ( class_exists( 'PressPrimer_Quiz_Onboarding' ) ) {
+			$onboarding = PressPrimer_Quiz_Onboarding::get_instance();
+			if ( $onboarding->should_show_onboarding( $user_id ) || $onboarding->is_tour_in_progress( $user_id ) ) {
+				return false;
+			}
+		}
+
+		if ( class_exists( 'PressPrimer_Quiz_Review_Notice' ) && PressPrimer_Quiz_Review_Notice::is_due( $user_id ) ) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**
@@ -561,6 +609,16 @@ class PressPrimer_Quiz_Admin {
 			[],
 			$asset['version']
 		);
+
+		// The shared email sign-up's styles (a second file per entry).
+		if ( file_exists( PRESSPRIMER_QUIZ_PLUGIN_PATH . 'build/onboarding.css' ) ) {
+			wp_enqueue_style(
+				'ppq-onboarding-shared',
+				PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/onboarding.css',
+				[ 'ppq-onboarding' ],
+				$asset['version']
+			);
+		}
 
 		// Localize script with onboarding data
 		wp_localize_script(

@@ -1946,6 +1946,17 @@ Good luck with your studies!',
 				'contact' => PressPrimer_Quiz_Admin::CONTACT_URL,
 			];
 
+		// The Email tab's results template help: tokens add-ons supply.
+		$data['resultsEmailTokenHelp'] = array_map(
+			static function ( $item ) {
+				return [
+					'token'       => $item['token'],
+					'description' => $item['description'],
+				];
+			},
+			PressPrimer_Quiz_Email_Service::get_results_token_help()
+		);
+
 		// The General tab's Setup tour section: tour users only (feature 9 FR-008.4).
 		$data['setupTourUrl'] = class_exists( 'PressPrimer_Quiz_Onboarding' ) && PressPrimer_Quiz_Onboarding::user_can_use_tour()
 			? PressPrimer_Quiz_Onboarding::get_relaunch_url()

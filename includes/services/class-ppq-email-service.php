@@ -103,6 +103,26 @@ class PressPrimer_Quiz_Email_Service {
 		// quiz's review display settings — may resolve to '').
 		$tokens['{answers_summary}'] = self::build_answers_summary_html( $attempt, $quiz );
 
+		/**
+		 * Filters the results email's tokens before they are replaced.
+		 *
+		 * Add a token as '{name}' => value. Values are used as given: the
+		 * subject is plain text, and the body is filtered through
+		 * wp_kses_post(), so a value may hold the HTML that allows. List added
+		 * tokens in the template help with
+		 * pressprimer_quiz_results_email_token_help.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param array                    $tokens  Token => value.
+		 * @param PressPrimer_Quiz_Attempt $attempt The submitted attempt.
+		 * @param PressPrimer_Quiz_Quiz    $quiz    The attempt's quiz.
+		 */
+		$filtered = apply_filters( 'pressprimer_quiz_results_email_tokens', $tokens, $attempt, $quiz );
+		if ( is_array( $filtered ) ) {
+			$tokens = $filtered;
+		}
+
 		// Replace tokens in subject
 		$subject = str_replace( array_keys( $tokens ), array_values( $tokens ), $subject_template );
 
@@ -141,6 +161,53 @@ class PressPrimer_Quiz_Email_Service {
 		}
 
 		return $sent;
+	}
+
+	/**
+	 * Tokens add-ons supply to the results email, for the template help
+	 *
+	 * Free's own tokens are listed by the Email tab itself. The sample is
+	 * what the test email shows for the token.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return array[] List of { token, description, sample }.
+	 */
+	public static function get_results_token_help() {
+		/**
+		 * Filters the add-on tokens listed in the results email template help.
+		 *
+		 * Add each token that pressprimer_quiz_results_email_tokens supplies,
+		 * as '{name}' => array( 'description' => ..., 'sample' => ... ). The
+		 * sample (optional) is the value the test email shows; a plain string
+		 * is taken as the description.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param array $help Token => array( 'description', 'sample' ). Empty by default.
+		 */
+		$help = apply_filters( 'pressprimer_quiz_results_email_token_help', [] );
+
+		$items = [];
+		if ( ! is_array( $help ) ) {
+			return $items;
+		}
+
+		foreach ( $help as $token => $entry ) {
+			$token = sanitize_text_field( (string) $token );
+			if ( '' === $token ) {
+				continue;
+			}
+
+			$entry   = is_array( $entry ) ? $entry : [ 'description' => $entry ];
+			$items[] = [
+				'token'       => $token,
+				'description' => isset( $entry['description'] ) ? sanitize_text_field( (string) $entry['description'] ) : '',
+				'sample'      => isset( $entry['sample'] ) ? (string) $entry['sample'] : '',
+			];
+		}
+
+		return $items;
 	}
 
 	/**
@@ -954,6 +1021,13 @@ Good luck with your studies!
 
 			// Build results button HTML for test email.
 			$tokens['{results_url}'] = self::build_results_button_html( home_url( '/sample-quiz-results/' ) );
+
+			// Add-on tokens show their samples.
+			foreach ( self::get_results_token_help() as $item ) {
+				if ( ! isset( $tokens[ $item['token'] ] ) ) {
+					$tokens[ $item['token'] ] = $item['sample'];
+				}
+			}
 		}
 
 		// Replace tokens in subject.

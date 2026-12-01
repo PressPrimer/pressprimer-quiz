@@ -518,6 +518,14 @@ The {site_name} Team`;
 							token="{answers_summary}"
 							description={__("Per-question recap of the student's answers; honors the quiz's review display settings", 'pressprimer-quiz')}
 						/>
+						{/* Tokens add-ons supply (pressprimer_quiz_results_email_token_help). */}
+						{(settingsData.resultsEmailTokenHelp || []).map((item) => (
+							<TokenItem
+								key={item.token}
+								token={item.token}
+								description={item.description}
+							/>
+						))}
 					</div>
 				</div>
 

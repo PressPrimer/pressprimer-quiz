@@ -76,10 +76,18 @@ const addStyle = (style) => new Promise((resolve) => {
 /**
  * Add a script and wait for it to run.
  *
+ * A script already on the page (an extension handle its addon also
+ * enqueued, printed by WordPress as `{handle}-js`) has run, so it isn't
+ * added again.
+ *
  * @param {Object} script { id, src }.
  * @return {Promise} Resolves once it has run; rejects if it fails to load.
  */
 const addScript = (script) => new Promise((resolve, reject) => {
+	if (document.getElementById(script.id)) {
+		resolve();
+		return;
+	}
 	const element = document.createElement('script');
 	element.id = script.id;
 	element.src = script.src;

@@ -50,6 +50,15 @@ class PressPrimer_Quiz_Portable_Editors {
 	private static $enqueued = false;
 
 	/**
+	 * Each extension handle's dependencies (handle => handles), for
+	 * drop_missing_dependencies()'s notice.
+	 *
+	 * @since 3.2.0
+	 * @var array
+	 */
+	private static $extension_deps = array();
+
+	/**
 	 * Register the editors bundle and the loader.
 	 *
 	 * @since 3.2.0
@@ -110,6 +119,7 @@ class PressPrimer_Quiz_Portable_Editors {
 		$loader = wp_scripts()->query( self::LOADER_HANDLE, 'registered' );
 		if ( $loader ) {
 			foreach ( $extensions as $extension ) {
+				self::$extension_deps[ $extension['handle'] ] = $extension['deps'];
 				foreach ( $extension['deps'] as $dep ) {
 					if ( ! in_array( $dep, $loader->deps, true ) ) {
 						$loader->deps[] = $dep;
@@ -117,6 +127,11 @@ class PressPrimer_Quiz_Portable_Editors {
 				}
 			}
 		}
+
+		// Just before scripts print (head, then footer), on any page.
+		add_action( 'wp_print_scripts', array( __CLASS__, 'drop_missing_dependencies' ) );
+		add_action( 'wp_print_footer_scripts', array( __CLASS__, 'drop_missing_dependencies' ), 9 );
+		add_action( 'admin_print_footer_scripts', array( __CLASS__, 'drop_missing_dependencies' ), 9 );
 
 		wp_enqueue_script( self::LOADER_HANDLE );
 
@@ -139,6 +154,56 @@ class PressPrimer_Quiz_Portable_Editors {
 
 		if ( pressprimer_quiz_math_enabled() ) {
 			pressprimer_quiz_enqueue_math_assets();
+		}
+	}
+
+	/**
+	 * Drop the loader's dependencies that aren't registered
+	 *
+	 * WordPress doesn't print a script whose dependency is missing, so one
+	 * extension handle's missing dependency would stop the loader, and with
+	 * it every editor on the page. This runs just before scripts print, so a
+	 * dependency registered later in the request still counts. The extension
+	 * that needed it may then fail on its own; the editors still load.
+	 *
+	 * @since 3.2.0
+	 */
+	public static function drop_missing_dependencies() {
+		$loader = wp_scripts()->query( self::LOADER_HANDLE, 'registered' );
+		if ( ! $loader ) {
+			return;
+		}
+
+		$missing = array();
+		foreach ( $loader->deps as $dep ) {
+			if ( ! wp_script_is( $dep, 'registered' ) ) {
+				$missing[] = $dep;
+			}
+		}
+		if ( ! $missing ) {
+			return;
+		}
+
+		$loader->deps = array_values( array_diff( $loader->deps, $missing ) );
+
+		foreach ( self::$extension_deps as $handle => $deps ) {
+			$its = array_intersect( $deps, $missing );
+			if ( ! $its ) {
+				continue;
+			}
+
+			_doing_it_wrong(
+				'pressprimer_quiz_editor_extension_handles',
+				esc_html(
+					sprintf(
+						/* translators: 1: script handle, 2: list of script handles */
+						__( 'The editor extension %1$s depends on %2$s, which is not registered. The editors load without it, and %1$s may not work. Register the dependency before scripts print.', 'pressprimer-quiz' ),
+						$handle,
+						implode( ', ', $its )
+					)
+				),
+				'3.2.0'
+			);
 		}
 	}
 

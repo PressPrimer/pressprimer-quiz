@@ -105,8 +105,11 @@ class PressPrimer_Quiz_LearnDash {
 		// learndash_process_mark_complete(), so the filter cannot intercept it.
 		add_action( 'learndash_course_completed', [ $this, 'maybe_undo_course_completion' ], 1 );
 
-		// Quiz access restriction
-		add_filter( 'pressprimer_quiz_quiz_access_allowed', [ $this, 'check_course_restriction' ], 10, 3 );
+		// "Restrict until all lessons and topics are complete" is enforced on
+		// the course page, which shows a placeholder instead of the quiz
+		// (get_course_quiz_content()). The quiz start can't apply it: the start
+		// request doesn't carry the course. The pressprimer_quiz_quiz_access_allowed
+		// filter this hooked was never applied, so it's no longer added (3.2.0).
 
 		// REST API endpoints
 		add_action( 'rest_api_init', [ $this, 'register_rest_routes' ] );
@@ -1271,6 +1274,10 @@ class PressPrimer_Quiz_LearnDash {
 
 	/**
 	 * Check course restriction for quiz access
+	 *
+	 * No longer hooked (3.2.0): the pressprimer_quiz_quiz_access_allowed
+	 * filter it served was never applied. The restriction is enforced on the
+	 * course page. Kept for any code that calls it directly.
 	 *
 	 * @since 1.0.0
 	 *

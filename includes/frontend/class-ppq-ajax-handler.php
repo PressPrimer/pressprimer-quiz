@@ -154,6 +154,20 @@ class PressPrimer_Quiz_AJAX_Handler {
 		// Get guest email if provided
 		$guest_email = isset( $_POST['guest_email'] ) ? sanitize_email( wp_unslash( $_POST['guest_email'] ) ) : '';
 
+		// The quiz's access mode, enforced here and not only by the landing
+		// page hiding its Start button: a login-required quiz refuses guests,
+		// and a guest-required one needs a valid email. Same messages as the
+		// landing page.
+		$access = PressPrimer_Quiz_Attempt::check_guest_access( $quiz, is_user_logged_in(), $guest_email );
+
+		if ( is_wp_error( $access ) ) {
+			wp_send_json_error(
+				[
+					'message' => $access->get_error_message(),
+				]
+			);
+		}
+
 		// Capture source URL from POST (nonce-protected) or referer as fallback
 		// This stores where the quiz was taken for analytics and redirect purposes
 		$source_url = isset( $_POST['source_url'] ) ? esc_url_raw( wp_unslash( $_POST['source_url'] ) ) : '';

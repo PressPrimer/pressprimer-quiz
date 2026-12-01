@@ -170,9 +170,10 @@ class PressPrimer_Quiz_AJAX_Handler {
 			}
 		}
 
-		// Remove query string to avoid issues with ppq_retake, attempt, etc.
+		// Drop the query string (the retake flag, attempt IDs and so on),
+		// keeping only the arguments the page needs to show the quiz again.
 		if ( ! empty( $source_url ) ) {
-			$source_url = strtok( $source_url, '?' );
+			$source_url = self::trim_source_url( $source_url, $quiz );
 		}
 
 		// Create attempt
@@ -237,6 +238,60 @@ class PressPrimer_Quiz_AJAX_Handler {
 
 		// Return success with attempt ID
 		wp_send_json_success( $response_data );
+	}
+
+	/**
+	 * The page an attempt was started on, without its query string
+	 *
+	 * Resume, results and retake links are built on it, so it keeps only the
+	 * query arguments named by pressprimer_quiz_source_url_query_args (none by
+	 * default), such as the quiz argument of a player page that shows quizzes
+	 * by query argument.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string                $url  The page's URL (already esc_url_raw()'d).
+	 * @param PressPrimer_Quiz_Quiz $quiz The quiz being started.
+	 * @return string The URL to store.
+	 */
+	private static function trim_source_url( $url, $quiz ) {
+		$base = strtok( $url, '?#' );
+
+		/**
+		 * Filters the query arguments an attempt's source page keeps.
+		 *
+		 * The page a quiz was started on is stored without its query string,
+		 * and My Attempts, My Results and the results email link back to it.
+		 * A page that needs query arguments to show the quiz (a player page
+		 * such as /take/?quiz=12) names them here so those links work.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param string[]              $keys Query argument names to keep (default none).
+		 * @param PressPrimer_Quiz_Quiz $quiz The quiz being started.
+		 */
+		$keys = apply_filters( 'pressprimer_quiz_source_url_query_args', array(), $quiz );
+
+		if ( ! is_array( $keys ) || empty( $keys ) ) {
+			return $base;
+		}
+
+		$query = wp_parse_url( $url, PHP_URL_QUERY );
+		if ( empty( $query ) ) {
+			return $base;
+		}
+
+		wp_parse_str( $query, $args );
+
+		$kept = array();
+		foreach ( $keys as $key ) {
+			$key = (string) $key;
+			if ( '' !== $key && isset( $args[ $key ] ) && is_scalar( $args[ $key ] ) ) {
+				$kept[ $key ] = rawurlencode( (string) $args[ $key ] );
+			}
+		}
+
+		return empty( $kept ) ? $base : esc_url_raw( add_query_arg( $kept, $base ) );
 	}
 
 	/**

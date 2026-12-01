@@ -26,10 +26,14 @@
  * ships the change: the feature row, and any report, quiz option or
  * touchpoint that names it. Then update the readme's Premium Features
  * section, update tests/fixtures/addon-report-registrations.json if an
- * addon's reports changed, and run the unit tests.
+ * addon's reports changed, and run the unit tests. Every minor release also
+ * checks the whole list against what shipped in all four plugins
+ * (docs/workflows/release-process.md, step 2).
  *
  * The catalog is static and deliberately unfiltered (decision 005): no
- * database, no remote fetch, no filter. It loads in admin and REST contexts.
+ * database, no remote fetch, no filter. It's autoloaded wherever it's used:
+ * admin screens, REST requests, and pressprimer_quiz_show_prompts() on any
+ * request.
  *
  * @package PressPrimer_Quiz
  * @subpackage Admin
@@ -489,8 +493,18 @@ final class PressPrimer_Quiz_Premium_Catalog {
 	 * Upsell touchpoints (feature 012): one sentence where the tier's real
 	 * control appears once it's active.
 	 *
-	 * Placement rules: wp-admin only, admins only, never inside an addon's
-	 * slot (a sibling of it), static (no dismiss, no animation).
+	 * Placement rules (feature 012, enforced on the server: the first two by
+	 * touchpoints_for_surface(), the third by the editor data):
+	 * - Admins only, while upsells are on (user_sees_upsells()), and only
+	 *   while the touchpoint's tier isn't active; everyone else gets an
+	 *   empty map.
+	 * - wp-admin surfaces only ('bank-editor', 'settings').
+	 * - Every dashboard payload carries an empty map, whoever is viewing.
+	 *   Nothing renders on the front end.
+	 * - Static: it renders with the screen, can't be dismissed, and never
+	 *   animates, nags or reappears.
+	 * - A sibling of the addon's mount point, never inside it: slots such as
+	 *   #ppq-bank-editor-fields-slot stay childless.
 	 *
 	 * @since 3.2.0
 	 *

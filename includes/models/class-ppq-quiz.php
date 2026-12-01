@@ -1687,7 +1687,12 @@ class PressPrimer_Quiz_Quiz extends PressPrimer_Quiz_Model {
 	 * Returns the appropriate feedback message for a given score percentage.
 	 * Searches through score bands to find matching range.
 	 *
+	 * The score is rounded half up to a whole number before matching, as the
+	 * band editor says, so a score between two bands (79.5% with bands of
+	 * 60–79 and 80–100) still gets feedback.
+	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Rounds the score before matching.
 	 *
 	 * @param float $score_percent Score as percentage (0-100).
 	 * @return string Feedback message HTML or empty string if no match.
@@ -1702,6 +1707,8 @@ class PressPrimer_Quiz_Quiz extends PressPrimer_Quiz_Model {
 		if ( ! is_array( $bands ) ) {
 			return '';
 		}
+
+		$score_percent = round( $score_percent );
 
 		// Find the matching band
 		foreach ( $bands as $band ) {

@@ -168,6 +168,10 @@ class Test_PressPrimer_Quiz_Uninstall extends TestCase {
 				'_transient_pressprimer_quiz_school_sr_review_page_url',
 				'_transient_timeout_pressprimer_quiz_school_sr_review_page_url',
 			),
+			'wp_postmeta' => array(
+				'_edit_lock',
+				'pressprimer_quiz_school_example',
+			),
 			'wp_usermeta' => array(
 				'first_name',
 				'pressprimer_quiz_ai_usage',
@@ -217,7 +221,21 @@ class Test_PressPrimer_Quiz_Uninstall extends TestCase {
 			}
 		}
 
-		$GLOBALS['pressprimer_quiz_test_plugins'] = $plugins;
+		if ( ! function_exists( 'delete_post_meta_by_key' ) ) {
+			/**
+			 * Stub: record the post meta keys removed by name.
+			 *
+			 * @param string $post_meta_key Meta key.
+			 * @return bool
+			 */
+			function delete_post_meta_by_key( $post_meta_key ) {
+				$GLOBALS['pressprimer_quiz_test_deleted_post_meta'][] = $post_meta_key;
+				return true;
+			}
+		}
+
+		$GLOBALS['pressprimer_quiz_test_deleted_post_meta'] = array();
+		$GLOBALS['pressprimer_quiz_test_plugins']           = $plugins;
 		$GLOBALS['wpdb']                          = new PressPrimer_Quiz_Test_Uninstall_DB();
 		$GLOBALS['wpdb']->rows                    = $this->rows();
 
@@ -285,5 +303,36 @@ class Test_PressPrimer_Quiz_Uninstall extends TestCase {
 
 		$this->assertSame( array( 'blogname', 'ppqs_sr_scheduler' ), $left['wp_options'] );
 		$this->assertSame( array( 'first_name' ), $left['wp_usermeta'] );
+	}
+
+	/**
+	 * Free's post meta keys start with an underscore, so they're removed by
+	 * name: question images and the four LMS integrations' lesson settings.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_free_post_meta_removed_by_name() {
+		$this->load_uninstall( array( 'pressprimer-quiz/pressprimer-quiz.php', 'pressprimer-quiz-school/pressprimer-quiz-school.php' ) );
+
+		pressprimer_quiz_remove_post_meta();
+
+		$this->assertSame(
+			array(
+				'_ppq_question_id',
+				'_pressprimer_quiz_uploaded_by',
+				'_ppq_learndash_quiz_id',
+				'_ppq_learndash_restrict_until_complete',
+				'_ppq_lifterlms_quiz_id',
+				'_ppq_lifterlms_require_pass',
+				'_ppq_tutorlms_quiz_id',
+				'_ppq_tutorlms_require_pass',
+				'_ppq_tutorlms_topic_quiz_id',
+				'_ppq_quiz_id',
+				'_ppq_require_pass',
+			),
+			$GLOBALS['pressprimer_quiz_test_deleted_post_meta']
+		);
+		$this->assertSame( array( '_edit_lock', 'pressprimer_quiz_school_example' ), $GLOBALS['wpdb']->rows['wp_postmeta'], 'Others\' keys and an installed add-on\'s stay' );
 	}
 }

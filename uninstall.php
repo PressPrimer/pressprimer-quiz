@@ -214,11 +214,39 @@ function pressprimer_quiz_remove_options() {
 /**
  * Remove the current site's plugin post meta.
  *
+ * Free's own keys start with an underscore, so the pattern below never
+ * matched them: they're removed by name. They tie question images and LMS
+ * lessons to questions and quizzes that go with the tables; left behind, a
+ * lesson would point at whatever quiz reuses its ID after a reinstall. The
+ * images themselves stay in the Media Library.
+ *
  * @since 1.0.0
- * @since 3.2.0 Keeps installed add-ons' post meta.
+ * @since 3.2.0 Keeps installed add-ons' post meta, and removes free's own keys.
  */
 function pressprimer_quiz_remove_post_meta() {
 	global $wpdb;
+
+	$keys = array(
+		// Question images.
+		'_ppq_question_id',
+		'_pressprimer_quiz_uploaded_by',
+		// LearnDash courses, lessons and topics.
+		'_ppq_learndash_quiz_id',
+		'_ppq_learndash_restrict_until_complete',
+		// LifterLMS lessons.
+		'_ppq_lifterlms_quiz_id',
+		'_ppq_lifterlms_require_pass',
+		// Tutor LMS lessons and topics.
+		'_ppq_tutorlms_quiz_id',
+		'_ppq_tutorlms_require_pass',
+		'_ppq_tutorlms_topic_quiz_id',
+		// LearnPress lessons.
+		'_ppq_quiz_id',
+		'_ppq_require_pass',
+	);
+	foreach ( $keys as $key ) {
+		delete_post_meta_by_key( $key );
+	}
 
 	$kept = pressprimer_quiz_kept_addon_patterns();
 

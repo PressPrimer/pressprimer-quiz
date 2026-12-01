@@ -16,6 +16,9 @@
  * - Capabilities and roles
  * - Transients
  *
+ * Quiz add-ons that are still installed keep their options, transients and
+ * meta, and the shared license (since 3.2.0).
+ *
  * @package PressPrimer_Quiz
  * @since 1.0.0
  */
@@ -143,17 +146,67 @@ function pressprimer_quiz_drop_tables() {
 }
 
 /**
+ * The patterns that keep installed add-ons' data.
+ *
+ * Every removal below deletes rows named pressprimer_quiz_*. The Quiz
+ * add-ons store theirs under pressprimer_quiz_educator_*, _school_* and
+ * _enterprise_*, and share the license (pressprimer_quiz_license_*: Educator
+ * writes it, School and Enterprise read it). An add-on that is still
+ * installed keeps its rows, and any of them keeps the license. Always four
+ * patterns, so each query stays fixed: '' (keeps nothing) for an add-on that
+ * isn't installed. An add-on is found by its main file, in any folder.
+ *
+ * @since 3.2.0
+ *
+ * @return string[] Four NOT LIKE patterns: Educator, School, Enterprise, license.
+ */
+function pressprimer_quiz_kept_addon_patterns() {
+	global $wpdb;
+
+	if ( ! function_exists( 'get_plugins' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+
+	$installed = array_map( 'basename', array_keys( get_plugins() ) );
+	$addons    = array(
+		'pressprimer-quiz-educator.php'   => 'pressprimer_quiz_educator_',
+		'pressprimer-quiz-school.php'     => 'pressprimer_quiz_school_',
+		'pressprimer-quiz-enterprise.php' => 'pressprimer_quiz_enterprise_',
+	);
+
+	$patterns = array();
+	$any      = false;
+	foreach ( $addons as $main_file => $prefix ) {
+		$kept       = in_array( $main_file, $installed, true );
+		$any        = $any || $kept;
+		$patterns[] = $kept ? '%' . $wpdb->esc_like( $prefix ) . '%' : '';
+	}
+	$patterns[] = $any ? '%' . $wpdb->esc_like( 'pressprimer_quiz_license_' ) . '%' : '';
+
+	return $patterns;
+}
+
+/**
  * Remove the current site's plugin options.
  *
+ * Installed add-ons keep theirs (pressprimer_quiz_kept_addon_patterns()).
+ *
  * @since 1.0.0
+ * @since 3.2.0 Keeps installed add-ons' options and the shared license.
  */
 function pressprimer_quiz_remove_options() {
 	global $wpdb;
 
+	$kept = pressprimer_quiz_kept_addon_patterns();
+
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
-			$wpdb->esc_like( 'pressprimer_quiz_' ) . '%'
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name NOT LIKE %s AND option_name NOT LIKE %s AND option_name NOT LIKE %s AND option_name NOT LIKE %s",
+			$wpdb->esc_like( 'pressprimer_quiz_' ) . '%',
+			$kept[0],
+			$kept[1],
+			$kept[2],
+			$kept[3]
 		)
 	);
 }
@@ -162,14 +215,21 @@ function pressprimer_quiz_remove_options() {
  * Remove the current site's plugin post meta.
  *
  * @since 1.0.0
+ * @since 3.2.0 Keeps installed add-ons' post meta.
  */
 function pressprimer_quiz_remove_post_meta() {
 	global $wpdb;
 
+	$kept = pressprimer_quiz_kept_addon_patterns();
+
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s",
-			$wpdb->esc_like( 'pressprimer_quiz_' ) . '%'
+			"DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s",
+			$wpdb->esc_like( 'pressprimer_quiz_' ) . '%',
+			$kept[0],
+			$kept[1],
+			$kept[2],
+			$kept[3]
 		)
 	);
 }
@@ -221,15 +281,22 @@ function pressprimer_quiz_remove_capabilities() {
  * Clear the current site's plugin transients.
  *
  * @since 1.0.0
+ * @since 3.2.0 Keeps installed add-ons' transients.
  */
 function pressprimer_quiz_clear_transients() {
 	global $wpdb;
 
+	$kept = pressprimer_quiz_kept_addon_patterns();
+
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+			"DELETE FROM {$wpdb->options} WHERE ( option_name LIKE %s OR option_name LIKE %s ) AND option_name NOT LIKE %s AND option_name NOT LIKE %s AND option_name NOT LIKE %s AND option_name NOT LIKE %s",
 			$wpdb->esc_like( '_transient_pressprimer_quiz_' ) . '%',
-			$wpdb->esc_like( '_transient_timeout_pressprimer_quiz_' ) . '%'
+			$wpdb->esc_like( '_transient_timeout_pressprimer_quiz_' ) . '%',
+			$kept[0],
+			$kept[1],
+			$kept[2],
+			$kept[3]
 		)
 	);
 }
@@ -240,14 +307,21 @@ function pressprimer_quiz_clear_transients() {
  * User meta is shared across all sites in a network, so this runs once.
  *
  * @since 1.0.0
+ * @since 3.2.0 Keeps installed add-ons' user meta.
  */
 function pressprimer_quiz_remove_user_meta() {
 	global $wpdb;
 
+	$kept = pressprimer_quiz_kept_addon_patterns();
+
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s",
-			$wpdb->esc_like( 'pressprimer_quiz_' ) . '%'
+			"DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s",
+			$wpdb->esc_like( 'pressprimer_quiz_' ) . '%',
+			$kept[0],
+			$kept[1],
+			$kept[2],
+			$kept[3]
 		)
 	);
 }
@@ -256,24 +330,35 @@ function pressprimer_quiz_remove_user_meta() {
  * Remove network-wide plugin options and site transients (multisite).
  *
  * @since 1.0.0
+ * @since 3.2.0 Keeps installed add-ons' network options and site transients.
  */
 function pressprimer_quiz_remove_network_options() {
 	global $wpdb;
 
+	$kept = pressprimer_quiz_kept_addon_patterns();
+
 	// Network-wide site options.
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s",
-			$wpdb->esc_like( 'pressprimer_quiz_' ) . '%'
+			"DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s",
+			$wpdb->esc_like( 'pressprimer_quiz_' ) . '%',
+			$kept[0],
+			$kept[1],
+			$kept[2],
+			$kept[3]
 		)
 	);
 
 	// Network site transients.
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s OR meta_key LIKE %s",
+			"DELETE FROM {$wpdb->sitemeta} WHERE ( meta_key LIKE %s OR meta_key LIKE %s ) AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s AND meta_key NOT LIKE %s",
 			$wpdb->esc_like( '_site_transient_pressprimer_quiz_' ) . '%',
-			$wpdb->esc_like( '_site_transient_timeout_pressprimer_quiz_' ) . '%'
+			$wpdb->esc_like( '_site_transient_timeout_pressprimer_quiz_' ) . '%',
+			$kept[0],
+			$kept[1],
+			$kept[2],
+			$kept[3]
 		)
 	);
 }

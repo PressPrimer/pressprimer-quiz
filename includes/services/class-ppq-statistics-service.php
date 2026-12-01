@@ -142,6 +142,25 @@ class PressPrimer_Quiz_Statistics_Service {
 	}
 
 	/**
+	 * A time some days back, in the site's timezone
+	 *
+	 * Attempt times (started_at, finished_at) are stored in site time, so
+	 * cutoffs compared against them must be too. Calendar days, so a
+	 * daylight-saving change doesn't shift the date.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int    $days   Days back (0 for now).
+	 * @param string $format Date format.
+	 * @return string The site-time value.
+	 */
+	private static function site_time_days_ago( $days, $format = 'Y-m-d H:i:s' ) {
+		return ( new DateTimeImmutable( 'now', wp_timezone() ) )
+			->modify( '-' . absint( $days ) . ' days' )
+			->format( $format );
+	}
+
+	/**
 	 * SQL for "this quiz belongs in the user's reports" (alias q)
 	 *
 	 * Quizzes the user owns, plus quizzes with submitted attempts by the
@@ -317,7 +336,7 @@ class PressPrimer_Quiz_Statistics_Service {
 		);
 
 		// Attempts in last 7 days
-		$seven_days_ago      = gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) );
+		$seven_days_ago      = self::site_time_days_ago( 7 );
 		$attempt_items_table = $wpdb->prefix . 'ppq_attempt_items';
 
 		if ( $owner_id ) {
@@ -391,7 +410,7 @@ class PressPrimer_Quiz_Statistics_Service {
 		}
 
 		// Popular quizzes (last 30 days)
-		$thirty_days_ago = gmdate( 'Y-m-d H:i:s', strtotime( '-30 days' ) );
+		$thirty_days_ago = self::site_time_days_ago( 30 );
 
 		if ( $owner_id ) {
 			// The user's own quizzes, and others where they see attempts.
@@ -1434,9 +1453,9 @@ class PressPrimer_Quiz_Statistics_Service {
 		$attempts_table = $wpdb->prefix . 'ppq_attempts';
 		$quizzes_table  = $wpdb->prefix . 'ppq_quizzes';
 
-		// Calculate date range
-		$end_date   = gmdate( 'Y-m-d' );
-		$start_date = gmdate( 'Y-m-d', strtotime( "-{$args['days']} days" ) );
+		// Calculate date range, in site time like finished_at.
+		$end_date   = self::site_time_days_ago( 0, 'Y-m-d' );
+		$start_date = self::site_time_days_ago( $args['days'], 'Y-m-d' );
 
 		$where = [
 			"a.status = 'submitted'",

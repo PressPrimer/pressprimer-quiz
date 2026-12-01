@@ -163,8 +163,15 @@ const BankEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved, on
 
 	/**
 	 * Handle cancel/back button
+	 *
+	 * Asks first when there are unsaved changes, then marks the editor clean
+	 * so a host's guard lets the navigation through.
 	 */
 	const handleCancel = () => {
+		if (dirty.isDirty() && !window.confirm(__('Are you sure you want to cancel? Any unsaved changes will be lost.', 'pressprimer-quiz'))) {
+			return;
+		}
+		dirty.markClean();
 		nav.list('bank');
 	};
 

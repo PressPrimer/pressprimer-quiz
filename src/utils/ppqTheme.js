@@ -36,6 +36,10 @@ export const getPpqTheme = (el = null) => {
 
 	const token = {
 		colorPrimary: readVar(cs, '--ppq-primary', '#0073aa'),
+		// Links follow the primary color too (Ant Design's are a seed of their own).
+		colorLink: readVar(cs, '--ppq-primary', '#0073aa'),
+		colorLinkHover: readVar(cs, '--ppq-primary-hover', '#005a87'),
+		colorLinkActive: readVar(cs, '--ppq-primary-hover', '#005a87'),
 		colorSuccess: readVar(cs, '--ppq-success', '#00a32a'),
 		colorError: readVar(cs, '--ppq-error', '#d63638'),
 		colorText: readVar(cs, '--ppq-text', '#1d2327'),

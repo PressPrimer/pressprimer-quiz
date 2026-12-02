@@ -101,9 +101,8 @@ class PressPrimer_Quiz_Quiz_Template extends PressPrimer_Quiz_Model {
 	/**
 	 * Get fillable fields
 	 *
-	 * The created_at/updated_at columns are intentionally omitted: the table
-	 * defaults created_at to CURRENT_TIMESTAMP and updated_at carries ON UPDATE
-	 * CURRENT_TIMESTAMP, so the database stamps them.
+	 * The created_at/updated_at columns are intentionally omitted: create()
+	 * and save() write them in local time (get_timestamp_columns()).
 	 *
 	 * @since 3.0.0
 	 *
@@ -116,6 +115,17 @@ class PressPrimer_Quiz_Quiz_Template extends PressPrimer_Quiz_Model {
 			'settings_json',
 			'created_by',
 		);
+	}
+
+	/**
+	 * Get the timestamp columns, written in local time
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] Column names.
+	 */
+	protected static function get_timestamp_columns() {
+		return array( 'created_at', 'updated_at' );
 	}
 
 	/**

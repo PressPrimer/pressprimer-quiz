@@ -136,6 +136,17 @@ class PressPrimer_Quiz_Category extends PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Get the timestamp columns, written in local time
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] Column names.
+	 */
+	protected static function get_timestamp_columns() {
+		return [ 'created_at' ];
+	}
+
+	/**
 	 * Create category or tag
 	 *
 	 * Overrides parent to add auto-slug generation and validation.

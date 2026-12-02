@@ -314,6 +314,14 @@ class PressPrimer_Quiz_Migrator {
 				// Options only (no schema targets); deleting is idempotent.
 				'targets'  => array(),
 			),
+			array(
+				'version'  => '3.2.0.3',
+				'callback' => array( __CLASS__, 'migrate_to_3_2_0_3' ),
+				// Data-only (no schema targets): moves times the database
+				// clock wrote to site time. Runs once per site (a marker
+				// option and a lock guard it), so it never moves a time twice.
+				'targets'  => array(),
+			),
 		);
 	}
 
@@ -1129,8 +1137,9 @@ class PressPrimer_Quiz_Migrator {
 			)
 		);
 
+		// Keeping updated_at: publishing these is the upgrade's doing, not an edit.
 		$published = $wpdb->query(
-			$wpdb->prepare( 'UPDATE %i SET status = %s WHERE status = %s', $questions, 'published', 'draft' )
+			$wpdb->prepare( 'UPDATE %i SET status = %s, updated_at = updated_at WHERE status = %s', $questions, 'published', 'draft' )
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
@@ -1165,6 +1174,39 @@ class PressPrimer_Quiz_Migrator {
 	public static function migrate_to_3_2_0_2() {
 		delete_option( 'pressprimer_quiz_activation_time' );
 		delete_option( 'pressprimer_quiz_deactivation_time' );
+	}
+
+	/**
+	 * Migration step 3.2.0.3: move times the database clock wrote to site time.
+	 *
+	 * Before 3.2.0, the created and updated times of questions, revisions,
+	 * categories, banks, bank memberships, quizzes and templates came from the
+	 * column defaults, which use the database server's clock. Since 3.2.0
+	 * the code writes them in site time. Where the database runs at a fixed
+	 * offset that differs from the site's (commonly UTC), this moves the
+	 * existing times to site time; see PressPrimer_Quiz_Database_Clock. The
+	 * result is kept in pressprimer_quiz_database_clock (not autoloaded).
+	 *
+	 * Educator's groups and assignments are Educator's to convert, so a site
+	 * still on an older Educator never mixes the two clocks in one table.
+	 *
+	 * @since 3.2.0
+	 */
+	public static function migrate_to_3_2_0_3() {
+		global $wpdb;
+
+		PressPrimer_Quiz_Database_Clock::convert_columns(
+			'pressprimer_quiz_database_clock',
+			array(
+				$wpdb->prefix . 'ppq_questions'          => array( 'created_at', 'updated_at' ),
+				$wpdb->prefix . 'ppq_question_revisions' => array( 'created_at' ),
+				$wpdb->prefix . 'ppq_categories'         => array( 'created_at' ),
+				$wpdb->prefix . 'ppq_banks'              => array( 'created_at', 'updated_at' ),
+				$wpdb->prefix . 'ppq_bank_questions'     => array( 'added_at' ),
+				$wpdb->prefix . 'ppq_quizzes'            => array( 'created_at', 'updated_at' ),
+				$wpdb->prefix . 'ppq_quiz_templates'     => array( 'created_at', 'updated_at' ),
+			)
+		);
 	}
 
 	/**

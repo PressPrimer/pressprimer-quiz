@@ -146,6 +146,17 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Get the timestamp columns, written in local time
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] Column names.
+	 */
+	protected static function get_timestamp_columns() {
+		return [ 'created_at' ];
+	}
+
+	/**
 	 * Create new revision
 	 *
 	 * Creates a new revision for a question with auto-incremented version number,
@@ -223,9 +234,12 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 
 		$wpdb->update(
 			$questions_table,
-			[ 'current_revision_id' => $revision_id ],
+			[
+				'current_revision_id' => $revision_id,
+				'updated_at'          => current_time( 'mysql' ),
+			],
 			[ 'id' => $question_id ],
-			[ '%d' ],
+			[ '%d', '%s' ],
 			[ '%d' ]
 		);
 
@@ -699,6 +713,9 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 			$this->_answers = null;
 
 			$table = static::get_full_table_name();
+
+			// Local time, not the column default (the database server's clock).
+			$data['created_at'] = current_time( 'mysql' );
 
 			// Insert record
 			$result = $wpdb->insert( $table, $data );

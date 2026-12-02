@@ -138,12 +138,29 @@ abstract class PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Get the timestamp columns this model's table has
+	 *
+	 * The create() and save() methods write them in WordPress local time
+	 * (current_time( 'mysql' )). The column defaults (DEFAULT / ON UPDATE
+	 * CURRENT_TIMESTAMP) use the database server's clock, which can be in
+	 * another time zone.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] 'created_at' and/or 'updated_at'; none by default.
+	 */
+	protected static function get_timestamp_columns() {
+		return [];
+	}
+
+	/**
 	 * Create new record
 	 *
 	 * Inserts a new record into the database.
 	 * Child classes should override this to add validation.
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Writes the timestamp columns in local time.
 	 *
 	 * @param array $data Record data as associative array.
 	 * @return int|WP_Error Record ID on success, WP_Error on failure.
@@ -163,6 +180,10 @@ abstract class PressPrimer_Quiz_Model {
 		}
 
 		$table = static::get_full_table_name();
+
+		foreach ( static::get_timestamp_columns() as $column ) {
+			$data[ $column ] = current_time( 'mysql' );
+		}
 
 		// Insert record
 		$result = $wpdb->insert( $table, $data );
@@ -184,6 +205,7 @@ abstract class PressPrimer_Quiz_Model {
 	 * Only updates fields that are fillable.
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 A change moves updated_at, in local time.
 	 *
 	 * @return bool|WP_Error True on success, WP_Error on failure.
 	 */
@@ -232,7 +254,45 @@ abstract class PressPrimer_Quiz_Model {
 			);
 		}
 
+		// MySQL counts changed rows only: a save that changes nothing leaves
+		// updated_at alone, as ON UPDATE CURRENT_TIMESTAMP does.
+		if ( $result > 0 && in_array( 'updated_at', static::get_timestamp_columns(), true ) ) {
+			$this->touch();
+		}
+
 		return true;
+	}
+
+	/**
+	 * Set updated_at to now, in WordPress local time
+	 *
+	 * For writes that change the row outside save() (a count, a pointer).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return bool True on success.
+	 */
+	public function touch() {
+		global $wpdb;
+
+		if ( empty( $this->id ) ) {
+			return false;
+		}
+
+		$now    = current_time( 'mysql' );
+		$result = $wpdb->update(
+			static::get_full_table_name(),
+			[ 'updated_at' => $now ],
+			[ 'id' => $this->id ],
+			[ '%s' ],
+			[ '%d' ]
+		);
+
+		if ( property_exists( $this, 'updated_at' ) ) {
+			$this->updated_at = $now;
+		}
+
+		return false !== $result;
 	}
 
 	/**

@@ -508,6 +508,17 @@ class PressPrimer_Quiz_Quiz extends PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Get the timestamp columns, written in local time
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] Column names.
+	 */
+	protected static function get_timestamp_columns() {
+		return [ 'created_at', 'updated_at' ];
+	}
+
+	/**
 	 * Get the canonical per-field sanitizers for quiz settings keys.
 	 *
 	 * Single source of truth for how each quiz-level *settings* value is

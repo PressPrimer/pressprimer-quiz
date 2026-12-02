@@ -434,6 +434,28 @@ Attempt `started_at`/`finished_at`, and `created_at`/`updated_at` on questions,
 quizzes, and banks, are all **local** time. Never assume — check how the column
 is written before formatting it.
 
+### Never leave a local-time column to its default
+
+`DEFAULT CURRENT_TIMESTAMP` and `ON UPDATE CURRENT_TIMESTAMP` use the
+**database server's clock**, which is UTC on many hosts — not site time. Since
+3.2.0 the code writes these columns itself:
+
+- Free models list their timestamp columns in `get_timestamp_columns()`;
+  `create()` and `save()` write them with `current_time( 'mysql' )` (a save that
+  changes nothing leaves `updated_at` alone). After a raw write that changes a
+  row, call the model's `touch()`.
+- A raw `INSERT` sets `created_at`/`added_at`; a raw `UPDATE` that changes a row
+  sets `updated_at`, or keeps it with `updated_at = updated_at` when the change
+  isn't an edit (a migration, say).
+- Tables: questions, question revisions, categories, banks, bank memberships
+  (`added_at`), quizzes, quiz templates (free); groups, group members
+  (`added_at`), assignments (Educator, once its conversion has run:
+  `PressPrimer_Quiz_Educator_Migrator::writes_local_times()`).
+
+Rows written before 3.2.0 were moved to site time once by
+`PressPrimer_Quiz_Database_Clock` (free step 3.2.0.3; Educator's own run) where
+the database clock had a fixed offset.
+
 ### Displaying a LOCAL-stored value
 
 **Never** wrap `strtotime()` in `wp_date()` / `date_i18n()` for a local value:

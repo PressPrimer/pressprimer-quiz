@@ -125,6 +125,17 @@ class PressPrimer_Quiz_Bank extends PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Get the timestamp columns, written in local time
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] Column names.
+	 */
+	protected static function get_timestamp_columns() {
+		return [ 'created_at', 'updated_at' ];
+	}
+
+	/**
 	 * Create new bank
 	 *
 	 * Validates input and creates a new question bank.
@@ -363,8 +374,9 @@ class PressPrimer_Quiz_Bank extends PressPrimer_Quiz_Model {
 			[
 				'bank_id'     => $this->id,
 				'question_id' => $question_id,
+				'added_at'    => current_time( 'mysql' ),
 			],
-			[ '%d', '%d' ]
+			[ '%d', '%d', '%s' ]
 		);
 
 		if ( false === $result ) {
@@ -720,6 +732,11 @@ class PressPrimer_Quiz_Bank extends PressPrimer_Quiz_Model {
 				$this->id
 			)
 		);
+
+		// A new count moves updated_at, in local time.
+		if ( $result > 0 ) {
+			$this->touch();
+		}
 
 		// Refresh the model to get updated count
 		$this->refresh();

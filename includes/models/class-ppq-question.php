@@ -179,6 +179,17 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Get the timestamp columns, written in local time
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] Column names.
+	 */
+	protected static function get_timestamp_columns() {
+		return [ 'created_at', 'updated_at' ];
+	}
+
+	/**
 	 * Get question by UUID
 	 *
 	 * @since 1.0.0

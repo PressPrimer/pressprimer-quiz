@@ -191,28 +191,38 @@ For example:
 
 ### Role-Based Data Access (CRITICAL)
 
-**ALL data output must consider the user's role.** The Educator addon implements a data isolation system where teachers only see data from students in their groups, while admins see everything.
+**ALL data output must consider the user's role.** The Educator addon implements a data isolation system where teachers see their students' data and the attempts on quizzes they own, while admins see everything.
 
 #### How Data Isolation Works
 
 The `Data_Isolation_Service::get_visible_user_ids()` method returns:
 - **Admins** (`manage_all_groups` capability): `null` — no filtering, see all data
-- **Teachers** (`manage_own_groups` capability): `array` of user IDs from managed groups
+- **Teachers** (`manage_own_groups` capability): `array` — themselves plus the students of the groups they teach. Co-teachers are not included (since Educator 3.2). `Data_Isolation_Service::is_group_scoped_teacher()` tells these users apart.
 - **Students**: `array( $current_user_id )` — only their own data
+
+#### Report Scope for Quiz Attempts (Educator 3.2+)
+
+Reports on quiz attempts show a user who isn't an admin:
+- **Every attempt on the quizzes they own**, including guests and students outside their groups
+- **Plus, for a group-scoped teacher,** their own and their students' attempts on any quiz
+- Users without groups (an LMS instructor, say) get only the first: free's owner scope
+- Guest consent shows only on quizzes the viewer owns
+
+Free 3.2's reports apply this through the `pressprimer_quiz_report_visible_user_ids` filter, which Educator hooks. Educator reports use `get_report_user_ids( $user_id, $quiz_ids )` (one quiz, or the same students across a few quizzes; `null` = every attempt) or `get_report_scope_sql( $user_id, $user_column, $owner_column )` (a report over many quizzes). Don't scope an attempt report by `get_visible_user_ids()` alone: that drops attempts on the teacher's own quizzes by users outside their groups.
 
 #### When Building Reports or Data Endpoints
 
-1. **Always call `get_visible_user_ids()`** to determine which users' data to include
+1. **Always call `get_visible_user_ids()`** to determine which users' data to include (for attempt reports, use the report scope above)
 2. **Use `build_user_clause()`** to add appropriate WHERE clauses:
    - `null` → no clause (admin sees all)
    - `array(...)` → `AND user_id IN (1, 2, 3)`
    - Empty array → `AND 1=0` (no access)
-3. **Test with both admin and teacher roles** — verify teachers only see their groups' data
-4. **Aggregate statistics** (averages, distributions) must also respect data isolation — a teacher should not see score distributions that include students outside their groups
+3. **Test with both admin and teacher roles** — verify teachers see only their students' data and their own quizzes' attempts
+4. **Aggregate statistics** (averages, distributions) must use the same scope as the rows — a teacher should not see score distributions that include attempts they couldn't open
 
 #### Checklist for New Reports/Endpoints
 
-- [ ] Does the endpoint call `get_visible_user_ids()`?
+- [ ] Does the endpoint call `get_visible_user_ids()` (or, for attempt reports, the report-scope helpers)?
 - [ ] Does the SQL query include the user visibility clause?
 - [ ] Does the response data change appropriately for admin vs teacher?
 - [ ] Are aggregate calculations scoped to visible users only?

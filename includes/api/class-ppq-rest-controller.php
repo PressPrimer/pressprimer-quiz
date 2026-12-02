@@ -1319,6 +1319,8 @@ class PressPrimer_Quiz_REST_Controller {
 	 * Get questions
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Rows carry author_id, can_edit, updated_at, banks and
+	 *              quiz_count.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response Response object.
@@ -1456,6 +1458,10 @@ class PressPrimer_Quiz_REST_Controller {
 		$user_id    = get_current_user_id();
 		$manage_all = current_user_can( 'pressprimer_quiz_manage_all' );
 
+		$question_ids = array_map( 'absint', wp_list_pluck( $rows, 'id' ) );
+		$banks        = $this->get_list_question_banks( $question_ids, $user_id, $manage_all );
+		$quiz_counts  = $this->get_list_question_quiz_counts( $question_ids );
+
 		$data = [];
 		foreach ( $rows as $row ) {
 			$full_stem  = wp_strip_all_tags( $row->stem );
@@ -1475,6 +1481,10 @@ class PressPrimer_Quiz_REST_Controller {
 				'can_edit'   => $manage_all || absint( $row->author_id ) === $user_id,
 				// Local time, as stored.
 				'updated_at' => $row->updated_at,
+				// The banks holding it that the user can see, by name.
+				'banks'      => isset( $banks[ absint( $row->id ) ] ) ? $banks[ absint( $row->id ) ] : [],
+				// The quizzes using it, which a delete removes it from.
+				'quiz_count' => isset( $quiz_counts[ absint( $row->id ) ] ) ? $quiz_counts[ absint( $row->id ) ] : 0,
 			];
 		}
 
@@ -1487,6 +1497,97 @@ class PressPrimer_Quiz_REST_Controller {
 			],
 			200
 		);
+	}
+
+	/**
+	 * Get the banks holding each listed question, for the question list.
+	 *
+	 * Only banks the user can see: their own and those shared with them (all
+	 * banks for pressprimer_quiz_manage_all), so the list never shows the
+	 * name of another user's private bank.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int[] $question_ids Question IDs on the page.
+	 * @param int   $user_id      User ID.
+	 * @param bool  $manage_all   Whether the user has pressprimer_quiz_manage_all.
+	 * @return array[] Lists of { id, name } by bank name, keyed by question ID.
+	 */
+	private function get_list_question_banks( array $question_ids, $user_id, $manage_all ) {
+		global $wpdb;
+
+		if ( empty( $question_ids ) ) {
+			return [];
+		}
+
+		$values = $question_ids;
+		$query  = "SELECT bq.question_id, b.id, b.name
+			FROM {$wpdb->prefix}ppq_bank_questions bq
+			INNER JOIN {$wpdb->prefix}ppq_banks b ON b.id = bq.bank_id
+			WHERE bq.question_id IN (" . implode( ',', array_fill( 0, count( $question_ids ), '%d' ) ) . ')
+			AND b.deleted_at IS NULL';
+
+		if ( ! $manage_all ) {
+			$bank_ids = PressPrimer_Quiz_Question_Access_Service::get_usable_bank_ids( $user_id );
+
+			if ( empty( $bank_ids ) ) {
+				return [];
+			}
+
+			$query .= ' AND b.id IN (' . implode( ',', array_fill( 0, count( $bank_ids ), '%d' ) ) . ')';
+			$values = array_merge( $values, $bank_ids );
+		}
+
+		$query .= ' ORDER BY b.name ASC';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One query for the page's rows.
+		$rows = $wpdb->get_results( $wpdb->prepare( $query, $values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table names from $wpdb->prefix; placeholders built above.
+
+		$banks = [];
+		foreach ( $rows as $row ) {
+			$banks[ absint( $row->question_id ) ][] = [
+				'id'   => absint( $row->id ),
+				'name' => $row->name,
+			];
+		}
+
+		return $banks;
+	}
+
+	/**
+	 * Count the quizzes using each listed question, for the question list.
+	 *
+	 * Counts as PressPrimer_Quiz_Question::get_quiz_titles_using_question()
+	 * reads them (the quizzes a delete removes the question from).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int[] $question_ids Question IDs on the page.
+	 * @return int[] Quiz counts keyed by question ID; questions in no quiz are absent.
+	 */
+	private function get_list_question_quiz_counts( array $question_ids ) {
+		global $wpdb;
+
+		if ( empty( $question_ids ) ) {
+			return [];
+		}
+
+		$placeholders = implode( ',', array_fill( 0, count( $question_ids ), '%d' ) );
+		$query        = "SELECT qi.question_id, COUNT( DISTINCT qi.quiz_id ) AS quizzes
+			FROM {$wpdb->prefix}ppq_quiz_items qi
+			INNER JOIN {$wpdb->prefix}ppq_quizzes qz ON qz.id = qi.quiz_id
+			WHERE qi.question_id IN ({$placeholders})
+			GROUP BY qi.question_id";
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One query for the page's rows.
+		$rows = $wpdb->get_results( $wpdb->prepare( $query, $question_ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table names from $wpdb->prefix; placeholders built above.
+
+		$counts = [];
+		foreach ( $rows as $row ) {
+			$counts[ absint( $row->question_id ) ] = absint( $row->quizzes );
+		}
+
+		return $counts;
 	}
 
 	/**

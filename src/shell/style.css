@@ -8,6 +8,7 @@
  *
  * @package PressPrimer_Quiz
  * @since 3.0.0
+ * @since 3.2.0 The narrow layout also follows the shell's own width.
  */
 
 .ppq-shell {
@@ -50,6 +51,10 @@
 	   the --ppq-font-family token the shell emits when an admin customizes it. */
 	font-family: var(--ppq-font-family, inherit);
 	box-sizing: border-box;
+
+	/* Fill the parent even where it sizes to its content: the app below is a
+	   size container, which has no content width of its own. */
+	width: 100%;
 }
 
 .ppq-shell *,
@@ -59,6 +64,13 @@
 }
 
 /* App layout ----------------------------------------------------------- */
+
+/* The shell's own width picks the narrow layout (Responsive, below), so a
+   theme's narrow content column gets it too, not only a narrow window. */
+.ppq-shell-app {
+	container-type: inline-size;
+	container-name: ppq-shell;
+}
 
 .ppq-shell-body {
 	display: flex;
@@ -631,6 +643,36 @@
 /* Responsive ----------------------------------------------------------- */
 
 @media ( max-width: 782px ) {
+
+	.ppq-shell-topbar {
+		display: flex;
+	}
+
+	.ppq-shell-body {
+		flex-direction: column;
+		padding: var(--ppq-space-md);
+	}
+
+	.ppq-shell-nav {
+		flex-basis: auto;
+		width: 100%;
+		display: none;
+	}
+
+	.ppq-shell-nav.is-open {
+		display: block;
+	}
+
+	.ppq-shell-main {
+		width: 100%;
+		padding: var(--ppq-space-lg);
+	}
+}
+
+/* The same layout when the shell itself is narrow, at any window width (a
+   theme's content column, say). The media query above stays for browsers
+   without container queries. */
+@container ppq-shell ( max-width: 820px ) {
 
 	.ppq-shell-topbar {
 		display: flex;

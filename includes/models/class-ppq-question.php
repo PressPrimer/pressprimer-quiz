@@ -795,14 +795,16 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 				$new_answers[]          = $answer;
 			}
 
-			// Prepend "Copy of" to the stem to mark the duplicate.
+			// Prepend "Copy of" to the stem to mark the duplicate, once.
 			$duplicated_stem = $revision->stem;
-			if ( 0 !== strpos( wp_strip_all_tags( $duplicated_stem ), 'Copy of ' ) ) {
-				if ( wp_strip_all_tags( $duplicated_stem ) === $duplicated_stem ) {
+			$plain_stem      = wp_strip_all_tags( $duplicated_stem );
+			if ( 0 !== strpos( $plain_stem, 'Copy of ' ) && 0 !== strpos( $plain_stem, 'Copy of: ' ) ) {
+				if ( $plain_stem === $duplicated_stem ) {
 					$duplicated_stem = 'Copy of ' . $duplicated_stem;
 				} else {
-					// HTML stem: add a paragraph at the start.
-					$duplicated_stem = '<p><strong>Copy of:</strong></p>' . $duplicated_stem;
+					// HTML stem: add a paragraph at the start. The space keeps
+					// it apart from the stem in plain text ("Copy of: Which…").
+					$duplicated_stem = '<p><strong>Copy of:</strong></p> ' . $duplicated_stem;
 				}
 			}
 

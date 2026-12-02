@@ -582,10 +582,11 @@ class PressPrimer_Quiz_Admin {
 		// teacher's list (group members' attempts) but not the export, so the
 		// CSV couldn't match the screen; hide it for users without
 		// view_results_all until Educator 3.2, which scopes both through
-		// pressprimer_quiz_report_visible_user_ids.
+		// pressprimer_quiz_report_visible_user_ids. Its development builds
+		// (3.2.0-dev) count, so the export can be tested before release.
 		$can_export_attempts = current_user_can( 'pressprimer_quiz_view_results_all' )
 			|| ! defined( 'PRESSPRIMER_QUIZ_EDUCATOR_VERSION' )
-			|| version_compare( PRESSPRIMER_QUIZ_EDUCATOR_VERSION, '3.2.0', '>=' );
+			|| version_compare( PRESSPRIMER_QUIZ_EDUCATOR_VERSION, '3.2.0-dev', '>=' );
 
 		// Localize script with reports data
 		wp_localize_script(

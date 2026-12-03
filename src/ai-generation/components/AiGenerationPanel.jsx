@@ -366,8 +366,8 @@ const AiGenerationPanel = ({ bankId, onSaved }) => {
 				{limited && (
 					<Text type="secondary" className="ppq-ai-usage">
 						{sprintf(
-							/* translators: 1: AI questions used this month, 2: monthly limit. */
-							__('You’ve used %1$d of %2$d AI questions this month.', 'pressprimer-quiz'),
+							/* translators: 1: AI items used this month, 2: monthly limit. */
+							__('You’ve used %1$d of %2$d AI items this month.', 'pressprimer-quiz'),
 							usage.units,
 							usage.limit
 						)}
@@ -392,7 +392,7 @@ const AiGenerationPanel = ({ bankId, onSaved }) => {
 							)
 							: sprintf(
 								/* translators: 1: monthly limit, 2: the date the limit resets. */
-								__('You’ve used all %1$d of your AI questions for this month. Your limit resets on %2$s.', 'pressprimer-quiz'),
+								__('You’ve used all %1$d AI items for this month. Your limit resets on %2$s.', 'pressprimer-quiz'),
 								usage.limit,
 								usage.resets_on
 							)}

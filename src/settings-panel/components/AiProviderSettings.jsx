@@ -466,7 +466,7 @@ const UserLimitSettings = ( { settings = {}, updateSetting } ) => {
 				) }
 			</Space>
 			<Paragraph type="secondary" style={ { marginBottom: 16 } }>
-				{ __( 'Limits how many questions and feedback items each teacher can generate per month on this site\'s AI key. Administrators aren\'t limited.', 'pressprimer-quiz' ) }
+				{ __( 'Limits how many AI items each teacher can use per month on this site\'s AI key: one per question generated, and one per question given AI feedback or wrong answers. Administrators aren\'t limited.', 'pressprimer-quiz' ) }
 			</Paragraph>
 
 			{ failed && (

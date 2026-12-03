@@ -141,6 +141,9 @@ class PressPrimer_Quiz_AI_Provider_OpenAI implements PressPrimer_Quiz_AI_Provide
 	 * content extraction. Returns the orchestrator's normalized result shape.
 	 *
 	 * @since 3.0.0
+	 * @since 3.2.0 An answer cut off at max_completion_tokens (finish_reason
+	 *              "length") returns ppq_response_truncated, as the Anthropic
+	 *              provider does, instead of empty or broken content.
 	 *
 	 * @param array $messages Neutral role/content message array.
 	 * @param array $options  Request options (api_key, model, max_tokens, temperature, timeout).
@@ -269,6 +272,16 @@ class PressPrimer_Quiz_AI_Provider_OpenAI implements PressPrimer_Quiz_AI_Provide
 				isset( $body['error']['message'] )
 					? $body['error']['message']
 					: __( 'OpenAI API error occurred.', 'pressprimer-quiz' )
+			);
+		}
+
+		// Truncated output (hit max_completion_tokens) is usually cut mid-JSON,
+		// or empty when a reasoning model (GPT-5) spent the whole budget on
+		// hidden reasoning. Return the clear error the Anthropic provider gives.
+		if ( isset( $body['choices'][0]['finish_reason'] ) && 'length' === $body['choices'][0]['finish_reason'] ) {
+			return new WP_Error(
+				'ppq_response_truncated',
+				__( 'The AI response was truncated because it exceeded the maximum output length. Please try again with less content or fewer questions.', 'pressprimer-quiz' )
 			);
 		}
 

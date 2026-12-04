@@ -33,6 +33,7 @@ import {
 	KeyOutlined,
 	RocketOutlined,
 	TrophyOutlined,
+	LineChartOutlined,
 } from '@ant-design/icons';
 
 import GeneralTab from './GeneralTab';
@@ -57,6 +58,7 @@ const ADDON_ICONS = {
 	license: <KeyOutlined />,
 	sr: <RocketOutlined />,
 	mastery: <TrophyOutlined />,
+	'score-scales': <LineChartOutlined />,
 	default: <SettingOutlined />,
 };
 

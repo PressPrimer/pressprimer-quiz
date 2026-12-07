@@ -87,8 +87,10 @@ class PressPrimer_Quiz_LearnDash {
 
 		// Frontend hooks
 		add_filter( 'the_content', [ $this, 'maybe_display_quiz' ], 20 );
+		add_filter( 'the_content', [ $this, 'maybe_display_legacy_course_quiz' ], 20 );
+		add_filter( 'learndash_template_after_include_html', [ $this, 'append_quiz_to_modern_tabs' ], 10, 3 );
 		add_filter( 'learndash_content_tabs', [ $this, 'maybe_add_course_quiz_tab' ], 10, 4 );
-		add_filter( 'learndash_mark_complete_button', [ $this, 'maybe_hide_mark_complete' ], 10, 2 );
+		add_filter( 'learndash_mark_complete', [ $this, 'maybe_hide_mark_complete' ], 10, 2 );
 
 		// Completion tracking
 		add_action( 'pressprimer_quiz_quiz_passed', [ $this, 'handle_quiz_passed' ], 10, 2 );
@@ -623,6 +625,7 @@ class PressPrimer_Quiz_LearnDash {
 	 * Maybe display quiz in content
 	 *
 	 * @since 1.0.0
+	 * @since 3.1.6 Skipped on Modern UI pages; see append_quiz_to_modern_tabs().
 	 *
 	 * @param string $content Post content.
 	 * @return string Modified content.
@@ -641,16 +644,59 @@ class PressPrimer_Quiz_LearnDash {
 			return $content;
 		}
 
+		// LearnDash's Modern UI discards the content it's handed and runs
+		// the_content again from its own view models — on a topic page, for the
+		// parent lesson too — so the quiz is added after the step's content
+		// tabs instead. See append_quiz_to_modern_tabs().
+		if ( $this->is_modern_learndash_view() ) {
+			return $content;
+		}
+
 		// Prevent double-rendering (the_content can fire multiple times).
 		if ( $this->quiz_rendered ) {
 			return $content;
 		}
 
-		$post_id = get_the_ID();
+		return $content . $this->get_quiz_html( get_the_ID() );
+	}
+
+	/**
+	 * Append the quiz after the content tabs on Modern UI pages
+	 *
+	 * @since 3.1.6
+	 *
+	 * @param string $html Markup LearnDash outputs after the template.
+	 * @param array  $args Template arguments.
+	 * @param string $name Template name.
+	 * @return string Modified markup.
+	 */
+	public function append_quiz_to_modern_tabs( $html, $args, $name ) {
+		unset( $args );
+
+		if ( 'modern/components/tabs' !== $name
+			|| $this->quiz_rendered
+			|| ! is_singular( [ 'sfwd-lessons', 'sfwd-topic' ] )
+			|| ! $this->is_modern_learndash_view()
+		) {
+			return $html;
+		}
+
+		return $html . $this->get_quiz_html( get_queried_object_id() );
+	}
+
+	/**
+	 * Build the quiz markup for a lesson or topic
+	 *
+	 * @since 3.1.6 Extracted from maybe_display_quiz().
+	 *
+	 * @param int $post_id Lesson or topic ID.
+	 * @return string Quiz markup, the locked placeholder, or '' when no quiz is attached.
+	 */
+	private function get_quiz_html( $post_id ) {
 		$quiz_id = get_post_meta( $post_id, self::META_KEY_QUIZ_ID, true );
 
 		if ( ! $quiz_id ) {
-			return $content;
+			return '';
 		}
 
 		// Mark as rendered before processing.
@@ -669,7 +715,7 @@ class PressPrimer_Quiz_LearnDash {
 					$restriction_message = __( 'Complete all topics in this lesson to unlock the quiz.', 'pressprimer-quiz' );
 				}
 
-				return $content . $this->render_restriction_placeholder( $quiz_title, $restriction_message );
+				return $this->render_restriction_placeholder( $quiz_title, $restriction_message );
 			}
 		}
 
@@ -687,7 +733,34 @@ class PressPrimer_Quiz_LearnDash {
 			esc_attr( base64_encode( wp_json_encode( $context_data ) ) )
 		);
 
-		return $content . do_shortcode( $quiz_shortcode );
+		return do_shortcode( $quiz_shortcode );
+	}
+
+	/**
+	 * Check whether the current lesson or topic uses LearnDash's Modern UI
+	 *
+	 * The Modern UI ("Course Page" under Settings > General > Appearance >
+	 * Modern UI) only applies with the LearnDash 3.0 template active.
+	 *
+	 * @since 3.1.6
+	 *
+	 * @return bool True when the Modern UI templates render this page.
+	 */
+	private function is_modern_learndash_view() {
+		if ( ! class_exists( '\LearnDash\Core\Themes\LD30\Modern\Features' )
+			|| ! class_exists( 'LearnDash_Theme_Register' )
+			|| ! class_exists( 'LDLMS_Post_Types' )
+		) {
+			return false;
+		}
+
+		if ( 'ld30' !== LearnDash_Theme_Register::get_active_theme_key() ) {
+			return false;
+		}
+
+		$view = is_singular( 'sfwd-topic' ) ? LDLMS_Post_Types::TOPIC : LDLMS_Post_Types::LESSON;
+
+		return \LearnDash\Core\Themes\LD30\Modern\Features::enabled_for_view( $view );
 	}
 
 	/**
@@ -737,6 +810,56 @@ class PressPrimer_Quiz_LearnDash {
 	}
 
 	/**
+	 * Add the course quiz to course pages using LearnDash's Legacy theme.
+	 *
+	 * The Legacy course template shows the filtered post content and has no
+	 * content tabs, so learndash_content_tabs (maybe_add_course_quiz_tab())
+	 * never runs there.
+	 *
+	 * @since 3.1.6
+	 *
+	 * @param string $content Post content.
+	 * @return string Modified content.
+	 */
+	public function maybe_display_legacy_course_quiz( $content ) {
+		if ( ! is_singular( 'sfwd-courses' ) || ! $this->is_legacy_learndash_theme() ) {
+			return $content;
+		}
+
+		// Excerpt-building and <head>/footer passes aren't the page body.
+		if ( PressPrimer_Quiz_Helpers::is_non_body_content_pass() ) {
+			return $content;
+		}
+
+		if ( $this->quiz_rendered ) {
+			return $content;
+		}
+
+		$course_id = get_the_ID();
+		$quiz_id   = get_post_meta( $course_id, self::META_KEY_QUIZ_ID, true );
+
+		if ( ! $quiz_id ) {
+			return $content;
+		}
+
+		$this->quiz_rendered = true;
+
+		return $content . $this->get_course_quiz_content( $course_id, $quiz_id );
+	}
+
+	/**
+	 * Check whether LearnDash's Legacy theme is active
+	 *
+	 * @since 3.1.6
+	 *
+	 * @return bool True when the Legacy templates render LearnDash pages.
+	 */
+	private function is_legacy_learndash_theme() {
+		return class_exists( 'LearnDash_Theme_Register' )
+			&& 'legacy' === LearnDash_Theme_Register::get_active_theme_key();
+	}
+
+	/**
 	 * Build the quiz content HTML for a course page.
 	 *
 	 * Returns either the quiz shortcode output or a restriction placeholder,
@@ -783,18 +906,25 @@ class PressPrimer_Quiz_LearnDash {
 	/**
 	 * Maybe hide Mark Complete button
 	 *
-	 * @since 1.0.0
+	 * Hides the LearnDash Mark Complete button while a quiz is attached and the
+	 * user hasn't passed it. Every LearnDash layout (the modern design, Focus
+	 * Mode and the classic templates) builds the button through
+	 * learndash_mark_complete(); the modern design shows its own disabled
+	 * button when the HTML comes back empty.
 	 *
-	 * @param string $button Button HTML.
-	 * @param array  $args   Button arguments.
+	 * @since 1.0.0
+	 * @since 3.1.5 Hooked to learndash_mark_complete, which receives the post.
+	 *
+	 * @param string      $button Mark Complete form HTML.
+	 * @param WP_Post|int $post   Lesson or topic being displayed.
 	 * @return string Modified button HTML.
 	 */
-	public function maybe_hide_mark_complete( $button, $args ) {
-		if ( empty( $args['post'] ) ) {
+	public function maybe_hide_mark_complete( $button, $post ) {
+		if ( empty( $post ) ) {
 			return $button;
 		}
 
-		$post_id   = is_object( $args['post'] ) ? $args['post']->ID : $args['post'];
+		$post_id   = is_object( $post ) ? $post->ID : absint( $post );
 		$post_type = get_post_type( $post_id );
 
 		// Only hide for lessons and topics

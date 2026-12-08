@@ -43,10 +43,17 @@ if ( ! defined( 'PRESSPRIMER_QUIZ_PLUGIN_PATH' ) ) {
  * is preserved to prevent accidental loss.
  *
  * @since 1.0.0
+ * @since 3.2.0 Every site of the network, not the first 100.
  */
 function pressprimer_quiz_uninstall() {
 	if ( is_multisite() ) {
-		$site_ids    = get_sites( array( 'fields' => 'ids' ) );
+		// Every site: get_sites() returns the first 100 unless 'number' is 0.
+		$site_ids    = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
 		$any_removed = false;
 
 		foreach ( $site_ids as $site_id ) {

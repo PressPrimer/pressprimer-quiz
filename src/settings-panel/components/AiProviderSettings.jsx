@@ -497,9 +497,10 @@ const UserLimitSettings = ( { settings = {}, updateSetting } ) => {
  * @param {Object}   props.usageData     Site-wide usage/rate-limit data.
  * @param {Object}   props.settings      Shared settings state (the limit settings).
  * @param {Function} props.updateSetting Setter for one shared setting.
+ * @param {boolean}  props.whiteLabel    White-label branding is on.
  * @return {JSX.Element} The section.
  */
-const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {}, updateSetting = () => {} } ) => {
+const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {}, updateSetting = () => {}, whiteLabel = false } ) => {
 	const providers = ai.providers || {};
 	const ids = Object.keys( providers );
 	const active = ai.activeProvider || ids[ 0 ] || 'openai';
@@ -628,7 +629,10 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 					showIcon
 					icon={ <LockOutlined /> }
 					message={ __( 'Your data, your account', 'pressprimer-quiz' ) }
-					description={ __( 'API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features. PressPrimer never receives your key or content.', 'pressprimer-quiz' ) }
+					description={ whiteLabel
+						// Under white-label the PressPrimer sentence is left out (A21 item 5).
+						? __( 'API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features.', 'pressprimer-quiz' )
+						: __( 'API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features. PressPrimer never receives your key or content.', 'pressprimer-quiz' ) }
 					style={ { marginTop: 16 } }
 				/>
 			</Form>

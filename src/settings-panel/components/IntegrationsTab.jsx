@@ -343,7 +343,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 	return (
 		<div>
 			{/* AI Provider Section (site-level keys, provider selector). */}
-			<AiProviderSettings ai={ aiState } onChange={ setAiState } usageData={ usageData } settings={ settings } updateSetting={ updateSetting } />
+			<AiProviderSettings ai={ aiState } onChange={ setAiState } usageData={ usageData } settings={ settings } updateSetting={ updateSetting } whiteLabel={ !! settingsData.whiteLabel } />
 
 			{/* LMS Integrations Section */}
 			<div className="ppq-settings-section">
@@ -463,7 +463,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 					</Title>
 					<Paragraph className="ppq-settings-section-description">
 						{__(
-							'Apply CRM tags through WP Fusion when visitors take your quizzes. Logged-in users always sync; guests sync only if they tick the marketing-consent checkbox on the guest email form, which you enable under PressPrimer Quiz → Settings → General → Guest Email Consent. These are the site-wide defaults — individual quizzes can add their own tags in the quiz editor’s Premium Settings tab.',
+							'Apply CRM tags through WP Fusion when visitors take your quizzes. Logged-in users always sync; guests sync only if they tick the marketing-consent checkbox on the guest email form, which you enable on the General tab under Guest Email Consent. These are the site-wide defaults — individual quizzes can add their own tags in the quiz editor’s Premium Settings tab.',
 							'pressprimer-quiz'
 						)}
 					</Paragraph>

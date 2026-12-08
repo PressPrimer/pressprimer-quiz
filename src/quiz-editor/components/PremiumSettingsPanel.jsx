@@ -523,7 +523,7 @@ const PremiumSettingsPanel = ({ form, quizData = {}, generationMode = 'fixed', s
 								{__('WP Fusion', 'pressprimer-quiz')}
 							</Title>
 							<Tooltip title={'admin' === surface
-								? __('Apply CRM tags through WP Fusion for this quiz, on top of the site-wide defaults. Logged-in users always sync. Guests sync only if they tick the marketing-consent checkbox shown on the guest email form — enable that checkbox under PressPrimer Quiz → Settings → General → Guest Email Consent.', 'pressprimer-quiz')
+								? __('Apply CRM tags through WP Fusion for this quiz, on top of the site-wide defaults. Logged-in users always sync. Guests sync only if they tick the marketing-consent checkbox shown on the guest email form — enable that checkbox in this plugin’s Settings, on the General tab under Guest Email Consent.', 'pressprimer-quiz')
 								: __('Apply CRM tags through WP Fusion for this quiz, on top of the site-wide defaults. Logged-in users always sync. Guests sync only if they tick the marketing-consent checkbox shown on the guest email form.', 'pressprimer-quiz')}>
 								<QuestionCircleOutlined style={{ color: '#8c8c8c' }} />
 							</Tooltip>
@@ -533,7 +533,7 @@ const PremiumSettingsPanel = ({ form, quizData = {}, generationMode = 'fixed', s
 				>
 					<Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 16 }}>
 						{'admin' === surface
-							? __('These tags are added on top of the site-wide defaults set under PressPrimer Quiz → Settings → Integrations → WP Fusion.', 'pressprimer-quiz')
+							? __('These tags are added on top of the site-wide defaults set in this plugin’s Settings, on the Integrations tab under WP Fusion.', 'pressprimer-quiz')
 							: __('These tags are added on top of the site-wide WP Fusion defaults.', 'pressprimer-quiz')}
 					</Text>
 					{[

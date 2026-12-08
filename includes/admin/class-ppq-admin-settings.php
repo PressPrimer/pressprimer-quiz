@@ -1849,6 +1849,9 @@ Good luck with your studies!',
 			'settingsMascot'   => $settings_mascot,
 			'settings'         => $settings,
 			'privacyPolicyUrl' => get_privacy_policy_url(),
+			// Whether white-label branding is on (Enterprise), for copy that
+			// names PressPrimer.
+			'whiteLabel'       => function_exists( 'pressprimer_quiz_white_label_active' ) && pressprimer_quiz_white_label_active(),
 			'settingsTabs'     => $settings_tabs,
 			'apiKeyStatus'     => $key_status,
 			'apiModels'        => $available_models,

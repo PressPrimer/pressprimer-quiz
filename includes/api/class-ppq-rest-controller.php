@@ -5797,7 +5797,13 @@ class PressPrimer_Quiz_REST_Controller {
 	 * through the canonical Quiz sanitizers so a bad filter registration cannot
 	 * inject invalid values into the apply flow.
 	 *
+	 * A preset may name a `capability`: the list leaves it out for users
+	 * without it. Only the list does: PressPrimer_Quiz_Default_Template still
+	 * finds the preset for everyone, so a site default set to it keeps
+	 * applying to every new quiz.
+	 *
 	 * @since 3.0.0
+	 * @since 3.2.0 Honours a preset's optional `capability`.
 	 *
 	 * @return array[] Normalized preset entries (source = 'preset').
 	 */
@@ -5806,11 +5812,14 @@ class PressPrimer_Quiz_REST_Controller {
 		 * Filters the built-in quiz settings template presets.
 		 *
 		 * Each entry is keyed by a preset id and is an array with: label,
-		 * description, settings (a map of quiz settings keys), and optional
-		 * reminders (strings shown after apply). Built-in presets are registered
-		 * in feature 003, Prompt 3.3; addons may add their own.
+		 * description, settings (a map of quiz settings keys), optional
+		 * reminders (strings shown after apply), and an optional capability
+		 * (since 3.2.0: the Apply template list shows the preset only to users
+		 * who have it). Built-in presets are registered in feature 003,
+		 * Prompt 3.3; addons may add their own.
 		 *
 		 * @since 3.0.0
+		 * @since 3.2.0 The optional `capability` key.
 		 *
 		 * @param array $presets Map of preset id => preset definition.
 		 */
@@ -5824,6 +5833,11 @@ class PressPrimer_Quiz_REST_Controller {
 
 		foreach ( $presets as $key => $preset ) {
 			if ( ! is_string( $key ) || '' === $key || ! is_array( $preset ) ) {
+				continue;
+			}
+
+			// A preset only some users may apply (an add-on's proctoring, say).
+			if ( ! empty( $preset['capability'] ) && is_string( $preset['capability'] ) && ! current_user_can( $preset['capability'] ) ) {
 				continue;
 			}
 

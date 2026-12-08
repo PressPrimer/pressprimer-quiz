@@ -146,7 +146,8 @@ class PressPrimer_Quiz_TutorLMS {
 		foreach ( $this->supported_post_types as $post_type ) {
 			add_meta_box(
 				'ppq_tutorlms_quiz',
-				__( 'PressPrimer Quiz', 'pressprimer-quiz' ),
+				// The plugin's name, or the white-label name.
+				esc_html( apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ) ),
 				[ $this, 'render_meta_box' ],
 				$post_type,
 				'side',
@@ -525,7 +526,7 @@ class PressPrimer_Quiz_TutorLMS {
 				'postType'           => $screen->post_type,
 				'restNonce'          => wp_create_nonce( 'wp_rest' ),
 				'strings'            => [
-					'panelTitle'        => __( 'PressPrimer Quiz', 'pressprimer-quiz' ),
+					'panelTitle'        => apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ),
 					'selectQuiz'        => __( 'Select Quiz', 'pressprimer-quiz' ),
 					'searchPlaceholder' => __( 'Click to browse or type to search...', 'pressprimer-quiz' ),
 					'noQuiz'            => __( 'No quiz selected', 'pressprimer-quiz' ),

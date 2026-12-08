@@ -9,7 +9,7 @@
  * @since 3.0.0
  */
 
-import { registerBlockType } from '@wordpress/blocks';
+import { registerBlockType, getBlockType } from '@wordpress/blocks';
 import { useBlockProps } from '@wordpress/block-editor';
 import { Placeholder } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
@@ -29,16 +29,22 @@ const dashboardIcon = (
 /**
  * Editor placeholder. Intentionally static — never the live application.
  *
+ * @param {Object} props      Block props.
+ * @param {string} props.name Block name.
  * @return {JSX.Element} Block edit component.
  */
-function Edit() {
+function Edit( { name } ) {
 	const blockProps = useBlockProps();
+	// The registered title names the plugin, or the white-label name (PHP).
+	const label =
+		getBlockType( name )?.title ||
+		__( 'PressPrimer Quiz Dashboard', 'pressprimer-quiz' );
 
 	return (
 		<div { ...blockProps }>
 			<Placeholder
 				icon={ dashboardIcon }
-				label={ __( 'PressPrimer Quiz Dashboard', 'pressprimer-quiz' ) }
+				label={ label }
 				instructions={ __(
 					'The front-end dashboard renders here on the published page. This placeholder is shown only in the editor. Only one dashboard can appear per page.',
 					'pressprimer-quiz'

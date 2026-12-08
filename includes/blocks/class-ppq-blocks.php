@@ -60,7 +60,8 @@ class PressPrimer_Quiz_Blocks {
 			[
 				[
 					'slug'  => 'pressprimer-quiz',
-					'title' => __( 'PressPrimer Quiz', 'pressprimer-quiz' ),
+					// The plugin's name, or the white-label name.
+					'title' => apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ),
 					'icon'  => $this->get_checkbox_icon(),
 				],
 			],
@@ -253,10 +254,17 @@ class PressPrimer_Quiz_Blocks {
 			return;
 		}
 
+		// The title and description name the plugin, or the white-label name.
+		$plugin_name = apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) );
+
 		register_block_type(
 			PRESSPRIMER_QUIZ_PLUGIN_PATH . 'blocks/dashboard/block.json',
 			[
 				'render_callback' => [ $this, 'render_dashboard_block' ],
+				/* translators: %s: plugin name */
+				'title'           => sprintf( __( '%s Dashboard', 'pressprimer-quiz' ), $plugin_name ),
+				/* translators: %s: plugin name */
+				'description'     => sprintf( __( 'Front-end dashboard for %s.', 'pressprimer-quiz' ), $plugin_name ),
 			]
 		);
 	}

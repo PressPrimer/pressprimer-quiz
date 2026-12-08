@@ -139,7 +139,7 @@ class PressPrimer_Quiz_LearnPress {
 		?>
 		<div class="lp-meta-box__field ppq-learnpress-settings">
 			<h4 style="margin: 20px 0 10px; padding-top: 15px; border-top: 1px solid #ddd;">
-				<?php esc_html_e( 'PressPrimer Quiz', 'pressprimer-quiz' ); ?>
+				<?php echo esc_html( apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ) ); ?>
 			</h4>
 
 			<div class="lp-meta-box__field-input ppq-quiz-selector-wrapper" style="margin-bottom: 15px;">

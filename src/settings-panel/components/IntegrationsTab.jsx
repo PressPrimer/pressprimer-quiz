@@ -420,7 +420,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 						loadingLearnpress,
 						learnpressStatus,
 						__('LearnPress Not Detected', 'pressprimer-quiz'),
-						__('Install and activate LearnPress to enable this integration. Once active, you can attach PressPrimer quizzes to lessons.', 'pressprimer-quiz')
+						__('Install and activate LearnPress to enable this integration. Once active, you can attach quizzes to lessons.', 'pressprimer-quiz')
 					)}
 				</div>
 
@@ -434,7 +434,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 						loadingLifterlms,
 						lifterlmsStatus,
 						__('LifterLMS Not Detected', 'pressprimer-quiz'),
-						__('Install and activate LifterLMS to enable this integration. Once active, you can attach PressPrimer quizzes to lessons.', 'pressprimer-quiz')
+						__('Install and activate LifterLMS to enable this integration. Once active, you can attach quizzes to lessons.', 'pressprimer-quiz')
 					)}
 				</div>
 
@@ -448,7 +448,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 						loadingTutorlms,
 						tutorlmsStatus,
 						__('Tutor LMS Not Detected', 'pressprimer-quiz'),
-						__('Install and activate Tutor LMS to enable this integration. Once active, you can attach PressPrimer quizzes to lessons.', 'pressprimer-quiz')
+						__('Install and activate Tutor LMS to enable this integration. Once active, you can attach quizzes to lessons.', 'pressprimer-quiz')
 					)}
 				</div>
 			</div>

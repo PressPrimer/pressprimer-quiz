@@ -7,6 +7,7 @@
  *
  * @package PressPrimer_Quiz
  * @since 3.0.0
+ * @since 3.2.0 Remembers a collapsed sidebar in the browser.
  */
 
 import { useState, useEffect, useRef } from '@wordpress/element';
@@ -18,6 +19,44 @@ import ScreenHost from './components/ScreenHost';
 import Icon from './components/Icon';
 import { LoggedOut, ZeroScreens } from './components/states';
 import type { BootData, ScreenProps } from './types';
+
+/**
+ * Where this browser remembers a collapsed sidebar.
+ */
+const NAV_COLLAPSED_KEY = 'pressprimer_quiz_shell_nav_collapsed';
+
+/**
+ * Whether this browser last left the sidebar collapsed.
+ *
+ * Storage can be unavailable (private windows, blocked site data); the
+ * sidebar then starts expanded.
+ *
+ * @return {boolean} True when collapsed.
+ */
+function readNavCollapsed(): boolean {
+	try {
+		return '1' === window.localStorage.getItem( NAV_COLLAPSED_KEY );
+	} catch ( error ) {
+		return false;
+	}
+}
+
+/**
+ * Remember the sidebar's state in this browser.
+ *
+ * @param {boolean} collapsed True when collapsed.
+ */
+function writeNavCollapsed( collapsed: boolean ): void {
+	try {
+		if ( collapsed ) {
+			window.localStorage.setItem( NAV_COLLAPSED_KEY, '1' );
+		} else {
+			window.localStorage.removeItem( NAV_COLLAPSED_KEY );
+		}
+	} catch ( error ) {
+		// Not remembered; the toggle still works for this visit.
+	}
+}
 
 /**
  * Re-render the app whenever the screen registry changes (late registrations).
@@ -45,6 +84,7 @@ export default function ShellApp( { boot }: ShellAppProps ) {
 
 	const route = useHashRoute();
 	const [ menuOpen, setMenuOpen ] = useState( false );
+	const [ navCollapsed, setNavCollapsed ] = useState( readNavCollapsed );
 	const [ announce, setAnnounce ] = useState( '' );
 	const headingRef = useRef< HTMLHeadingElement | null >( null );
 	const isFirstRoute = useRef( true );
@@ -167,14 +207,24 @@ export default function ShellApp( { boot }: ShellAppProps ) {
 				</span>
 			</header>
 
-			<div className="ppq-shell-body">
+			<div
+				className={
+					'ppq-shell-body' +
+					( navCollapsed ? ' is-nav-collapsed' : '' )
+				}
+			>
 				<Sidebar
 					screens={ manifest }
 					groups={ boot.groups || {} }
 					branding={ boot.branding }
 					activeId={ activeId }
 					open={ menuOpen }
+					collapsed={ navCollapsed }
 					onNavigate={ ( id ) => navigate( id ) }
+					onToggleCollapsed={ () => {
+						writeNavCollapsed( ! navCollapsed );
+						setNavCollapsed( ! navCollapsed );
+					} }
 				/>
 
 				<main className="ppq-shell-main">

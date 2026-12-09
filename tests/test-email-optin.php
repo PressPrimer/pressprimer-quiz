@@ -339,6 +339,24 @@ class Test_Email_Optin extends TestCase {
 	}
 
 	/**
+	 * Quiz's webhook is its own: never the address Certificate's or
+	 * Assignment's opt-in posts to (each tags its own plugin and starts its
+	 * own emails). 3.2 shipped to develop with Assignment's by mistake.
+	 */
+	public function test_intake_url_is_not_a_sibling_plugins_webhook() {
+		// The webhook hashes in Certificate's and Assignment's DEFAULT_INTAKE_URL.
+		$siblings = array(
+			'Certificate' => '819ed174-c993-48d2-8e16-168639c277a4',
+			'Assignment'  => '1fe25022-837e-4707-9fb6-db67769f71e5',
+		);
+
+		foreach ( $siblings as $plugin => $hash ) {
+			$this->assertStringNotContainsString( $hash, PressPrimer_Quiz_Email_Optin_Service::DEFAULT_INTAKE_URL, "not {$plugin}'s webhook" );
+		}
+		$this->assertStringEndsWith( '&hash=ad7d1e79-92ab-43ef-bfb7-c83884e574c8', PressPrimer_Quiz_Email_Optin_Service::DEFAULT_INTAKE_URL, 'the Quiz Free Signup webhook' );
+	}
+
+	/**
 	 * The default is Quiz's FluentCRM webhook; the filter can change it, and
 	 * an empty or false result turns everything off.
 	 */
@@ -346,7 +364,7 @@ class Test_Email_Optin extends TestCase {
 		$GLOBALS['pressprimer_quiz_test_filters'] = array();
 		$this->assertSame( PressPrimer_Quiz_Email_Optin_Service::DEFAULT_INTAKE_URL, PressPrimer_Quiz_Email_Optin_Service::get_intake_url() );
 		$this->assertStringContainsString( 'pressprimer.com/?fluentcrm=1', PressPrimer_Quiz_Email_Optin_Service::get_intake_url() );
-		$this->assertStringContainsString( '1fe25022-837e-4707-9fb6-db67769f71e5', PressPrimer_Quiz_Email_Optin_Service::get_intake_url(), 'Quiz’s own webhook' );
+		$this->assertStringContainsString( 'ad7d1e79-92ab-43ef-bfb7-c83884e574c8', PressPrimer_Quiz_Email_Optin_Service::get_intake_url(), 'Quiz’s own webhook' );
 
 		foreach ( array( '', false ) as $off ) {
 			$GLOBALS['pressprimer_quiz_test_filters']['pressprimer_quiz_email_intake_url'] = static function () use ( $off ) {

@@ -61,13 +61,15 @@ class PressPrimer_Quiz_Email_Optin_Service {
 	/**
 	 * Default intake endpoint on pressprimer.com.
 	 *
-	 * A FluentCRM incoming webhook for Quiz; its list, tag and status are set
-	 * on the webhook itself, as Certificate's and Assignment's are.
+	 * FluentCRM's "Quiz Free Signup" incoming webhook; its list, tag and
+	 * status are set on the webhook itself, as Certificate's and Assignment's
+	 * are. Each plugin has its own webhook: never Certificate's or
+	 * Assignment's address here.
 	 *
 	 * @since 3.2.0
 	 * @var string
 	 */
-	const DEFAULT_INTAKE_URL = 'https://pressprimer.com/?fluentcrm=1&route=contact&hash=1fe25022-837e-4707-9fb6-db67769f71e5';
+	const DEFAULT_INTAKE_URL = 'https://pressprimer.com/?fluentcrm=1&route=contact&hash=ad7d1e79-92ab-43ef-bfb7-c83884e574c8';
 
 	/**
 	 * The surfaces that ask (the same tags as Certificate's, so FluentCRM

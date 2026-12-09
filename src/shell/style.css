@@ -712,6 +712,28 @@
 	background: var(--ppq-text-secondary);
 }
 
+/* Ant Design's floating scroll bar (a table's `sticky` option), which stays
+   at the bottom of the window while the table runs past it: as easy to see
+   as the bar above. */
+.ppq-shell .ant-table-wrapper .ant-table-sticky-scroll {
+	height: 12px !important;
+	background: var(--ppq-bg-alt);
+	border-top: 1px solid var(--ppq-border-light);
+	opacity: 1;
+}
+
+.ppq-shell .ant-table-wrapper .ant-table-sticky-scroll-bar {
+	bottom: 2px;
+	height: 8px;
+	background: var(--ppq-border);
+	border-radius: 4px;
+}
+
+.ppq-shell .ant-table-wrapper .ant-table-sticky-scroll-bar:hover,
+.ppq-shell .ant-table-wrapper .ant-table-sticky-scroll-bar-active {
+	background: var(--ppq-text-secondary);
+}
+
 .ppq-shell .ant-table-wrapper .ant-table-ping-right:not(.ant-table-has-fix-right) .ant-table-container::after,
 .ppq-shell .ant-table-wrapper .ant-table-ping-right .ant-table-cell-fix-right-first::after {
 	box-shadow: inset -12px 0 10px -8px var(--ppq-edge-shadow);

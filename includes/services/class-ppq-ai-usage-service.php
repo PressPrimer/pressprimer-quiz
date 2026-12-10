@@ -248,7 +248,7 @@ class PressPrimer_Quiz_AI_Usage_Service {
 		} else {
 			$message = sprintf(
 				/* translators: 1: monthly limit, 2: reset date. */
-				__( 'You\'ve used all %1$d AI items for this month. Your limit resets on %2$s.', 'pressprimer-quiz' ),
+				_n( 'You\'ve used your %1$d AI item for this month. Your limit resets on %2$s.', 'You\'ve used all %1$d AI items for this month. Your limit resets on %2$s.', $limit, 'pressprimer-quiz' ),
 				$limit,
 				wp_date( get_option( 'date_format' ), $resets_at )
 			);

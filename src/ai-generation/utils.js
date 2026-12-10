@@ -7,7 +7,7 @@
  * @since 3.2.0
  */
 
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
 /**
  * The file types extraction reads, by extension and MIME type. Some browsers
@@ -55,7 +55,7 @@ export const formatFileSize = (bytes) => {
 	const size = Number(bytes) || 0;
 	if (size < 1024) {
 		/* translators: %d: file size in bytes. */
-		return sprintf(__('%d bytes', 'pressprimer-quiz'), size);
+		return sprintf(_n('%d byte', '%d bytes', size, 'pressprimer-quiz'), size);
 	}
 	const round = (value) => parseFloat(value.toFixed(value < 10 ? 1 : 0)).toLocaleString();
 	const kilobytes = size / 1024;

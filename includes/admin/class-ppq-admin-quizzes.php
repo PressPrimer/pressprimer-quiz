@@ -504,11 +504,16 @@ class PressPrimer_Quiz_Admin_Quizzes {
 							</span>
 							<span class="ppq-question-points">
 								<?php
-								printf(
-									/* translators: %s: point value */
-									esc_html__( '%s points', 'pressprimer-quiz' ),
-									esc_html( $question->max_points )
-								);
+								if ( 1.0 === (float) $question->max_points ) {
+									echo esc_html__( '1 point', 'pressprimer-quiz' );
+								} else {
+									$decimals = ( (float) $question->max_points === floor( (float) $question->max_points ) ) ? 0 : 1;
+									printf(
+										/* translators: %s: points value */
+										esc_html__( '%s points', 'pressprimer-quiz' ),
+										esc_html( number_format_i18n( $question->max_points, $decimals ) )
+									);
+								}
 								?>
 							</span>
 						</div>

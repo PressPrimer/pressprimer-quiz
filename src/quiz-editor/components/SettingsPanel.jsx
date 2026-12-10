@@ -5,7 +5,7 @@
  * @since 1.0.0
  */
 
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Form,
 	Input,
@@ -1098,7 +1098,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 													{poolSize > 0
 														? sprintf(
 															/* translators: %d: total number of questions in pool */
-															__('From a pool of %d available questions', 'pressprimer-quiz'),
+															_n('From a pool of %d available question', 'From a pool of %d available questions', poolSize, 'pressprimer-quiz'),
 															poolSize
 														)
 														: __('Save quiz and add questions to see pool size', 'pressprimer-quiz')}
@@ -1113,13 +1113,24 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 											{maxQuestions && maxQuestions > 0 && maxQuestions <= 100 && passPercent > 0 && (
 												<Alert
 													type="warning"
-													message={sprintf(
-														/* translators: 1: number of questions, 2: pass percentage, 3: number of correct answers needed */
-														__('With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answers to pass.', 'pressprimer-quiz'),
-														maxQuestions,
-														passPercent,
-														Math.ceil((maxQuestions * passPercent) / 100)
-													)}
+													message={1 === Number(maxQuestions)
+														? sprintf(
+															/* translators: 1: pass percentage */
+															__('With 1 question and a %1$d%% pass rate, students need to answer it correctly to pass.', 'pressprimer-quiz'),
+															passPercent
+														)
+														: sprintf(
+															/* translators: 1: number of questions, 2: pass percentage, 3: number of correct answers needed */
+															_n(
+																'With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answer to pass.',
+																'With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answers to pass.',
+																Math.ceil((maxQuestions * passPercent) / 100),
+																'pressprimer-quiz'
+															),
+															maxQuestions,
+															passPercent,
+															Math.ceil((maxQuestions * passPercent) / 100)
+														)}
 													showIcon
 													style={{ marginTop: 12, marginBottom: 0 }}
 												/>

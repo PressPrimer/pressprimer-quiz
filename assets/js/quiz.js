@@ -58,7 +58,7 @@
 
 				// Check if email is required
 				if (emailRequired && !guestEmail) {
-					this.showError(ppqQuiz.strings.emailRequired);
+					this.showError(pressprimerQuiz.strings.emailRequired);
 					$emailInput.focus();
 					$emailInput.addClass('ppq-input-error');
 					return;

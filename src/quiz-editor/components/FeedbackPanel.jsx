@@ -413,8 +413,12 @@ const FeedbackPanel = ({ onChange, value = [] }) => {
 							<Space direction="vertical" size="small">
 								<Text strong>{__('About Score-Banded Feedback', 'pressprimer-quiz')}</Text>
 								<Text style={{ fontSize: 13 }}>
-								{/* eslint-disable-next-line @wordpress/i18n-translator-comments -- %% is escaped literal percent sign, not a placeholder */}
-								{__('Score-banded feedback is optional. When enabled, you can provide different feedback messages based on how well students perform. For example, students scoring 0-59%% might see "Keep practicing" while those scoring 80-100%% see "Excellent work!"', 'pressprimer-quiz')}
+								{sprintf(
+									/* translators: 1: a low score range, e.g. "0-59%", 2: a high score range, e.g. "80-100%". */
+									__('Score-banded feedback is optional. When enabled, you can provide different feedback messages based on how well students perform. For example, students scoring %1$s might see "Keep practicing" while those scoring %2$s see "Excellent work!"', 'pressprimer-quiz'),
+									'0-59%',
+									'80-100%'
+								)}
 							</Text>
 								<Text type="secondary" style={{ fontSize: 12 }}>
 									{__('Toggle the switch above to enable this feature and configure your feedback bands.', 'pressprimer-quiz')}

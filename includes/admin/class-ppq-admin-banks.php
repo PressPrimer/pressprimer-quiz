@@ -781,20 +781,29 @@ class PressPrimer_Quiz_Admin_Banks {
 				</div>
 			</div>
 
-			<?php if ( $can_edit ) : ?>
+			<?php
+			if ( $can_edit ) :
+				// AI generation shows once a key is set, or to people who can
+				// add one: teachers never see AI setup text.
+				$ai_key     = PressPrimer_Quiz_AI_Service::get_api_key_status( PressPrimer_Quiz_AI_Service::get_active_provider() );
+				$ai_offered = ! empty( $ai_key['configured'] ) || current_user_can( 'pressprimer_quiz_manage_settings' );
+				?>
 			<!-- Add Questions Tabs -->
 			<div class="ppq-bank-add-tabs">
 				<div class="ppq-bank-tabs-nav">
+					<?php if ( $ai_offered ) : ?>
 					<button type="button" class="ppq-bank-tab ppq-bank-tab--active" data-tab="ai-generate">
 						<span class="dashicons dashicons-admin-generic"></span>
 						<?php esc_html_e( 'Generate with AI', 'pressprimer-quiz' ); ?>
 					</button>
-					<button type="button" class="ppq-bank-tab" data-tab="add-existing">
+					<?php endif; ?>
+					<button type="button" class="<?php echo esc_attr( $ai_offered ? 'ppq-bank-tab' : 'ppq-bank-tab ppq-bank-tab--active' ); ?>" data-tab="add-existing">
 						<span class="dashicons dashicons-plus-alt"></span>
 						<?php esc_html_e( 'Add Existing Questions', 'pressprimer-quiz' ); ?>
 					</button>
 				</div>
 
+				<?php if ( $ai_offered ) : ?>
 				<!-- AI Generation Tab (React; refreshes the questions list when it saves) -->
 				<div class="ppq-bank-tab-content ppq-bank-tab-content--active" data-tab-content="ai-generate">
 					<?php
@@ -804,9 +813,10 @@ class PressPrimer_Quiz_Admin_Banks {
 					}
 					?>
 				</div>
+				<?php endif; ?>
 
 				<!-- Add Existing Questions Tab -->
-				<div class="ppq-bank-tab-content" data-tab-content="add-existing">
+				<div class="<?php echo esc_attr( $ai_offered ? 'ppq-bank-tab-content' : 'ppq-bank-tab-content ppq-bank-tab-content--active' ); ?>" data-tab-content="add-existing">
 					<h3><?php esc_html_e( 'Add Existing Questions', 'pressprimer-quiz' ); ?></h3>
 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ppq-add-question-form" id="ppq-add-question-form">

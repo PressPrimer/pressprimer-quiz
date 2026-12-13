@@ -63,6 +63,29 @@ const BankQuestionsPanel = ({ bankId, canEdit }) => {
 	const [pickerOpen, setPickerOpen] = useState(false);
 	// A new picker for each opening, so it starts from its defaults.
 	const [pickerKey, setPickerKey] = useState(0);
+	// AI generation shows once a key is set, or to people who can add one:
+	// teachers never see AI setup text.
+	const [aiOffered, setAiOffered] = useState(false);
+
+	useEffect(() => {
+		if (!canEdit) {
+			return undefined;
+		}
+
+		let active = true;
+
+		apiFetch({ path: '/ppq/v1/ai/status' })
+			.then((response) => {
+				if (active) {
+					setAiOffered(!!(response && (response.configured || response.can_manage_settings)));
+				}
+			})
+			.catch((fetchError) => debugError('Failed to load the AI status:', fetchError));
+
+		return () => {
+			active = false;
+		};
+	}, [canEdit]);
 
 	/**
 	 * Load a page of the bank's questions.
@@ -337,7 +360,7 @@ const BankQuestionsPanel = ({ bankId, canEdit }) => {
 	];
 
 	// Only into banks the author can change (the save route's rule).
-	if (canEdit) {
+	if (canEdit && aiOffered) {
 		tabs.push({
 			key: 'ai',
 			label: __('Generate with AI', 'pressprimer-quiz'),

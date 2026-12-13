@@ -1116,19 +1116,28 @@ body.ppq-tour-spotlight .ppq-apply-template-menu [data-menu-id$="preset:standard
 	}
 }
 
+/* When "Show me" and the way-round link don't fit on one line (the compact
+   card, a longer translation), the link moves to its own line, and its text
+   wraps rather than running out of the card. */
 .ppq-tooltip__extras {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 8px;
+	gap: 6px 8px;
 	margin: 0 0 10px;
 }
 
 .ppq-tooltip .ppq-tooltip__alt {
+	max-width: 100%;
+	height: auto;
+	min-height: 24px;
 	margin-left: auto;
 	padding-inline: 0;
 	color: #0d9488;
 	font-weight: 600;
+	white-space: normal;
+	text-align: end;
 }
 
 .ppq-tooltip .ppq-tooltip__alt:hover {

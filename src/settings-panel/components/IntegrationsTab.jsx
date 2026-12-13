@@ -364,7 +364,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 						loadingLearndash,
 						learndashStatus,
 						__('LearnDash Not Detected', 'pressprimer-quiz'),
-						__('Install and activate LearnDash to enable this integration. Once active, you can attach PressPrimer quizzes to courses, lessons, and topics.', 'pressprimer-quiz'),
+						__('Install and activate LearnDash to enable this integration. Once active, you can attach quizzes to courses, lessons, and topics.', 'pressprimer-quiz'),
 						<Collapse
 							style={{ marginTop: 16 }}
 							items={[

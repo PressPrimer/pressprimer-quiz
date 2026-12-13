@@ -238,7 +238,7 @@ const RecentAttemptsReport = () => {
 			),
 		},
 		{
-			title: __('Status', 'pressprimer-quiz'),
+			title: __('Result', 'pressprimer-quiz'),
 			dataIndex: 'passed',
 			key: 'passed',
 			width: 100,
@@ -257,7 +257,7 @@ const RecentAttemptsReport = () => {
 			},
 		},
 		{
-			title: __('Duration', 'pressprimer-quiz'),
+			title: __('Time taken', 'pressprimer-quiz'),
 			dataIndex: 'elapsed_ms',
 			key: 'elapsed_ms',
 			sorter: true,
@@ -271,7 +271,7 @@ const RecentAttemptsReport = () => {
 			),
 		},
 		{
-			title: __('Date', 'pressprimer-quiz'),
+			title: __('Finished', 'pressprimer-quiz'),
 			dataIndex: 'finished_at',
 			key: 'finished_at',
 			sorter: true,

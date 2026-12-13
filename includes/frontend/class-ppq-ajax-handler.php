@@ -190,6 +190,13 @@ class PressPrimer_Quiz_AJAX_Handler {
 			$source_url = self::trim_source_url( $source_url, $quiz );
 		}
 
+		// The LMS context from the landing page (signed by sign_context()), so
+		// the results page can link back to the lesson or course.
+		$context = isset( $_POST['context'] ) ? self::verify_context( sanitize_text_field( wp_unslash( $_POST['context'] ) ), $quiz_id ) : null;
+		if ( $context ) {
+			$GLOBALS['pressprimer_quiz_context'] = $context;
+		}
+
 		// Create attempt
 		$user_id = get_current_user_id();
 
@@ -252,6 +259,69 @@ class PressPrimer_Quiz_AJAX_Handler {
 
 		// Return success with attempt ID
 		wp_send_json_success( $response_data );
+	}
+
+	/**
+	 * A quiz's LMS context, signed for the start request
+	 *
+	 * An LMS integration renders the quiz with a context (the lesson, topic or
+	 * course it sits in). The attempt is created later, by the start request,
+	 * so the landing page carries the context there: signed, so the browser
+	 * can pass it on but not change it.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param array $context Context from the shortcode.
+	 * @param int   $quiz_id Quiz ID.
+	 * @return string "payload.signature", or '' when there's no context.
+	 */
+	public static function sign_context( $context, $quiz_id ) {
+		if ( empty( $context ) || ! is_array( $context ) ) {
+			return '';
+		}
+
+		$payload = base64_encode( wp_json_encode( $context ) );
+
+		return $payload . '.' . wp_hash( 'pressprimer_quiz_context|' . absint( $quiz_id ) . '|' . $payload );
+	}
+
+	/**
+	 * A signed LMS context, checked
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string $token   From sign_context().
+	 * @param int    $quiz_id Quiz being started.
+	 * @return array|null The context (scalar values only), or null when it's
+	 *                    missing, for another quiz, or changed.
+	 */
+	public static function verify_context( $token, $quiz_id ) {
+		$parts = explode( '.', (string) $token );
+
+		if ( 2 !== count( $parts ) || '' === $parts[0] ) {
+			return null;
+		}
+
+		$expected = wp_hash( 'pressprimer_quiz_context|' . absint( $quiz_id ) . '|' . $parts[0] );
+
+		if ( ! hash_equals( $expected, $parts[1] ) ) {
+			return null;
+		}
+
+		$context = json_decode( (string) base64_decode( $parts[0], true ), true );
+
+		if ( ! is_array( $context ) ) {
+			return null;
+		}
+
+		$clean = [];
+		foreach ( $context as $key => $value ) {
+			if ( is_scalar( $value ) ) {
+				$clean[ sanitize_key( $key ) ] = is_numeric( $value ) ? absint( $value ) : sanitize_text_field( (string) $value );
+			}
+		}
+
+		return $clean ? $clean : null;
 	}
 
 	/**

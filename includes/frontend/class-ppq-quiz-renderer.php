@@ -354,7 +354,7 @@ class PressPrimer_Quiz_Quiz_Renderer {
 		ob_start();
 
 		?>
-		<div class="ppq-quiz-landing <?php echo esc_attr( $theme_class ); ?> <?php echo esc_attr( $density_class ); ?>" data-quiz-id="<?php echo esc_attr( $quiz->id ); ?>" data-density="<?php echo esc_attr( $density ); ?>">
+		<div class="ppq-quiz-landing <?php echo esc_attr( $theme_class ); ?> <?php echo esc_attr( $density_class ); ?>" data-quiz-id="<?php echo esc_attr( $quiz->id ); ?>" data-density="<?php echo esc_attr( $density ); ?>" data-context="<?php echo esc_attr( isset( $GLOBALS['pressprimer_quiz_context_token'] ) ? (string) $GLOBALS['pressprimer_quiz_context_token'] : '' ); ?>">
 
 			<?php if ( $quiz->featured_image_id ) : ?>
 				<div class="ppq-quiz-header-image">

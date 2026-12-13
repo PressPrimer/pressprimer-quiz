@@ -93,7 +93,9 @@
 					nonce: pressprimerQuiz.nonce,
 					quiz_id: quizId,
 					guest_email: guestEmail,
-					guest_consent: guestConsent
+					guest_consent: guestConsent,
+					// The LMS lesson or course the quiz sits in (signed by the server).
+					context: $button.closest('.ppq-quiz-landing').attr('data-context') || ''
 				},
 				success: (response) => {
 					if (response.success && response.data.attempt_id) {

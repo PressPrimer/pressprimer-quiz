@@ -329,20 +329,34 @@ const QuestionEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved
 		setQuestionType(type);
 		dirty.markDirty();
 
-		// If switching to TF, adjust answers
-		if (type === 'tf' && answers.length > 2) {
-			setAnswers(answers.slice(0, 2));
+		let next = answers;
+
+		// True/False: two answers, and empty ones read "True" and "False" (a
+		// new row each, so its editor opens with the text).
+		if (type === 'tf') {
+			const labels = [__('True', 'pressprimer-quiz'), __('False', 'pressprimer-quiz')];
+			const stamp = Date.now();
+
+			next = answers.slice(0, 2);
+			while (next.length < 2) {
+				next.push({ id: `a${stamp}n${next.length}`, text: '', isCorrect: false, feedback: '', order: next.length + 1 });
+			}
+			next = next.map((a, idx) => (hasText(a.text) ? a : { ...a, id: `a${stamp}t${idx}`, text: labels[idx] }));
 		}
 
 		// Reset correct answers to single selection for MC/TF
 		if (type === 'mc' || type === 'tf') {
-			const firstCorrect = answers.findIndex(a => a.isCorrect);
+			const firstCorrect = next.findIndex(a => a.isCorrect);
 			if (firstCorrect !== -1) {
-				setAnswers(answers.map((a, idx) => ({
+				next = next.map((a, idx) => ({
 					...a,
 					isCorrect: idx === firstCorrect
-				})));
+				}));
 			}
+		}
+
+		if (next !== answers) {
+			setAnswers(next);
 		}
 	};
 

@@ -154,7 +154,7 @@ class PressPrimer_Quiz_LearnPress {
 						placeholder="<?php esc_attr_e( 'Click to browse or type to search...', 'pressprimer-quiz' ); ?>"
 						value="<?php echo esc_attr( $quiz_display ); ?>"
 						autocomplete="off"
-						style="width: 100%; max-width: 400px; <?php echo $quiz_id ? 'background: #f0f6fc; cursor: default;' : ''; ?>"
+						style="width: 100%; max-width: 400px;"
 						<?php echo $quiz_id ? 'readonly' : ''; ?>
 					/>
 					<input
@@ -165,7 +165,7 @@ class PressPrimer_Quiz_LearnPress {
 					/>
 					<div id="ppq_quiz_results" class="ppq-quiz-results" style="display: none; position: absolute; top: 100%; left: 0; right: 30px; background: #fff; border: 1px solid #ddd; border-top: none; max-height: 250px; overflow-y: auto; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"></div>
 					<?php if ( $quiz_id ) : ?>
-						<button type="button" class="ppq-remove-quiz button-link" aria-label="<?php esc_attr_e( 'Remove quiz', 'pressprimer-quiz' ); ?>" title="<?php esc_attr_e( 'Remove quiz', 'pressprimer-quiz' ); ?>" style="color: #d63638; text-decoration: none; padding: 4px; border: none; background: none; cursor: pointer; display: flex; align-items: center;">
+						<button type="button" class="ppq-remove-quiz button-link" aria-label="<?php esc_attr_e( 'Remove quiz', 'pressprimer-quiz' ); ?>" title="<?php esc_attr_e( 'Remove quiz', 'pressprimer-quiz' ); ?>">
 							<span class="dashicons dashicons-no-alt"></span>
 						</button>
 					<?php endif; ?>
@@ -180,149 +180,58 @@ class PressPrimer_Quiz_LearnPress {
 			</div>
 		</div>
 
-		<?php // Inline styles for quiz results dropdown. ?>
-		<style>
-			.ppq-learnpress-settings .ppq-quiz-result-item {
-				padding: 8px 12px;
-				cursor: pointer;
-				border-bottom: 1px solid #f0f0f0;
-			}
-			.ppq-learnpress-settings .ppq-quiz-result-item:hover {
-				background: #f0f0f0;
-			}
-			.ppq-learnpress-settings .ppq-quiz-result-item:last-child {
-				border-bottom: none;
-			}
-			.ppq-learnpress-settings .ppq-remove-quiz:hover {
-				color: #b32d2e;
-			}
-			.ppq-learnpress-settings .ppq-no-results {
-				padding: 12px;
-				color: #666;
-				font-style: italic;
-			}
-			.ppq-learnpress-settings .ppq-quiz-result-item .ppq-quiz-id {
-				color: #666;
-				font-weight: 600;
-				margin-right: 4px;
-			}
-		</style>
-
-		<script>
-		jQuery(document).ready(function($) {
-			var searchTimeout;
-			var $search = $('#ppq_quiz_search');
-			var $results = $('#ppq_quiz_results');
-			var $quizId = $('#ppq_quiz_id');
-			var $removeBtn = $('.ppq-remove-quiz');
-
-			// Format quiz display.
-			function formatQuiz(quiz) {
-				return '<div class="ppq-quiz-result-item" data-id="' + quiz.id + '" data-title="' + $('<div/>').text(quiz.title).html() + '">' +
-					'<span class="ppq-quiz-id">' + quiz.id + '</span> - ' + $('<div/>').text(quiz.title).html() +
-					'</div>';
-			}
-
-			// Load recent quizzes on focus (only if no quiz selected).
-			$search.on('focus', function() {
-				if ($quizId.val()) {
-					return; // Already has a selection.
-				}
-
-				// Load 50 most recent quizzes.
-				$.ajax({
-					url: ajaxurl,
-					type: 'POST',
-					data: {
-						action: 'pressprimer_quiz_search_quizzes_learnpress',
-						nonce: '<?php echo esc_js( wp_create_nonce( 'ppq_learnpress_search' ) ); ?>',
-						recent: 1
-					},
-					success: function(response) {
-						var html = '';
-						if (response.success && response.data.quizzes.length > 0) {
-							response.data.quizzes.forEach(function(quiz) {
-								html += formatQuiz(quiz);
-							});
-						} else {
-							html = '<div class="ppq-no-results"><?php echo esc_js( __( 'No quizzes found', 'pressprimer-quiz' ) ); ?></div>';
-						}
-						$results.html(html).show();
-					}
-				});
-			});
-
-			// Search quizzes on input.
-			$search.on('input', function() {
-				var query = $(this).val();
-
-				clearTimeout(searchTimeout);
-
-				if (query.length < 2) {
-					// Show recent quizzes if input is short.
-					$search.trigger('focus');
-					return;
-				}
-
-				searchTimeout = setTimeout(function() {
-					$.ajax({
-						url: ajaxurl,
-						type: 'POST',
-						data: {
-							action: 'pressprimer_quiz_search_quizzes_learnpress',
-							nonce: '<?php echo esc_js( wp_create_nonce( 'ppq_learnpress_search' ) ); ?>',
-							search: query
-						},
-						success: function(response) {
-							if (response.success && response.data.quizzes.length > 0) {
-								var html = '';
-								response.data.quizzes.forEach(function(quiz) {
-									html += formatQuiz(quiz);
-								});
-								$results.html(html).show();
-							} else {
-								$results.html('<div class="ppq-no-results"><?php echo esc_js( __( 'No quizzes found', 'pressprimer-quiz' ) ); ?></div>').show();
-							}
-						}
-					});
-				}, 300);
-			});
-
-			// Select quiz.
-			$results.on('click', '.ppq-quiz-result-item', function() {
-				var $item = $(this);
-				var id = $item.data('id');
-				var title = $item.data('title');
-				var display = id + ' - ' + title;
-
-				$quizId.val(id);
-				$search.val(display).attr('readonly', true).css({'background': '#f0f6fc', 'cursor': 'default'});
-				$results.hide();
-
-				// Add remove button if not present.
-				if (!$removeBtn.length) {
-					$search.parent().append('<button type="button" class="ppq-remove-quiz button-link" aria-label="<?php echo esc_attr__( 'Remove quiz', 'pressprimer-quiz' ); ?>" title="<?php echo esc_attr__( 'Remove quiz', 'pressprimer-quiz' ); ?>" style="color: #d63638; text-decoration: none; padding: 4px; border: none; background: none; cursor: pointer; display: flex; align-items: center;"><span class="dashicons dashicons-no-alt"></span></button>');
-					$removeBtn = $('.ppq-remove-quiz');
-				}
-			});
-
-			// Remove quiz.
-			$(document).on('click', '.ppq-remove-quiz', function() {
-				$quizId.val('');
-				$search.val('').removeAttr('readonly').css({'background': '', 'cursor': ''});
-				$(this).remove();
-				$removeBtn = $();
-			});
-
-			// Hide results on blur.
-			$(document).on('click', function(e) {
-				if (!$(e.target).closest('.ppq-quiz-selector').length) {
-					$results.hide();
-				}
-			});
-		});
-		</script>
 		<?php
+		$this->enqueue_lesson_settings_assets();
+	}
+
+	/**
+	 * Enqueue the lesson settings' quiz picker (script, styles, strings)
+	 *
+	 * Called while the settings render, as the Tutor LMS meta box does: the
+	 * script prints in the footer and the styles with it.
+	 *
+	 * @since 3.2.0 Replaces the inline style and script tags.
+	 */
+	private function enqueue_lesson_settings_assets() {
+		// The admin styles may not be on LearnPress's lesson screen.
+		wp_enqueue_style(
+			'ppq-admin',
+			PRESSPRIMER_QUIZ_PLUGIN_URL . 'assets/css/admin.css',
+			array(),
+			PRESSPRIMER_QUIZ_VERSION
+		);
+
+		wp_enqueue_script(
+			'ppq-learnpress-editor',
+			PRESSPRIMER_QUIZ_PLUGIN_URL . 'assets/js/learnpress-editor.js',
+			array( 'jquery' ),
+			PRESSPRIMER_QUIZ_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'ppq-learnpress-editor',
+			'pressPrimerQuizLearnPressMetaBox',
+			array(
+				'nonce'   => wp_create_nonce( 'ppq_learnpress_search' ),
+				'strings' => array(
+					'noQuizzesFound' => __( 'No quizzes found', 'pressprimer-quiz' ),
+					'removeQuiz'     => __( 'Remove quiz', 'pressprimer-quiz' ),
+				),
+			)
+		);
+
+		wp_add_inline_style(
+			'ppq-admin',
+			'.ppq-learnpress-settings .ppq-quiz-search[readonly] { background: #f0f6fc; cursor: default; }
+			.ppq-learnpress-settings .ppq-quiz-result-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+			.ppq-learnpress-settings .ppq-quiz-result-item:hover { background: #f0f0f0; }
+			.ppq-learnpress-settings .ppq-quiz-result-item:last-child { border-bottom: none; }
+			.ppq-learnpress-settings .ppq-quiz-result-item .ppq-quiz-id { color: #666; font-weight: 600; margin-right: 4px; }
+			.ppq-learnpress-settings .ppq-no-results { padding: 12px; color: #666; font-style: italic; }
+			.ppq-learnpress-settings .ppq-remove-quiz { color: #d63638; text-decoration: none; padding: 4px; border: none; background: none; cursor: pointer; display: flex; align-items: center; }
+			.ppq-learnpress-settings .ppq-remove-quiz:hover { color: #b32d2e; }'
+		);
 	}
 
 	/**
@@ -532,13 +441,11 @@ class PressPrimer_Quiz_LearnPress {
 			esc_attr( base64_encode( wp_json_encode( $context_data ) ) )
 		);
 
-		// Hide the "lesson content is empty" notice when we have a quiz.
-		echo '<style>.learn-press-message.notice { display: none; }</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe CSS
-
-		// Output with wrapper.
-		echo '<div class="ppq-learnpress-quiz" data-lesson-id="' . esc_attr( $lesson_id ) . '" data-course-id="' . esc_attr( $course_id ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe HTML
+		// Output with wrapper. (enqueue_styles() hides LearnPress's "lesson
+		// content is empty" notice while it's on the page.)
+		echo '<div class="ppq-learnpress-quiz" data-lesson-id="' . esc_attr( $lesson_id ) . '" data-course-id="' . esc_attr( $course_id ) . '">';
 		echo do_shortcode( $quiz_shortcode ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shortcode output
-		echo '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe HTML
+		echo '</div>';
 	}
 
 	/**
@@ -930,7 +837,9 @@ class PressPrimer_Quiz_LearnPress {
 			return;
 		}
 
-		// Add inline styles for LearnPress context.
+		// Add inline styles for LearnPress context. LearnPress's "lesson
+		// content is empty" notice hides while the quiz is on the page (it
+		// isn't for students who aren't enrolled).
 		wp_add_inline_style(
 			'ppq-quiz',
 			'
@@ -938,6 +847,9 @@ class PressPrimer_Quiz_LearnPress {
 				margin-top: 2rem;
 				padding-top: 2rem;
 				border-top: 1px solid #e0e0e0;
+			}
+			body:has(.ppq-learnpress-quiz) .learn-press-message.notice {
+				display: none;
 			}
 		'
 		);

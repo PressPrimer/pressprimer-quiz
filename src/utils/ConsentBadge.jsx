@@ -13,6 +13,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { Tag, Tooltip } from 'antd';
 import { CheckCircleOutlined } from '@ant-design/icons';
+import { formatSiteDateTime } from './siteDates';
 
 /**
  * Format a stored consent datetime for the tooltip, or '' when unavailable.
@@ -20,13 +21,7 @@ import { CheckCircleOutlined } from '@ant-design/icons';
  * @param {string} value Datetime string.
  * @return {string} Localized date-time, or empty string.
  */
-const formatConsentDate = (value) => {
-	if (!value) {
-		return '';
-	}
-	const date = new Date(String(value).replace(' ', 'T'));
-	return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
-};
+const formatConsentDate = (value) => formatSiteDateTime(value, { empty: '' });
 
 const ConsentBadge = ({ consent, consentAt }) => {
 	if (consent === 1 || consent === '1') {

@@ -28,6 +28,7 @@ import {
 	Space,
 } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
+import { formatSiteDateTime } from '../utils/siteDates';
 
 const { Search } = Input;
 
@@ -288,15 +289,7 @@ const QuestionPickerModal = ({ open, onCancel, onAdd, query = {}, hideBankId = 0
 			dataIndex: 'created_at',
 			key: 'created_at',
 			width: 120,
-			render: (date) => {
-				if (!date) return '';
-				const d = new Date(date);
-				return d.toLocaleDateString(undefined, {
-					year: 'numeric',
-					month: 'short',
-					day: 'numeric'
-				});
-			},
+			render: (date) => formatSiteDateTime(date, { time: false, empty: '' }),
 		},
 	];
 

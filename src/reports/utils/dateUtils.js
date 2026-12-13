@@ -5,6 +5,8 @@
  * @since 1.0.0
  */
 
+import { formatSiteDateTime } from '../../utils/siteDates';
+
 /**
  * Today's date on the site's clock (YYYY-MM-DD)
  *
@@ -122,37 +124,16 @@ export const formatDuration = (seconds) => {
 };
 
 /**
- * Format MySQL datetime to localized date string
+ * Format a stored datetime in the site's date (and time) format
+ *
+ * Stored times are site-local (current_time( 'mysql' )); shown on the site's
+ * clock in the formats from Settings → General, not the browser's locale.
+ *
+ * @since 3.2.0 WordPress's formats instead of the browser's locale.
  *
  * @param {string} dateStr MySQL datetime string
  * @param {boolean} includeTime Whether to include time
  * @return {string} Formatted date
  */
-export const formatDate = (dateStr, includeTime = true) => {
-	if (!dateStr) return '-';
-
-	// Normalize MySQL datetime to ISO format.
-	// WordPress stores dates via current_time('mysql') in the site's local
-	// timezone, so we must NOT append 'Z' (which would mark them as UTC and
-	// cause an offset equal to the site's UTC difference).
-	let normalizedDate = dateStr;
-	if (!dateStr.includes('T')) {
-		normalizedDate = dateStr.replace(' ', 'T');
-	}
-
-	const date = new Date(normalizedDate);
-	if (isNaN(date.getTime())) return '-';
-
-	const options = {
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric',
-	};
-
-	if (includeTime) {
-		options.hour = '2-digit';
-		options.minute = '2-digit';
-	}
-
-	return date.toLocaleDateString(undefined, options);
-};
+export const formatDate = (dateStr, includeTime = true) =>
+	formatSiteDateTime(dateStr, { time: includeTime, empty: '-' });

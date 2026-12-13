@@ -13,6 +13,7 @@
 import { useState, useEffect, useCallback, useRef } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
+import { formatSiteDateTime } from '../../utils/siteDates';
 import {
 	Radio,
 	Select,
@@ -41,18 +42,12 @@ const { Title, Paragraph, Text } = Typography;
 const formatNumber = (value) => Number(value || 0).toLocaleString();
 
 /**
- * Format a stored datetime ("Y-m-d H:i:s") as a locale date, or '' if empty.
+ * Format a stored datetime ("Y-m-d H:i:s") in the site's date format, or '' if empty.
  *
  * @param {string} value Datetime string.
  * @return {string} Localized date.
  */
-const formatDate = (value) => {
-	if (!value) {
-		return '';
-	}
-	const date = new Date(String(value).replace(' ', 'T'));
-	return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
-};
+const formatDate = (value) => formatSiteDateTime(value, { time: false, empty: '' });
 
 const DataToolsTab = () => {
 	const [scope, setScope] = useState('user_quiz');

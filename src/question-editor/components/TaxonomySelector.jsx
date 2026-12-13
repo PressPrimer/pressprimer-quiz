@@ -5,7 +5,7 @@
  * @since 1.0.0
  */
 
-import { useState, useEffect } from '@wordpress/element';
+import { useState, useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { Select, Typography, Space, Tooltip, message, Spin } from 'antd';
@@ -22,6 +22,10 @@ const TaxonomySelector = ({ type, value, onChange }) => {
 	const [options, setOptions] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [creating, setCreating] = useState(false);
+	const [search, setSearch] = useState('');
+	// The person arrowed to an option since typing: Enter picks that one
+	// (Ant Design does), not a new term from the typed text.
+	const navigated = useRef(false);
 
 	const isCategory = type === 'category';
 	const icon = isCategory ? <FolderOutlined /> : <TagOutlined />;
@@ -66,6 +70,18 @@ const TaxonomySelector = ({ type, value, onChange }) => {
 	const handleCreate = async (inputValue) => {
 		if (!inputValue || inputValue.trim() === '') return;
 
+		setSearch('');
+
+		// A name that exists already is that term, not a second one.
+		const name = inputValue.trim().toLowerCase();
+		const existing = options.find((option) => String(option.label || '').trim().toLowerCase() === name);
+		if (existing) {
+			if (!(value || []).includes(existing.value)) {
+				onChange([...(value || []), existing.value]);
+			}
+			return;
+		}
+
 		try {
 			setCreating(true);
 
@@ -78,14 +94,17 @@ const TaxonomySelector = ({ type, value, onChange }) => {
 				},
 			});
 
-			// Add to options
+			// Add to options (the server returns the existing term for a
+			// name another tab just created).
 			const newOption = {
 				value: newTerm.id,
 				label: newTerm.name,
 				...newTerm,
 			};
 
-			setOptions([...options, newOption]);
+			if (!options.some((option) => option.value === newTerm.id)) {
+				setOptions([...options, newOption]);
+			}
 
 			// Add to selected values
 			onChange([...(value || []), newTerm.id]);
@@ -124,8 +143,13 @@ const TaxonomySelector = ({ type, value, onChange }) => {
 							: __('Select or create...', 'pressprimer-quiz')
 					}
 					value={value}
-					onChange={onChange}
+					onChange={(next) => {
+						setSearch('');
+						onChange(next);
+					}}
 					options={options}
+					searchValue={search}
+					defaultActiveFirstOption={false}
 					loading={loading}
 					filterOption={(input, option) =>
 						(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
@@ -141,11 +165,17 @@ const TaxonomySelector = ({ type, value, onChange }) => {
 							</div>
 						</>
 					)}
-					onSearch={(value) => {
-						// This allows creation on Enter key
+					onSearch={(text) => {
+						setSearch(text);
+						navigated.current = false;
 					}}
 					onInputKeyDown={(e) => {
-						if (e.key === 'Enter' && e.target.value) {
+						if ('ArrowDown' === e.key || 'ArrowUp' === e.key) {
+							navigated.current = true;
+							return;
+						}
+						// Enter: the typed name, chosen if it exists, else created.
+						if (e.key === 'Enter' && e.target.value && !navigated.current) {
 							e.preventDefault();
 							handleCreate(e.target.value);
 						}

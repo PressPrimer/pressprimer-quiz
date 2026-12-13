@@ -2510,17 +2510,34 @@ class PressPrimer_Quiz_REST_Controller {
 	 * Create taxonomy
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Returns the existing term (200) for a name it already has.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response Response object.
 	 */
 	public function create_taxonomy( $request ) {
-		$data = $request->get_json_params();
+		$data     = $request->get_json_params();
+		$name     = isset( $data['name'] ) ? sanitize_text_field( $data['name'] ) : '';
+		$taxonomy = isset( $data['taxonomy'] ) ? sanitize_key( $data['taxonomy'] ) : '';
+
+		// A name that exists already is that term, not a second one with the
+		// same name (and a "-2" slug).
+		$existing = PressPrimer_Quiz_Category::get_by_slug( sanitize_title( $name ), $taxonomy );
+		if ( $existing && 0 === strcasecmp( trim( $existing->name ), trim( $name ) ) ) {
+			return new WP_REST_Response(
+				[
+					'id'   => $existing->id,
+					'name' => $existing->name,
+					'slug' => $existing->slug,
+				],
+				200
+			);
+		}
 
 		$result = PressPrimer_Quiz_Category::create(
 			[
-				'name'     => sanitize_text_field( $data['name'] ),
-				'taxonomy' => sanitize_key( $data['taxonomy'] ),
+				'name'     => $name,
+				'taxonomy' => $taxonomy,
 			]
 		);
 

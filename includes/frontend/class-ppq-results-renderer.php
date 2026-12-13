@@ -1194,7 +1194,7 @@ class PressPrimer_Quiz_Results_Renderer {
 						}
 						?>
 					</span>
-				<?php elseif ( $item->score_points && ! $item->is_correct ) : ?>
+				<?php elseif ( (float) $item->score_points > 0 && ! $item->is_correct ) : ?>
 					<span class="ppq-review-partial">
 						<?php
 						printf(

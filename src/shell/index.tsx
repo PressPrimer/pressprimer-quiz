@@ -13,6 +13,7 @@ import { render, lazy } from '@wordpress/element';
 import { registerScreen, registerHomeCard } from './registry';
 import { navigate, setNavigationGuard } from './router';
 import ShellApp from './ShellApp';
+import { applyShellWidth } from './width';
 import './style.css';
 import type { BootData, ShellApi } from './types';
 
@@ -54,6 +55,9 @@ function boot(): void {
 	if ( ! container ) {
 		return;
 	}
+
+	// Wide or full width: sized before the app renders into it.
+	applyShellWidth( container );
 
 	const data: BootData = window.PPQShellData || DEFAULT_BOOT;
 	render( <ShellApp boot={ data } />, container );

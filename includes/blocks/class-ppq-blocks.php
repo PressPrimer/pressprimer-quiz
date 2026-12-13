@@ -276,18 +276,19 @@ class PressPrimer_Quiz_Blocks {
 	 * main query's singular content and enforces one instance per page.
 	 *
 	 * @since 3.0.0
+	 * @since 3.2.0 Passes the block's alignment (Wide, Full width) to the shell.
 	 *
-	 * @param array $attributes Block attributes (unused).
+	 * @param array $attributes Block attributes.
 	 * @return string Rendered block HTML, or '' when nothing should render.
 	 */
 	public function render_dashboard_block( $attributes ) {
-		unset( $attributes );
-
 		if ( ! class_exists( 'PressPrimer_Quiz_Shell' ) ) {
 			return '';
 		}
 
-		return PressPrimer_Quiz_Shell::render();
+		$align = isset( $attributes['align'] ) ? sanitize_key( $attributes['align'] ) : '';
+
+		return PressPrimer_Quiz_Shell::render( array(), $align );
 	}
 
 	/**

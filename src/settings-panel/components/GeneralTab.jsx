@@ -366,6 +366,24 @@ const GeneralTab = ({ settings, updateSetting, settingsData = {} }) => {
 					</Form.Item>
 				</div>
 
+				<div className="ppq-settings-field">
+					<Form.Item
+						label={__('Dashboard Width', 'pressprimer-quiz')}
+						help={__('How wide the dashboard is on its page. Wide and Full width let it grow past a narrow theme column, so its sidebar fits. A dashboard block with a width of its own (set in the block toolbar) keeps that width.', 'pressprimer-quiz')}
+					>
+						<Radio.Group
+							value={settings.dashboard_width || 'content'}
+							onChange={(e) => updateSetting('dashboard_width', e.target.value)}
+						>
+							<Space direction="vertical">
+								<Radio value="content">{__("Theme's content width", 'pressprimer-quiz')}</Radio>
+								<Radio value="wide">{__('Wide', 'pressprimer-quiz')}</Radio>
+								<Radio value="full">{__('Full width', 'pressprimer-quiz')}</Radio>
+							</Space>
+						</Radio.Group>
+					</Form.Item>
+				</div>
+
 				{dashboardLinks.view && dashboardLinks.forId === dashboardPageId && (
 					<div className="ppq-settings-field">
 						<Space size="middle">

@@ -4296,6 +4296,7 @@ class PressPrimer_Quiz_REST_Controller {
 		// Designated front-end dashboard page (v3.0) is its own option; expose it
 		// in the same bundle so the General tab can select it like any field.
 		$settings['dashboard_page_id'] = (int) get_option( 'pressprimer_quiz_dashboard_page_id', 0 );
+		$settings['dashboard_width']   = PressPrimer_Quiz_Shell::get_width_setting();
 
 		// Guest marketing-consent settings are standalone options (read on the
 		// quiz-taking path without loading the settings bundle). Expose them
@@ -4556,6 +4557,23 @@ class PressPrimer_Quiz_REST_Controller {
 						'field'  => 'dashboard_page_id',
 						'before' => $old_page,
 						'after'  => $submitted_page,
+					);
+				}
+			}
+		}
+
+		// Dashboard width (3.2): the theme's content width, wide or full.
+		if ( isset( $data['dashboard_width'] ) ) {
+			$submitted_width = sanitize_key( $data['dashboard_width'] );
+
+			if ( in_array( $submitted_width, PressPrimer_Quiz_Shell::WIDTHS, true ) ) {
+				$old_width = PressPrimer_Quiz_Shell::get_width_setting();
+				if ( $old_width !== $submitted_width ) {
+					update_option( PressPrimer_Quiz_Shell::WIDTH_OPTION, $submitted_width );
+					$extra_changes[] = array(
+						'field'  => 'dashboard_width',
+						'before' => $old_width,
+						'after'  => $submitted_width,
 					);
 				}
 			}
@@ -5322,7 +5340,8 @@ class PressPrimer_Quiz_REST_Controller {
 			[
 				'post_title'   => $title,
 				'post_name'    => sanitize_title( $slug ),
-				'post_content' => '<!-- wp:pressprimer-quiz/dashboard /-->',
+				// Wide, so narrow theme columns still fit the sidebar layout.
+				'post_content' => '<!-- wp:pressprimer-quiz/dashboard {"align":"wide"} /-->',
 				'post_status'  => 'publish',
 				'post_type'    => 'page',
 			],

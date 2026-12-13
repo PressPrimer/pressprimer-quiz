@@ -68,6 +68,23 @@ class PressPrimer_Quiz_Shell {
 	const LOCKED_TIERS = array( 'educator', 'school', 'enterprise' );
 
 	/**
+	 * The dashboard width option: the theme's content width (default), wide
+	 * or full width.
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const WIDTH_OPTION = 'pressprimer_quiz_dashboard_width';
+
+	/**
+	 * Dashboard width values.
+	 *
+	 * @since 3.2.0
+	 * @var string[]
+	 */
+	const WIDTHS = array( 'content', 'wide', 'full' );
+
+	/**
 	 * Whether the shell has already rendered on this request.
 	 *
 	 * @since 3.0.0
@@ -96,11 +113,16 @@ class PressPrimer_Quiz_Shell {
 	 * a _doing_it_wrong notice).
 	 *
 	 * @since 3.0.0
+	 * @since 3.2.0 The dashboard width: the block's own alignment, else the
+	 *              Dashboard width setting (shortcode included). The shell
+	 *              script sizes the container against the window.
 	 *
-	 * @param array $atts Optional shortcode/block attributes (unused in 2.2).
+	 * @param array  $atts        Optional shortcode attributes (unused).
+	 * @param string $block_align The dashboard block's alignment ('wide',
+	 *                            'full'), '' for none or the shortcode.
 	 * @return string The mount container HTML, or '' when nothing should render.
 	 */
-	public static function render( $atts = array() ): string {
+	public static function render( $atts = array(), $block_align = '' ): string {
 		unset( $atts );
 
 		if ( ! self::should_render() ) {
@@ -118,7 +140,23 @@ class PressPrimer_Quiz_Shell {
 
 		self::$rendered = true;
 
-		$html  = '<div id="ppq-shell" class="ppq-shell">';
+		// The block's own alignment wins; else the setting.
+		$block_align = in_array( $block_align, array( 'wide', 'full' ), true ) ? $block_align : '';
+		$width       = $block_align ? $block_align : self::get_width_setting();
+		$classes     = array( 'ppq-shell' );
+
+		if ( 'content' !== $width ) {
+			$classes[] = 'ppq-shell--' . $width;
+		}
+
+		// WordPress's alignment class too, so block themes size it before the
+		// script runs.
+		if ( $block_align ) {
+			$classes[] = 'align' . $block_align;
+		}
+
+		$html  = '<div id="ppq-shell" class="' . esc_attr( implode( ' ', $classes ) ) . '"';
+		$html .= 'content' !== $width ? ' data-ppq-width="' . esc_attr( $width ) . '">' : '>';
 		$html .= '<noscript>' . esc_html__( 'The dashboard requires JavaScript to be enabled.', 'pressprimer-quiz' ) . '</noscript>';
 		$html .= '</div>';
 
@@ -135,6 +173,19 @@ class PressPrimer_Quiz_Shell {
 		do_action( 'pressprimer_quiz_shell_rendered', (int) get_the_ID() );
 
 		return $html;
+	}
+
+	/**
+	 * The Dashboard width setting
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string 'content' (the theme's content width), 'wide' or 'full'.
+	 */
+	public static function get_width_setting(): string {
+		$width = (string) get_option( self::WIDTH_OPTION, 'content' );
+
+		return in_array( $width, self::WIDTHS, true ) ? $width : 'content';
 	}
 
 	/**

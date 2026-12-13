@@ -1769,6 +1769,7 @@ Good luck with your studies!',
 		// Front-end dashboard page (v3.0): a standalone option, exposed in the
 		// settings bundle so the General tab preselects it on first render.
 		$settings['dashboard_page_id'] = (int) get_option( 'pressprimer_quiz_dashboard_page_id', 0 );
+		$settings['dashboard_width']   = PressPrimer_Quiz_Shell::get_width_setting();
 
 		// Guest marketing-consent (v3.0): standalone options, exposed so the
 		// General tab shows the current toggle and label on first render. The

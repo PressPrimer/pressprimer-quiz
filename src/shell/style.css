@@ -544,6 +544,74 @@
 	color: #fff;
 }
 
+/* Text fields and tables. Themes style bare fields with attribute selectors
+   that out-rank Ant Design's zero-specificity rules (Astra:
+   input[type="text"] { height: 40px; padding: 12px 16px; font-size: 16px;
+   line-height: 24px; box-shadow: ... }) and give every table a bottom
+   margin. On the dashboard that pushed search text below the middle of its
+   box, made text fields taller than the rest, and opened a gap under sticky
+   table headings. These rules restore Ant Design's own field metrics. They
+   aren't scoped to .ppq-shell, because modals, drawers and dropdowns render
+   outside it; this stylesheet loads only on the dashboard page. */
+
+/* A field Ant Design draws itself: its size's padding and type. */
+body input.ant-input {
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 4px 11px;
+	font-size: 14px;
+	line-height: 1.5714285714285714;
+	color: var(--ppq-text, rgba(0, 0, 0, 0.88));
+	border-radius: var(--ppq-radius-md, 6px);
+	box-shadow: none;
+}
+
+body input.ant-input.ant-input-lg {
+	padding: 7px 11px;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+body input.ant-input.ant-input-sm {
+	padding: 0 7px;
+}
+
+/* A field inside an Ant Design box (search, clear button, date, select,
+   number): the box draws the border, so the field adds nothing. Ant Design
+   sets the padding and the select's height itself. */
+body .ant-input-affix-wrapper > input.ant-input,
+body .ant-picker .ant-picker-input > input,
+body .ant-select .ant-select-selection-search-input,
+body .ant-input-number .ant-input-number-input {
+	min-height: 0;
+	margin: 0;
+	box-shadow: none;
+	border-radius: 0;
+}
+
+body .ant-input-affix-wrapper > input.ant-input,
+body .ant-picker .ant-picker-input > input {
+	height: auto;
+	padding: 0;
+	font-size: inherit;
+	line-height: inherit;
+	color: inherit;
+}
+
+/* Tables: no theme margin or border between a sticky heading and its rows,
+   and no theme column lines (Astra's td, th border) unless the table is a
+   bordered one. */
+body .ant-table-wrapper table {
+	margin: 0;
+	border-width: 0;
+}
+
+body .ant-table-wrapper .ant-table:not(.ant-table-bordered) :is(th, td) {
+	border-inline-start-width: 0;
+	border-inline-end-width: 0;
+}
+
 /* Default-variant anchor buttons: theme link colors would out-rank antd's
    states; restore antd's behavior on the shell tokens (white-label safe). */
 .ppq-shell a.ant-btn.ant-btn-default,

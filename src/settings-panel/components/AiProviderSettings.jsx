@@ -599,7 +599,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 
 				{ /* Only the active provider's key card is shown. */ }
 				<ApiKeyCard
-					key={ active }
+					key={ `key-${ active }` }
 					providerId={ active }
 					label={ activeLabel }
 					ui={ activeUi }
@@ -610,7 +610,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 
 				{ activeStatus.configured && (
 					<ModelSelector
-						key={ active }
+						key={ `models-${ active }` }
 						providerId={ active }
 						label={ activeLabel }
 						models={ activeData.models || [] }

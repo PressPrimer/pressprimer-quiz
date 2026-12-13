@@ -455,17 +455,19 @@ const PremiumSettingsPanel = ({ form, quizData = {}, generationMode = 'fixed', s
 					</Form.Item>
 
 					<Form.Item
+						label={
+							<Space>
+								<span>{__('Require Desktop Browser', 'pressprimer-quiz')}</span>
+								<Tooltip title={__('Block mobile and tablet devices from taking this quiz. Detection is based on user agent strings and may not be 100% accurate.', 'pressprimer-quiz')}>
+									<QuestionCircleOutlined style={{ fontSize: 12, color: '#8c8c8c' }} />
+								</Tooltip>
+							</Space>
+						}
 						name="proctoring_require_desktop"
 						valuePropName="checked"
 						style={{ marginBottom: 0 }}
 					>
-						<Space>
-							<Switch size="small" />
-							<span>{__('Require Desktop Browser', 'pressprimer-quiz')}</span>
-							<Tooltip title={__('Block mobile and tablet devices from taking this quiz. Detection is based on user agent strings and may not be 100% accurate.', 'pressprimer-quiz')}>
-								<QuestionCircleOutlined style={{ fontSize: 12, color: '#8c8c8c' }} />
-							</Tooltip>
-						</Space>
+						<Switch size="small" />
 					</Form.Item>
 					<Text type="secondary" style={{ fontSize: 13, display: 'block', marginTop: 4, marginBottom: 24 }}>
 						{__('Mobile devices have limited proctoring support. Enable this to restrict quizzes to desktop browsers only.', 'pressprimer-quiz')}

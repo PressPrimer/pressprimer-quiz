@@ -315,7 +315,7 @@ class PressPrimer_Quiz_LifterLMS {
 								'html += formatQuiz(quiz);' .
 							'});' .
 						'} else {' .
-							'html = \'<div class="ppq-no-results">\' + strings.noQuizzesFound + \'</div>\';' .
+							'html = \'<div class="ppq-no-results">\' + config.strings.noQuizzesFound + \'</div>\';' .
 						'}' .
 						'$results.html(html).show();' .
 					'}' .

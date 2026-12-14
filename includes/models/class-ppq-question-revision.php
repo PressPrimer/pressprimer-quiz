@@ -350,13 +350,18 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 	 * Validate revision data
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Only blank text is empty: a question or answer reading "0" is valid.
 	 *
 	 * @param array $data Revision data to validate.
 	 * @return true|WP_Error True on success, WP_Error on validation failure.
 	 */
 	protected static function validate_data( array $data ) {
+		// Text counts as empty only when it is blank: "0" is text (empty()
+		// would refuse a question or an answer that reads "0").
+		$raw_stem = isset( $data['stem'] ) && is_scalar( $data['stem'] ) ? (string) $data['stem'] : '';
+
 		// Validate stem
-		if ( empty( $data['stem'] ) ) {
+		if ( '' === $raw_stem ) {
 			return new WP_Error(
 				'ppq_missing_stem',
 				__( 'Question stem is required.', 'pressprimer-quiz' )
@@ -364,7 +369,7 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 		}
 
 		// Validate stem length
-		$stem = wp_strip_all_tags( $data['stem'] );
+		$stem = wp_strip_all_tags( $raw_stem );
 		if ( mb_strlen( $stem ) > 10000 ) {
 			return new WP_Error(
 				'ppq_stem_too_long',
@@ -372,7 +377,7 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 			);
 		}
 
-		if ( empty( trim( $stem ) ) ) {
+		if ( '' === trim( $stem ) ) {
 			return new WP_Error(
 				'ppq_empty_stem',
 				__( 'Question stem cannot be empty or only whitespace.', 'pressprimer-quiz' )
@@ -412,8 +417,10 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 		// Validate each answer
 		$has_correct = false;
 		foreach ( $answers as $answer ) {
-			// Check for required text field
-			if ( empty( $answer['text'] ) || empty( trim( wp_strip_all_tags( $answer['text'] ) ) ) ) {
+			$answer_text = isset( $answer['text'] ) && is_scalar( $answer['text'] ) ? wp_strip_all_tags( (string) $answer['text'] ) : '';
+
+			// Check for required text field (blank, not empty(): "0" is an answer).
+			if ( '' === trim( $answer_text ) ) {
 				return new WP_Error(
 					'ppq_empty_answer',
 					__( 'Each answer option must have non-empty text.', 'pressprimer-quiz' )
@@ -424,7 +431,7 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 			// HTML would mean an embedded <img> tag (added in v2.3) ate the
 			// budget; wp_strip_all_tags reduces the value to what the student
 			// actually sees.
-			if ( mb_strlen( wp_strip_all_tags( $answer['text'] ) ) > 2000 ) {
+			if ( mb_strlen( $answer_text ) > 2000 ) {
 				return new WP_Error(
 					'ppq_answer_too_long',
 					__( 'Answer text cannot exceed 2,000 characters.', 'pressprimer-quiz' )

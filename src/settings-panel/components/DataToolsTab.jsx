@@ -11,8 +11,9 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
+import { formatSiteDateTime } from '../../utils/siteDates';
 import {
 	Radio,
 	Select,
@@ -41,18 +42,12 @@ const { Title, Paragraph, Text } = Typography;
 const formatNumber = (value) => Number(value || 0).toLocaleString();
 
 /**
- * Format a stored datetime ("Y-m-d H:i:s") as a locale date, or '' if empty.
+ * Format a stored datetime ("Y-m-d H:i:s") in the site's date format, or '' if empty.
  *
  * @param {string} value Datetime string.
  * @return {string} Localized date.
  */
-const formatDate = (value) => {
-	if (!value) {
-		return '';
-	}
-	const date = new Date(String(value).replace(' ', 'T'));
-	return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
-};
+const formatDate = (value) => formatSiteDateTime(value, { time: false, empty: '' });
 
 const DataToolsTab = () => {
 	const [scope, setScope] = useState('user_quiz');
@@ -341,10 +336,18 @@ const DataToolsTab = () => {
 			key: 'deleted',
 			render: (_, row) =>
 				sprintf(
-					/* translators: 1: attempt count, 2: answer-record count. */
-					__('%1$s attempts, %2$s records', 'pressprimer-quiz'),
-					formatNumber(row.attempts),
-					formatNumber(row.items)
+					/* translators: 1: attempt count, e.g. "3 attempts", 2: answer-record count, e.g. "12 records". */
+					__('%1$s, %2$s', 'pressprimer-quiz'),
+					sprintf(
+						/* translators: %s: attempt count. */
+						_n('%s attempt', '%s attempts', Number(row.attempts), 'pressprimer-quiz'),
+						formatNumber(row.attempts)
+					),
+					sprintf(
+						/* translators: %s: answer-record count. */
+						_n('%s record', '%s records', Number(row.items), 'pressprimer-quiz'),
+						formatNumber(row.items)
+					)
 				),
 		},
 	];
@@ -443,8 +446,10 @@ const DataToolsTab = () => {
 							<Paragraph>
 								{sprintf(
 									/* translators: 1: total attempts, 2: completed, 3: in progress. */
-									__(
+									_n(
+										'Will delete %1$s attempt (%2$s completed, %3$s in progress).',
 										'Will delete %1$s attempts (%2$s completed, %3$s in progress).',
+										Number(preview.attempts_total),
 										'pressprimer-quiz'
 									),
 									formatNumber(preview.attempts_total),
@@ -461,13 +466,13 @@ const DataToolsTab = () => {
 							<Paragraph>
 								{sprintf(
 									/* translators: %s: answer-record (attempt item) count. */
-									__('%s answer records.', 'pressprimer-quiz'),
+									_n('%s answer record.', '%s answer records.', Number(preview.items_total), 'pressprimer-quiz'),
 									formatNumber(preview.items_total)
 								)}
 								{preview.guest_attempts > 0 &&
 									` ${sprintf(
 										/* translators: %s: guest attempt count. */
-										__('Includes %s guest attempts.', 'pressprimer-quiz'),
+										_n('Includes %s guest attempt.', 'Includes %s guest attempts.', Number(preview.guest_attempts), 'pressprimer-quiz'),
 										formatNumber(preview.guest_attempts)
 									)}`}
 							</Paragraph>
@@ -532,7 +537,7 @@ const DataToolsTab = () => {
 								>
 									{sprintf(
 										/* translators: 1: attempt count, 2: scope label. */
-										__('Delete %1$s attempts for "%2$s"', 'pressprimer-quiz'),
+										_n('Delete %1$s attempt for "%2$s"', 'Delete %1$s attempts for "%2$s"', Number(preview.attempts_total), 'pressprimer-quiz'),
 										formatNumber(preview.attempts_total),
 										scopeLabel()
 									)}
@@ -552,7 +557,7 @@ const DataToolsTab = () => {
 					<Text type="secondary">
 						{sprintf(
 							/* translators: 1: deleted so far, 2: total. */
-							__('Deleted %1$s of %2$s attempts…', 'pressprimer-quiz'),
+							_n('Deleted %1$s of %2$s attempt…', 'Deleted %1$s of %2$s attempts…', Number(progress.total), 'pressprimer-quiz'),
 							formatNumber(progress.deleted),
 							formatNumber(progress.total)
 						)}
@@ -567,10 +572,18 @@ const DataToolsTab = () => {
 						showIcon
 						message={__('Reset complete', 'pressprimer-quiz')}
 						description={sprintf(
-							/* translators: 1: attempt count, 2: answer-record count. */
-							__('Deleted %1$s attempts and %2$s answer records.', 'pressprimer-quiz'),
-							formatNumber(completed.attempts),
-							formatNumber(completed.items)
+							/* translators: 1: attempt count, e.g. "3 attempts", 2: answer-record count, e.g. "12 answer records". */
+							__('Deleted %1$s and %2$s.', 'pressprimer-quiz'),
+							sprintf(
+								/* translators: %s: attempt count. */
+								_n('%s attempt', '%s attempts', Number(completed.attempts), 'pressprimer-quiz'),
+								formatNumber(completed.attempts)
+							),
+							sprintf(
+								/* translators: %s: answer-record count. */
+								_n('%s answer record', '%s answer records', Number(completed.items), 'pressprimer-quiz'),
+								formatNumber(completed.items)
+							)
 						)}
 					/>
 				</div>

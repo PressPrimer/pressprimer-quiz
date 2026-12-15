@@ -1239,26 +1239,20 @@ Good luck with your studies!',
 	}
 
 	/**
-	 * Get user usage data
+	 * Get the AI usage data for the Settings meter
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 The site-wide count for the current clock hour.
 	 *
-	 * @param int $user_id User ID.
-	 * @return array|false Usage data or false if no data.
+	 * @param int $user_id User ID (unused: the cap is site-wide).
+	 * @return array Usage data.
 	 */
 	private function get_user_usage_data( $user_id ) {
-		$key           = 'pressprimer_quiz_ai_requests_' . $user_id;
-		$requests      = (int) get_transient( $key );
-		$rate_limit    = PressPrimer_Quiz_AI_Service::RATE_LIMIT_PER_HOUR;
-		$remaining     = max( 0, $rate_limit - $requests );
-		$usage_percent = ( $requests / $rate_limit ) * 100;
+		unset( $user_id );
 
-		return [
-			'requests_this_hour' => $requests,
-			'requests_remaining' => $remaining,
-			'rate_limit'         => $rate_limit,
-			'usage_percent'      => min( 100, $usage_percent ),
-		];
+		// The site-wide hourly counter the cap itself reads (3.2: before, this
+		// read a per-user key nothing wrote, so it always showed 0).
+		return PressPrimer_Quiz_AI_Service::get_hourly_usage();
 	}
 
 	/**
@@ -1661,7 +1655,8 @@ Good luck with your studies!',
 		wp_enqueue_script(
 			'ppq-settings-panel',
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/settings-panel.js',
-			$asset['dependencies'],
+			// ppq-admin first: it prints pressprimerQuizAdmin (adminUrl).
+			array_merge( $asset['dependencies'], [ 'ppq-admin' ] ),
 			$asset['version'],
 			true
 		);
@@ -1684,16 +1679,6 @@ Good luck with your studies!',
 			'pressprimerQuizSettingsData',
 			$settings_data
 		);
-
-		// Also pass admin URL
-		wp_localize_script(
-			'ppq-settings-panel',
-			'pressprimerQuizAdmin',
-			[
-				'adminUrl' => admin_url(),
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
-			]
-		);
 	}
 
 	/**
@@ -1706,9 +1691,11 @@ Good luck with your studies!',
 	private function get_settings_data_for_react() {
 		global $wpdb;
 
+		// $key_status is OpenAI's own key, not the active provider's: the
+		// per-provider block below reuses it for OpenAI's entry.
 		$user_id    = get_current_user_id();
 		$settings   = get_option( self::OPTION_NAME, [] );
-		$key_status = PressPrimer_Quiz_AI_Service::get_api_key_status( $user_id );
+		$key_status = PressPrimer_Quiz_AI_Service::get_api_key_status( 'openai' );
 		$model_pref = PressPrimer_Quiz_AI_Service::get_model_preference( $user_id );
 		$usage_data = $this->get_user_usage_data( $user_id );
 
@@ -1782,6 +1769,7 @@ Good luck with your studies!',
 		// Front-end dashboard page (v3.0): a standalone option, exposed in the
 		// settings bundle so the General tab preselects it on first render.
 		$settings['dashboard_page_id'] = (int) get_option( 'pressprimer_quiz_dashboard_page_id', 0 );
+		$settings['dashboard_width']   = PressPrimer_Quiz_Shell::get_width_setting();
 
 		// Guest marketing-consent (v3.0): standalone options, exposed so the
 		// General tab shows the current toggle and label on first render. The
@@ -1862,6 +1850,9 @@ Good luck with your studies!',
 			'settingsMascot'   => $settings_mascot,
 			'settings'         => $settings,
 			'privacyPolicyUrl' => get_privacy_policy_url(),
+			// Whether white-label branding is on (Enterprise), for copy that
+			// names PressPrimer.
+			'whiteLabel'       => function_exists( 'pressprimer_quiz_white_label_active' ) && pressprimer_quiz_white_label_active(),
 			'settingsTabs'     => $settings_tabs,
 			'apiKeyStatus'     => $key_status,
 			'apiModels'        => $available_models,
@@ -1942,6 +1933,38 @@ Good luck with your studies!',
 				],
 			],
 		];
+
+		// Upsell touchpoints (feature 012), and the link that replaces the
+		// guest-consent one once Educator is active.
+		$data['touchpoints'] = PressPrimer_Quiz_Premium_Catalog::touchpoints_for_surface( 'settings' );
+		$data['contactsUrl'] = PressPrimer_Quiz_Premium_Catalog::tier_active( 'educator' ) && current_user_can( 'pressprimer_quiz_educator_manage_own_groups' )
+			? admin_url( 'admin.php?page=pressprimer-quiz-educator-contacts' )
+			: '';
+
+		// The Status tab's help line: the support forum for free-plugin
+		// questions, the contact page for add-on owners. None under white-label.
+		$data['supportLinks'] = pressprimer_quiz_white_label_active()
+			? null
+			: [
+				'forum'   => PressPrimer_Quiz_Admin::SUPPORT_FORUM_URL,
+				'contact' => PressPrimer_Quiz_Admin::CONTACT_URL,
+			];
+
+		// The Email tab's results template help: tokens add-ons supply.
+		$data['resultsEmailTokenHelp'] = array_map(
+			static function ( $item ) {
+				return [
+					'token'       => $item['token'],
+					'description' => $item['description'],
+				];
+			},
+			PressPrimer_Quiz_Email_Service::get_results_token_help()
+		);
+
+		// The General tab's Setup tour section: tour users only (feature 9 FR-008.4).
+		$data['setupTourUrl'] = class_exists( 'PressPrimer_Quiz_Onboarding' ) && PressPrimer_Quiz_Onboarding::user_can_use_tour()
+			? PressPrimer_Quiz_Onboarding::get_relaunch_url()
+			: '';
 
 		/**
 		 * Filter the settings data passed to the React settings panel.

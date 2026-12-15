@@ -33,6 +33,7 @@ import {
 	KeyOutlined,
 	RocketOutlined,
 	TrophyOutlined,
+	LineChartOutlined,
 } from '@ant-design/icons';
 
 import GeneralTab from './GeneralTab';
@@ -57,6 +58,7 @@ const ADDON_ICONS = {
 	license: <KeyOutlined />,
 	sr: <RocketOutlined />,
 	mastery: <TrophyOutlined />,
+	'score-scales': <LineChartOutlined />,
 	default: <SettingOutlined />,
 };
 
@@ -312,6 +314,8 @@ const SettingsPage = ({ settingsData = {} }) => {
 						<button
 							key={tab.id}
 							type="button"
+							// The setup tour points at Integrations.
+							data-tab={tab.id}
 							className={`ppq-settings-tab ${activeTab === tab.id ? 'ppq-settings-tab--active' : ''}`}
 							onClick={() => setActiveTab(tab.id)}
 						>

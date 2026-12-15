@@ -18,6 +18,7 @@ import {
 	Space,
 } from 'antd';
 import { SendOutlined, PictureOutlined, DeleteOutlined } from '@ant-design/icons';
+import UpsellPrompt from '../../shared/components/UpsellPrompt';
 
 const { Title, Paragraph, Text } = Typography;
 const { TextArea } = Input;
@@ -517,6 +518,14 @@ The {site_name} Team`;
 							token="{answers_summary}"
 							description={__("Per-question recap of the student's answers; honors the quiz's review display settings", 'pressprimer-quiz')}
 						/>
+						{/* Tokens add-ons supply (pressprimer_quiz_results_email_token_help). */}
+						{(settingsData.resultsEmailTokenHelp || []).map((item) => (
+							<TokenItem
+								key={item.token}
+								token={item.token}
+								description={item.description}
+							/>
+						))}
 					</div>
 				</div>
 
@@ -550,6 +559,13 @@ The {site_name} Team`;
 					</Form.Item>
 				</div>
 			</div>
+
+			{/* Touchpoint (feature 012): where Educator's reminder section
+			    appears once Educator is active. */}
+			<UpsellPrompt
+				touchpoint={settingsData.touchpoints?.['email-assignment-reminders']}
+				style={{ marginBottom: 32 }}
+			/>
 
 			{/* Assignment Reminder Email Template Section - Educator Addon */}
 			{settingsData.educatorActive && (
@@ -760,6 +776,12 @@ The {site_name} Team`;
 					</div>
 				</div>
 			)}
+			{/* Touchpoint (feature 012): where School's review reminder
+			    section appears once School is active. */}
+			<UpsellPrompt
+				touchpoint={settingsData.touchpoints?.['email-review-reminders']}
+				style={{ marginBottom: 32 }}
+			/>
 			{/* Spaced Repetition Review Reminder Email Template Section - School Addon */}
 			{settingsData.schoolActive && (
 				<div className="ppq-settings-section">

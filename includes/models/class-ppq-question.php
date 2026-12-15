@@ -25,6 +25,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 
 	/**
+	 * Post meta that marks an image the plugin uploaded, with the uploader's
+	 * user ID. Only these attachments can become owned by a question, and
+	 * only these are deleted with their last owning question.
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const UPLOADED_BY_META = '_pressprimer_quiz_uploaded_by';
+
+	/**
 	 * Question UUID
 	 *
 	 * @since 1.0.0
@@ -169,6 +179,17 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Get the timestamp columns, written in local time
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] Column names.
+	 */
+	protected static function get_timestamp_columns() {
+		return [ 'created_at', 'updated_at' ];
+	}
+
+	/**
 	 * Get question by UUID
 	 *
 	 * @since 1.0.0
@@ -223,6 +244,12 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 			$data['status'] = 'published';
 		}
 
+		// Where the question came from, for listeners such as audit logs. Not
+		// stored: the parent create keeps only fillable fields.
+		if ( empty( $data['source'] ) || ! in_array( $data['source'], [ 'editor', 'ai', 'import', 'duplicate' ], true ) ) {
+			$data['source'] = 'editor';
+		}
+
 		// Call parent create
 		$question_id = parent::create( $data );
 
@@ -232,6 +259,7 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 			 * Fires after a question is created.
 			 *
 			 * @since 2.0.0
+			 * @since 3.2.0 $data carries 'source': 'editor', 'ai', 'import' or 'duplicate'.
 			 *
 			 * @param int   $question_id The question ID.
 			 * @param array $data        The question data.
@@ -478,6 +506,28 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 			global $wpdb;
 
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables; intentional cascade on delete.
+			// Read what the cascade removes, for the hook below.
+			$removed = [
+				'bank_ids' => array_map(
+					'absint',
+					$wpdb->get_col(
+						$wpdb->prepare(
+							"SELECT DISTINCT bank_id FROM {$wpdb->prefix}ppq_bank_questions WHERE question_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix.
+							$this->id
+						)
+					)
+				),
+				'quiz_ids' => array_map(
+					'absint',
+					$wpdb->get_col(
+						$wpdb->prepare(
+							"SELECT DISTINCT quiz_id FROM {$wpdb->prefix}ppq_quiz_items WHERE question_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix.
+							$this->id
+						)
+					)
+				),
+			];
+
 			$wpdb->delete(
 				$wpdb->prefix . 'ppq_quiz_items',
 				[ 'question_id' => $this->id ],
@@ -494,13 +544,397 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 			 * Fires after a question is soft-deleted.
 			 *
 			 * @since 2.0.0
+			 * @since 3.2.0 Added $removed.
 			 *
 			 * @param PressPrimer_Quiz_Question $question The question instance.
+			 * @param array                     $removed  What the delete removed the question from:
+			 *                                            'bank_ids' and 'quiz_ids' (int[]).
 			 */
-			do_action( 'pressprimer_quiz_question_deleted', $this );
+			do_action( 'pressprimer_quiz_question_deleted', $this, $removed );
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Create a question with its content in one step
+	 *
+	 * The create path the REST question route and the AI save share: checks
+	 * the content (validate_content()), then, in one transaction, creates the
+	 * question and its first revision, registers image ownership, sets
+	 * categories and tags and adds it to banks; then clears the dashboard
+	 * cache. Fields arrive sanitized, and the caller has already checked that
+	 * the user may save into the banks.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param array $fields {
+	 *     @type string $type               'mc', 'ma' or 'tf'.
+	 *     @type string $difficulty_author  Difficulty ('' for none).
+	 *     @type int    $expected_seconds   Expected time.
+	 *     @type float  $max_points         Points.
+	 *     @type string $status             'published' or 'draft'.
+	 *     @type int    $author_id          Author (default: the current user).
+	 *     @type string $source             'editor', 'ai', 'import' or 'duplicate' (for pressprimer_quiz_question_created).
+	 *     @type string $stem               Stem HTML.
+	 *     @type array  $answers            Answers as stored: text, is_correct, feedback (and id, order).
+	 *     @type string $feedback_correct   Feedback HTML.
+	 *     @type string $feedback_incorrect Feedback HTML.
+	 *     @type int[]  $category_ids       Category IDs.
+	 *     @type int[]  $tag_ids            Tag IDs.
+	 *     @type int[]  $bank_ids           Banks to add it to.
+	 * }
+	 * @param array $args {
+	 *     @type string   $revision_source For pressprimer_quiz_question_revision_created ('rest', 'ai', 'addon').
+	 *     @type callable $before_commit   Called with the question before the transaction commits.
+	 * }
+	 * @return PressPrimer_Quiz_Question|WP_Error The question; a content error has status 400 in its data, a failed write 500.
+	 */
+	public static function create_with_content( array $fields, array $args = [] ) {
+		global $wpdb;
+
+		$fields = wp_parse_args(
+			$fields,
+			[
+				'type'               => 'mc',
+				'difficulty_author'  => '',
+				'expected_seconds'   => 0,
+				'max_points'         => 1,
+				'status'             => 'published',
+				'author_id'          => get_current_user_id(),
+				'source'             => 'editor',
+				'stem'               => '',
+				'answers'            => [],
+				'feedback_correct'   => '',
+				'feedback_incorrect' => '',
+				'category_ids'       => [],
+				'tag_ids'            => [],
+				'bank_ids'           => [],
+			]
+		);
+		$args   = wp_parse_args(
+			$args,
+			[
+				'revision_source' => 'rest',
+				'before_commit'   => null,
+			]
+		);
+
+		$answers = array_values( (array) $fields['answers'] );
+
+		$valid = self::validate_content( $fields['stem'], $answers, $fields['type'] );
+		if ( is_wp_error( $valid ) ) {
+			$valid->add_data( [ 'status' => 400 ] );
+			return $valid;
+		}
+
+		$wpdb->query( 'START TRANSACTION' );
+
+		try {
+			$question_id = self::create(
+				[
+					'uuid'              => wp_generate_uuid4(),
+					'type'              => $fields['type'],
+					'difficulty_author' => $fields['difficulty_author'],
+					'expected_seconds'  => absint( $fields['expected_seconds'] ),
+					'max_points'        => floatval( $fields['max_points'] ),
+					'author_id'         => absint( $fields['author_id'] ),
+					'status'            => $fields['status'],
+					'source'            => $fields['source'],
+				]
+			);
+
+			if ( is_wp_error( $question_id ) ) {
+				throw new Exception( $question_id->get_error_message() );
+			}
+
+			$question = self::get( $question_id );
+
+			if ( ! $question ) {
+				throw new Exception( __( 'Failed to load created question.', 'pressprimer-quiz' ) );
+			}
+
+			$revision                     = new PressPrimer_Quiz_Question_Revision();
+			$revision->question_id        = $question->id;
+			$revision->version            = 1;
+			$revision->stem               = $fields['stem'];
+			$revision->answers_json       = wp_json_encode( $answers );
+			$revision->settings_json      = wp_json_encode( [] );
+			$revision->feedback_correct   = $fields['feedback_correct'];
+			$revision->feedback_incorrect = $fields['feedback_incorrect'];
+			$revision->content_hash       = PressPrimer_Quiz_Question_Revision::generate_hash( $revision->stem, $answers );
+			$revision->created_by         = absint( $fields['author_id'] );
+
+			$result = $revision->save();
+
+			if ( is_wp_error( $result ) ) {
+				throw new Exception( $result->get_error_message() );
+			}
+
+			$question->current_revision_id = $revision->id;
+			$question->save();
+			PressPrimer_Quiz_Question_Revision::fire_created( $question->id, $revision->id, $args['revision_source'] );
+
+			// Images the content uses (data-ppq-attachment-id), by FR-010's rules.
+			$ownership_html = implode(
+				"\n",
+				array_merge(
+					[ $revision->stem ],
+					array_map(
+						static function ( $answer ) {
+							return isset( $answer['text'] ) ? (string) $answer['text'] : '';
+						},
+						$answers
+					),
+					[ $revision->feedback_correct, $revision->feedback_incorrect ]
+				)
+			);
+			self::register_image_ownership( $question->id, $ownership_html );
+
+			if ( ! empty( $fields['category_ids'] ) ) {
+				$question->set_categories( array_map( 'absint', (array) $fields['category_ids'] ) );
+			}
+
+			if ( ! empty( $fields['tag_ids'] ) ) {
+				$question->set_tags( array_map( 'absint', (array) $fields['tag_ids'] ) );
+			}
+
+			foreach ( array_unique( array_map( 'absint', (array) $fields['bank_ids'] ) ) as $bank_id ) {
+				$bank = PressPrimer_Quiz_Bank::get( $bank_id );
+				if ( $bank ) {
+					$bank->add_question( $question->id );
+				}
+			}
+
+			if ( is_callable( $args['before_commit'] ) ) {
+				call_user_func( $args['before_commit'], $question );
+			}
+
+			$wpdb->query( 'COMMIT' );
+		} catch ( Exception $e ) {
+			$wpdb->query( 'ROLLBACK' );
+			return new WP_Error( 'create_failed', $e->getMessage(), [ 'status' => 500 ] );
+		}
+
+		// Fresh counts on the dashboard.
+		if ( class_exists( 'PressPrimer_Quiz_Statistics_Service' ) ) {
+			PressPrimer_Quiz_Statistics_Service::clear_dashboard_cache();
+		}
+
+		return $question;
+	}
+
+	/**
+	 * Duplicate question
+	 *
+	 * Copies the current revision (the stem marked "Copy of", new answer IDs),
+	 * the categories, tags and image co-ownership into a new draft question
+	 * the user authors. Bank memberships are copied only for banks the user
+	 * owns, since questions are saved only into owned banks. All or nothing:
+	 * a failed copy leaves no rows behind.
+	 *
+	 * @since 3.2.0 Moved here from the wp-admin duplicate handler.
+	 *
+	 * @param int $user_id User making the copy; 0 for the current user.
+	 * @return PressPrimer_Quiz_Question|WP_Error The new question, or an error.
+	 */
+	public function duplicate( $user_id = 0 ) {
+		global $wpdb;
+
+		$user_id = absint( $user_id );
+		if ( ! $user_id ) {
+			$user_id = get_current_user_id();
+		}
+
+		if ( empty( $this->id ) || $this->is_deleted() ) {
+			return new WP_Error( 'ppq_question_not_found', __( 'Question not found.', 'pressprimer-quiz' ) );
+		}
+
+		$revision = $this->get_current_revision();
+
+		if ( ! $revision ) {
+			return new WP_Error( 'ppq_revision_not_found', __( 'Question revision not found.', 'pressprimer-quiz' ) );
+		}
+
+		// The copy joins the source's banks that the user owns.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Membership read before a write.
+		$bank_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT bank_id FROM {$wpdb->prefix}ppq_bank_questions WHERE question_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix.
+				$this->id
+			)
+		);
+		$bank_ids = array_map( 'absint', $bank_ids );
+		$bank_ids = array_values( array_diff( $bank_ids, PressPrimer_Quiz_Question_Access_Service::get_unowned_bank_ids( $bank_ids, $user_id ) ) );
+
+		$wpdb->query( 'START TRANSACTION' );
+
+		try {
+			$new_question_id = self::create(
+				[
+					'uuid'              => wp_generate_uuid4(),
+					'type'              => $this->type,
+					'difficulty_author' => $this->difficulty_author,
+					'expected_seconds'  => $this->expected_seconds,
+					'max_points'        => $this->max_points,
+					'author_id'         => $user_id,
+					'status'            => 'draft',
+					'source'            => 'duplicate',
+				]
+			);
+
+			if ( is_wp_error( $new_question_id ) ) {
+				throw new Exception( $new_question_id->get_error_message() );
+			}
+
+			$new_question = self::get( $new_question_id );
+
+			if ( ! $new_question ) {
+				throw new Exception( __( 'Failed to load duplicated question.', 'pressprimer-quiz' ) );
+			}
+
+			// New answer IDs, unique within the question.
+			$new_answers = [];
+			$used_ids    = [];
+			foreach ( $revision->get_answers() as $answer ) {
+				do {
+					$answer_id = 'a' . wp_rand( 1000, 9999 );
+				} while ( isset( $used_ids[ $answer_id ] ) );
+
+				$used_ids[ $answer_id ] = true;
+				$answer['id']           = $answer_id;
+				$new_answers[]          = $answer;
+			}
+
+			// Prepend "Copy of" to the stem to mark the duplicate, once.
+			$duplicated_stem = $revision->stem;
+			$plain_stem      = wp_strip_all_tags( $duplicated_stem );
+			if ( 0 !== strpos( $plain_stem, 'Copy of ' ) && 0 !== strpos( $plain_stem, 'Copy of: ' ) ) {
+				if ( $plain_stem === $duplicated_stem ) {
+					$duplicated_stem = 'Copy of ' . $duplicated_stem;
+				} else {
+					// HTML stem: add a paragraph at the start. The space keeps
+					// it apart from the stem in plain text ("Copy of: Which…").
+					$duplicated_stem = '<p><strong>Copy of:</strong></p> ' . $duplicated_stem;
+				}
+			}
+
+			$new_revision                     = new PressPrimer_Quiz_Question_Revision();
+			$new_revision->question_id        = $new_question->id;
+			$new_revision->version            = 1;
+			$new_revision->stem               = $duplicated_stem;
+			$new_revision->answers_json       = wp_json_encode( $new_answers );
+			$new_revision->settings_json      = $revision->settings_json;
+			$new_revision->feedback_correct   = $revision->feedback_correct;
+			$new_revision->feedback_incorrect = $revision->feedback_incorrect;
+			$new_revision->content_hash       = PressPrimer_Quiz_Question_Revision::generate_hash( $new_revision->stem, $new_answers );
+			$new_revision->created_by         = $user_id;
+
+			$result = $new_revision->save();
+
+			if ( is_wp_error( $result ) ) {
+				throw new Exception( $result->get_error_message() );
+			}
+
+			$new_question->current_revision_id = $new_revision->id;
+			$result                            = $new_question->save();
+
+			if ( is_wp_error( $result ) ) {
+				throw new Exception( $result->get_error_message() );
+			}
+
+			// The copy co-owns the source's uploaded images (each <img> from
+			// the v2.3 upload modal carries data-ppq-attachment-id), so
+			// deleting either question leaves the shared file for the other.
+			$ownership_html = (string) $new_revision->stem;
+			foreach ( $new_answers as $new_answer ) {
+				if ( ! empty( $new_answer['text'] ) ) {
+					$ownership_html .= ' ' . $new_answer['text'];
+				}
+				if ( ! empty( $new_answer['feedback'] ) ) {
+					$ownership_html .= ' ' . $new_answer['feedback'];
+				}
+			}
+			if ( ! empty( $new_revision->feedback_correct ) ) {
+				$ownership_html .= ' ' . $new_revision->feedback_correct;
+			}
+			if ( ! empty( $new_revision->feedback_incorrect ) ) {
+				$ownership_html .= ' ' . $new_revision->feedback_incorrect;
+			}
+			self::register_image_ownership( $new_question->id, $ownership_html, $this->id );
+
+			$category_ids = wp_list_pluck( $this->get_categories(), 'id' );
+			if ( ! empty( $category_ids ) ) {
+				$new_question->set_categories( $category_ids );
+			}
+
+			$tag_ids = wp_list_pluck( $this->get_tags(), 'id' );
+			if ( ! empty( $tag_ids ) ) {
+				$new_question->set_tags( $tag_ids );
+			}
+
+			foreach ( $bank_ids as $bank_id ) {
+				$bank = PressPrimer_Quiz_Bank::get( $bank_id );
+				if ( $bank ) {
+					$result = $bank->add_question( $new_question->id, $user_id );
+
+					if ( is_wp_error( $result ) ) {
+						throw new Exception( $result->get_error_message() );
+					}
+				}
+			}
+
+			$wpdb->query( 'COMMIT' );
+		} catch ( Exception $e ) {
+			$wpdb->query( 'ROLLBACK' );
+
+			return new WP_Error( 'ppq_duplicate_failed', $e->getMessage() );
+		}
+
+		/**
+		 * Fires after a question is duplicated, once the copy is committed.
+		 *
+		 * Addons copy their own per-question data here.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param int $new_question_id    The copy's ID.
+		 * @param int $source_question_id The duplicated question's ID.
+		 * @param int $user_id            User who made the copy (its author).
+		 */
+		do_action( 'pressprimer_quiz_question_duplicated', (int) $new_question->id, (int) $this->id, $user_id );
+
+		return $new_question;
+	}
+
+	/**
+	 * Get the titles of quizzes whose item lists use a question.
+	 *
+	 * Read before delete() runs: the delete cascade removes the quiz item
+	 * rows.
+	 *
+	 * @since 3.1.2
+	 * @since 3.2.0 Moved here from the wp-admin questions screen.
+	 *
+	 * @param int $question_id Question ID.
+	 * @return string[] Quiz titles, alphabetical.
+	 */
+	public static function get_quiz_titles_using_question( $question_id ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Pre-delete reference lookup.
+		$titles = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT qz.title
+				FROM {$wpdb->prefix}ppq_quiz_items qi
+				INNER JOIN {$wpdb->prefix}ppq_quizzes qz ON qz.id = qi.quiz_id
+				WHERE qi.question_id = %d
+				ORDER BY qz.title ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix.
+				absint( $question_id )
+			)
+		);
+
+		return array_map( 'strval', (array) $titles );
 	}
 
 	/**
@@ -536,14 +970,18 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 
 	/**
 	 * Remove this question's row from each owned attachment's refcount meta;
-	 * delete the attachment outright if no other question still references it.
+	 * delete the attachment outright if no other question still references it
+	 * and the plugin uploaded it.
 	 *
 	 * The `_ppq_question_id` post meta key allows multiple rows per
 	 * attachment (one per owning question), so we use
 	 * `delete_post_meta( $att, $key, $this->id )` to remove just our row,
 	 * then count remaining rows to decide whether to delete the attachment.
+	 * An attachment without the uploaded-by tag (an LMS's media, or an image
+	 * from before 3.2) loses its row but stays in the media library.
 	 *
 	 * @since 2.3.0
+	 * @since 3.2.0 Deletes only attachments the plugin uploaded.
 	 *
 	 * @return void
 	 */
@@ -572,7 +1010,7 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 			// Count remaining rows. If anything else owns this attachment,
 			// leave it alone — that question still needs it.
 			$remaining = get_post_meta( $attachment_id, '_ppq_question_id', false );
-			if ( empty( $remaining ) ) {
+			if ( empty( $remaining ) && self::is_uploaded_image( $attachment_id ) ) {
 				wp_delete_attachment( $attachment_id, true );
 			}
 		}
@@ -594,17 +1032,28 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 	 * remain as orphan references in the original question and persist
 	 * naturally because their refcount was never decremented.
 	 *
-	 * @since 2.3.0
+	 * Since 3.2 only images the plugin uploaded (the uploaded-by tag) are
+	 * registered: the current user's own uploads, any for users with
+	 * pressprimer_quiz_manage_all, and any the source question owns when
+	 * copying. Ownership already registered stays as it is.
 	 *
-	 * @param int    $question_id Question that should be added as an owner.
-	 * @param string $html        Concatenated HTML to scan for attachment references.
+	 * @since 2.3.0
+	 * @since 3.2.0 Registers only plugin-uploaded images; added $source_question_id.
+	 *
+	 * @param int    $question_id        Question that should be added as an owner.
+	 * @param string $html               Concatenated HTML to scan for attachment references.
+	 * @param int    $source_question_id Question being copied, whose images the copy may share (optional).
 	 * @return int Number of attachment refcount rows added.
 	 */
-	public static function register_image_ownership( $question_id, $html ) {
-		$question_id = (int) $question_id;
+	public static function register_image_ownership( $question_id, $html, $source_question_id = 0 ) {
+		$question_id        = (int) $question_id;
+		$source_question_id = absint( $source_question_id );
 		if ( $question_id <= 0 || ! is_string( $html ) || '' === $html ) {
 			return 0;
 		}
+
+		$user_id    = get_current_user_id();
+		$manage_all = current_user_can( 'pressprimer_quiz_manage_all' );
 
 		$matched = preg_match_all( '/data-ppq-attachment-id=["\'](\d+)["\']/i', $html, $matches );
 		if ( ! $matched ) {
@@ -626,7 +1075,21 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 
 			// Skip if this question is already registered as an owner.
 			$existing = get_post_meta( $attachment_id, '_ppq_question_id', false );
-			if ( is_array( $existing ) && in_array( $question_id, array_map( 'intval', $existing ), true ) ) {
+			$owners   = is_array( $existing ) ? array_map( 'intval', $existing ) : [];
+			if ( in_array( $question_id, $owners, true ) ) {
+				continue;
+			}
+
+			// Only the plugin's own uploads: the user's, or any for a manager
+			// or the question being copied.
+			$uploader = self::get_image_uploader( $attachment_id );
+			if ( ! $uploader ) {
+				continue;
+			}
+			$allowed = $manage_all
+				|| ( $user_id && $uploader === $user_id )
+				|| ( $source_question_id && in_array( $source_question_id, $owners, true ) );
+			if ( ! $allowed ) {
 				continue;
 			}
 
@@ -635,6 +1098,54 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 		}
 
 		return $added;
+	}
+
+	/**
+	 * Mark an attachment as an image the plugin uploaded.
+	 *
+	 * The upload routes call this; an addon that creates question images
+	 * itself (e.g. an importer that sideloads them) can too, so the images
+	 * can be owned by questions and are deleted with their last owner.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @param int $user_id       Uploader (default: the current user).
+	 * @return bool Whether the tag was stored.
+	 */
+	public static function mark_uploaded_image( $attachment_id, $user_id = 0 ) {
+		$attachment_id = absint( $attachment_id );
+		$user_id       = $user_id ? absint( $user_id ) : get_current_user_id();
+
+		if ( ! $attachment_id || ! $user_id || 'attachment' !== get_post_type( $attachment_id ) ) {
+			return false;
+		}
+
+		return (bool) update_post_meta( $attachment_id, self::UPLOADED_BY_META, $user_id );
+	}
+
+	/**
+	 * Whether the plugin uploaded an attachment.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return bool True when it carries the uploaded-by tag.
+	 */
+	public static function is_uploaded_image( $attachment_id ) {
+		return self::get_image_uploader( $attachment_id ) > 0;
+	}
+
+	/**
+	 * The user who uploaded a plugin image.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return int User ID, or 0 when the plugin didn't upload it.
+	 */
+	private static function get_image_uploader( $attachment_id ) {
+		return absint( get_post_meta( absint( $attachment_id ), self::UPLOADED_BY_META, true ) );
 	}
 
 	/**
@@ -668,6 +1179,28 @@ class PressPrimer_Quiz_Question extends PressPrimer_Quiz_Model {
 			 * @param PressPrimer_Quiz_Question $question The question instance.
 			 */
 			do_action( 'pressprimer_quiz_question_restored', $this );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Refresh from database
+	 *
+	 * Reloads the record and clears the cached revision, categories and tags,
+	 * so a refresh after create_for_question() reads the new revision.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return bool|WP_Error True on success, WP_Error on failure.
+	 */
+	public function refresh() {
+		$result = parent::refresh();
+
+		if ( true === $result ) {
+			$this->_current_revision = null;
+			$this->_categories       = null;
+			$this->_tags             = null;
 		}
 
 		return $result;

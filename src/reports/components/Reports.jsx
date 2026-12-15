@@ -223,6 +223,8 @@ const Reports = ({ initialData = {} }) => {
 									<Col key={report.key} xs={24} sm={12} lg={8}>
 										<Card
 											className={`ppq-report-card${locked ? ' ppq-report-card--locked' : ''}`}
+											// The setup tour points at Recent Attempts.
+											data-report-key={report.key}
 											hoverable={report.available && !locked}
 											onClick={() => {
 												if (!locked && report.available && report.href) {

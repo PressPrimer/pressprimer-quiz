@@ -3,9 +3,11 @@
  *
  * Grouped nav built from the boot manifest: a left sidebar on desktop and a
  * slide-in panel on mobile (the same markup; CSS handles the layout). FR-009.
+ * On desktop the sidebar collapses to its icons, as wp-admin's menu does.
  *
  * @package PressPrimer_Quiz
  * @since 3.0.0
+ * @since 3.2.0 Collapses to icons.
  */
 
 import { __ } from '@wordpress/i18n';
@@ -23,7 +25,9 @@ interface SidebarProps {
 	branding: ShellBranding;
 	activeId: string;
 	open: boolean;
+	collapsed: boolean;
 	onNavigate: NavigateFn;
+	onToggleCollapsed: () => void;
 }
 
 /**
@@ -38,7 +42,9 @@ export default function Sidebar( {
 	branding,
 	activeId,
 	open,
+	collapsed,
 	onNavigate,
+	onToggleCollapsed,
 }: SidebarProps ) {
 	// Screens arrive pre-sorted by group order then entry order, so collecting
 	// groups in first-seen order preserves the intended ordering.
@@ -102,6 +108,8 @@ export default function Sidebar( {
 												( screen.locked ? ' is-locked' : '' )
 											}
 											aria-current={ isActive ? 'page' : undefined }
+											// Collapsed, the label shows on hover.
+											title={ collapsed ? screen.label : undefined }
 											onClick={ () => onNavigate( screen.id ) }
 										>
 											<Icon name={ screen.icon } />
@@ -119,6 +127,26 @@ export default function Sidebar( {
 					</div>
 				);
 			} ) }
+
+			<div className="ppq-shell-nav-footer">
+				<button
+					type="button"
+					className="ppq-shell-nav-item ppq-shell-nav-collapse"
+					title={
+						collapsed
+							? __( 'Expand menu', 'pressprimer-quiz' )
+							: undefined
+					}
+					onClick={ onToggleCollapsed }
+				>
+					<Icon name="collapse" />
+					<span className="ppq-shell-nav-label">
+						{ collapsed
+							? __( 'Expand menu', 'pressprimer-quiz' )
+							: __( 'Collapse menu', 'pressprimer-quiz' ) }
+					</span>
+				</button>
+			</div>
 		</nav>
 	);
 }

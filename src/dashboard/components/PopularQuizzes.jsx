@@ -7,7 +7,7 @@
  * @since 1.0.0
  */
 
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { Empty, Skeleton } from 'antd';
 import {
 	TrophyOutlined,
@@ -75,9 +75,11 @@ const PopularQuizzes = ({ quizzes = [], loading }) => {
 								{quiz.title}
 							</a>
 							<span className="ppq-popular-quiz-attempts">
-								{quiz.attempt_count} {quiz.attempt_count === 1
-									? __('attempt', 'pressprimer-quiz')
-									: __('attempts', 'pressprimer-quiz')}
+								{sprintf(
+									/* translators: %d: number of attempts. */
+									_n('%d attempt', '%d attempts', parseInt(quiz.attempt_count, 10) || 0, 'pressprimer-quiz'),
+									parseInt(quiz.attempt_count, 10) || 0
+								)}
 							</span>
 						</div>
 					</div>

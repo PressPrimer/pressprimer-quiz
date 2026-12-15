@@ -9,7 +9,8 @@
 	"description": "Front-end dashboard for PressPrimer Quiz.",
 	"supports": {
 		"html": false,
-		"multiple": false
+		"multiple": false,
+		"align": [ "wide", "full" ]
 	},
 	"textdomain": "pressprimer-quiz",
 	"editorScript": "file:../../build/blocks/dashboard/index.js",

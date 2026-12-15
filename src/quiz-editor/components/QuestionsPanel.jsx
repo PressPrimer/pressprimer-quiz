@@ -6,38 +6,32 @@
  */
 
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { debugError } from '../../utils/debug';
 import {
 	Table,
 	Button,
-	Modal,
 	message,
 	Space,
 	Popconfirm,
 	Empty,
 	Typography,
 	Card,
-	Input,
-	Select,
-	Row,
-	Col,
 	Tooltip,
-	Alert,
-	Tag,
 } from 'antd';
 import {
 	PlusOutlined,
 	DeleteOutlined,
 	EditOutlined,
 	HolderOutlined,
-	SearchOutlined,
 } from '@ant-design/icons';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { useEditorContext } from '../../editors/EditorContext';
+import { emitEditorEvent, toId } from '../../editors/events';
+import QuestionPickerModal from '../../editors/QuestionPickerModal';
 
 const { Text } = Typography;
-const { Search } = Input;
 
 /**
  * Questions Panel Component
@@ -47,24 +41,13 @@ const { Search } = Input;
  * @param {string} props.generationMode Generation mode (fixed/dynamic)
  */
 const QuestionsPanel = ({ quizId, generationMode }) => {
+	const { nav } = useEditorContext();
 	const [items, setItems] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [modalVisible, setModalVisible] = useState(false);
-	const [availableQuestions, setAvailableQuestions] = useState([]);
-	const [selectedQuestionIds, setSelectedQuestionIds] = useState([]);
+	// A new picker for each opening, so it starts from its defaults.
+	const [pickerKey, setPickerKey] = useState(0);
 	const [totalPoints, setTotalPoints] = useState(0);
-	const [searchQuery, setSearchQuery] = useState('');
-	const [filterType, setFilterType] = useState('');
-	const [filterDifficulty, setFilterDifficulty] = useState('');
-	const [filterCategory, setFilterCategory] = useState('');
-	const [filterBank, setFilterBank] = useState('');
-	// Defaults to published so drafts and archived questions never mix in
-	// silently; '' means all statuses.
-	const [filterStatus, setFilterStatus] = useState('published');
-	const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
-	const [loadingQuestions, setLoadingQuestions] = useState(false);
-	const [categories, setCategories] = useState([]);
-	const [banks, setBanks] = useState([]);
 
 	// Tracks the in-flight reorder request so reloads can wait for it to commit.
 	const pendingReorderRef = useRef(null);
@@ -86,6 +69,8 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 
 	/**
 	 * Load quiz items
+	 *
+	 * @return {Promise<Array|null>} The loaded items, or null when loading failed.
 	 */
 	const loadQuizItems = async () => {
 		try {
@@ -103,196 +88,39 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 				path: `/ppq/v1/quizzes/${quizId}/items`,
 			});
 			setItems(response || []);
+			return response || [];
 		} catch (error) {
 			// Failed to load - items will be empty
+			return null;
 		} finally {
 			setLoading(false);
 		}
 	};
 
 	/**
-	 * Load available questions for modal
-	 */
-	const loadAvailableQuestions = async (page = 1) => {
-		loadAvailableQuestionsWithPageSize(page, pagination.pageSize);
-	};
-
-	/**
-	 * Load available questions with specific page size
+	 * Announce a change to the quiz's questions (ppq-quiz-items-changed).
 	 *
-	 * @param {number} page     Page number.
-	 * @param {number} pageSize Items per page.
-	 * @param {Object} filters  Optional filter overrides (avoids stale closure state).
+	 * @param {string} action 'added', 'removed' or 'reordered'.
+	 * @param {number} count  How many questions the quiz has now.
 	 */
-	const loadAvailableQuestionsWithPageSize = async (page = 1, pageSize = 10, filters = null) => {
-		try {
-			setLoadingQuestions(true);
-
-			// Use explicit filter values when provided, otherwise fall back to state.
-			const search     = filters ? filters.search     : searchQuery;
-			const type       = filters ? filters.type       : filterType;
-			const difficulty = filters ? filters.difficulty  : filterDifficulty;
-			const category   = filters ? filters.category   : filterCategory;
-			const bank       = filters ? filters.bank       : filterBank;
-			const status     = filters ? filters.status     : filterStatus;
-
-			// Build query params
-			const params = new URLSearchParams({
-				per_page: pageSize.toString(),
-				page: page.toString(),
-			});
-
-			if (search) {
-				params.append('search', search);
-			}
-			if (type) {
-				params.append('type', type);
-			}
-			if (difficulty) {
-				params.append('difficulty', difficulty);
-			}
-			if (category) {
-				params.append('category_id', category);
-			}
-			if (bank) {
-				params.append('bank_id', bank);
-			}
-			if (status) {
-				params.append('status', status);
-			}
-
-			// Exclude questions already in the quiz
-			const existingQuestionIds = items.map(item => item.question_id).filter(Boolean);
-			if (existingQuestionIds.length > 0) {
-				params.append('exclude', existingQuestionIds.join(','));
-			}
-
-			const response = await apiFetch({
-				path: `/ppq/v1/questions?${params.toString()}`,
-			});
-
-			// Ensure IDs are consistently typed (numbers) for reliable row selection
-			const questions = (response.questions || []).map(q => ({
-				...q,
-				id: Number(q.id),
-			}));
-			setAvailableQuestions(questions);
-			setPagination(prev => ({
-				...prev,
-				current: page,
-				pageSize: pageSize,
-				total: response.total,
-			}));
-		} catch (error) {
-			message.error(__('Failed to load questions', 'pressprimer-quiz'));
-		} finally {
-			setLoadingQuestions(false);
-		}
-	};
-
-	/**
-	 * Load filter options (categories and banks)
-	 */
-	const loadFilterOptions = async () => {
-		try {
-			// Load categories
-			const categoriesResponse = await apiFetch({ path: '/ppq/v1/taxonomies?type=category' });
-			setCategories(categoriesResponse || []);
-
-			// Load banks
-			const banksResponse = await apiFetch({ path: '/ppq/v1/banks' });
-			setBanks(banksResponse || []);
-		} catch (error) {
-			// Failed to load filters - will show empty options
-		}
+	const notifyItemsChanged = (action, count) => {
+		emitEditorEvent('ppq-quiz-items-changed', { quizId: toId(quizId), count, action });
 	};
 
 	/**
 	 * Open add questions modal
 	 */
 	const handleAddQuestions = () => {
-		// Reset filters
-		setSearchQuery('');
-		setFilterType('');
-		setFilterDifficulty('');
-		setFilterCategory('');
-		setFilterBank('');
-		setFilterStatus('published');
-		setPagination({ current: 1, pageSize: 10, total: 0 });
-		setSelectedQuestionIds([]);
+		setPickerKey((key) => key + 1);
 		setModalVisible(true);
-		loadFilterOptions();
-
-		// Pass reset filters explicitly to avoid stale closure state.
-		loadAvailableQuestionsWithPageSize(1, 10, {
-			search: '',
-			type: '',
-			difficulty: '',
-			category: '',
-			bank: '',
-			status: 'published',
-		});
-	};
-
-	/**
-	 * Handle search
-	 *
-	 * @param {string} value Submitted search text.
-	 */
-	const handleSearch = (value) => {
-		setSearchQuery(value);
-		handleFilterChange({ search: value });
-	};
-
-	/**
-	 * Handle filter change
-	 *
-	 * State setters are async, so the value that just changed must be passed
-	 * explicitly — reading it back from state here would fetch with the
-	 * previous filter values.
-	 *
-	 * @param {Object} changed The filter value(s) that just changed.
-	 */
-	const handleFilterChange = (changed = {}) => {
-		setPagination({ ...pagination, current: 1 });
-		loadAvailableQuestionsWithPageSize(1, pagination.pageSize, {
-			search: searchQuery,
-			type: filterType,
-			difficulty: filterDifficulty,
-			category: filterCategory,
-			bank: filterBank,
-			status: filterStatus,
-			...changed,
-		});
-	};
-
-	/**
-	 * Handle pagination change
-	 */
-	const handleTableChange = (newPagination) => {
-		// Update pageSize in state if it changed
-		if (newPagination.pageSize !== pagination.pageSize) {
-			setPagination(prev => ({
-				...prev,
-				pageSize: newPagination.pageSize,
-				current: 1, // Reset to page 1 when page size changes
-			}));
-			// Need to load with new page size - use a callback pattern
-			loadAvailableQuestionsWithPageSize(1, newPagination.pageSize);
-		} else {
-			loadAvailableQuestions(newPagination.current);
-		}
 	};
 
 	/**
 	 * Add selected questions
+	 *
+	 * @param {number[]} selectedQuestionIds IDs picked in the dialog.
 	 */
-	const handleAddSelected = async () => {
-		if (selectedQuestionIds.length === 0) {
-			message.warning(__('Please select at least one question', 'pressprimer-quiz'));
-			return;
-		}
-
+	const handleAddSelected = async (selectedQuestionIds) => {
 		try {
 			await apiFetch({
 				path: `/ppq/v1/quizzes/${quizId}/items`,
@@ -304,7 +132,11 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 
 			message.success(__('Questions added successfully', 'pressprimer-quiz'));
 			setModalVisible(false);
-			loadQuizItems();
+
+			// The count comes from the reloaded list (questions already in the
+			// quiz are skipped).
+			const loaded = await loadQuizItems();
+			notifyItemsChanged('added', loaded ? loaded.length : items.length + selectedQuestionIds.length);
 		} catch (error) {
 			debugError('Failed to add questions:', error);
 			message.error(__('Failed to add questions', 'pressprimer-quiz'));
@@ -322,7 +154,8 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 			});
 
 			message.success(__('Question removed', 'pressprimer-quiz'));
-			loadQuizItems();
+			const loaded = await loadQuizItems();
+			notifyItemsChanged('removed', loaded ? loaded.length : Math.max(0, items.length - 1));
 		} catch (error) {
 			message.error(__('Failed to remove question', 'pressprimer-quiz'));
 		}
@@ -379,6 +212,7 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 
 		try {
 			await reorderPromise;
+			notifyItemsChanged('reordered', reorderedItems.length);
 		} catch (error) {
 			message.error(__('Failed to save order', 'pressprimer-quiz'));
 			// Reload to reset
@@ -446,16 +280,18 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 			width: 100,
 			render: (_, record) => (
 				<Space size="small">
-					<Tooltip title={__('Edit question', 'pressprimer-quiz')}>
-						<Button
-							type="text"
-							icon={<EditOutlined />}
-							onClick={() => {
-								const editUrl = `${window.pressprimerQuizAdmin.adminUrl}admin.php?page=pressprimer-quiz-questions&action=edit&question=${record.question_id}`;
-								window.open(editUrl, '_blank');
-							}}
-						/>
-					</Tooltip>
+					{/* A host without question URLs (editUrl returns '') shows no edit link. */}
+					{nav.editUrl('question', record.question_id) && (
+						<Tooltip title={__('Edit question', 'pressprimer-quiz')}>
+							<Button
+								type="text"
+								icon={<EditOutlined />}
+								onClick={() => {
+									window.open(nav.editUrl('question', record.question_id), '_blank');
+								}}
+							/>
+						</Tooltip>
+					)}
 					<Popconfirm
 						title={__('Remove this question?', 'pressprimer-quiz')}
 						onConfirm={() => handleRemove(record.id)}
@@ -475,87 +311,8 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 		},
 	];
 
-	const questionColumns = [
-		{
-			title: __('Question', 'pressprimer-quiz'),
-			dataIndex: 'stem',
-			key: 'stem',
-			ellipsis: {
-				showTitle: false,
-			},
-			render: (text, record) => (
-				<Tooltip placement="topLeft" title={record.stem_full || text}>
-					<span>{text}</span>
-				</Tooltip>
-			),
-		},
-		{
-			title: __('Type', 'pressprimer-quiz'),
-			dataIndex: 'type',
-			key: 'type',
-			width: 100,
-			render: (type) => type ? type.toUpperCase() : '',
-		},
-		{
-			title: __('Status', 'pressprimer-quiz'),
-			dataIndex: 'status',
-			key: 'status',
-			width: 100,
-			render: (status) => {
-				// Published rows stay unmarked; only flag the exceptions so
-				// Draft/All views stay readable.
-				if (!status || status === 'published') {
-					return '';
-				}
-				const statusLabels = {
-					draft: __('Draft', 'pressprimer-quiz'),
-					archived: __('Archived', 'pressprimer-quiz'),
-				};
-				return (
-					<Tag color={status === 'draft' ? 'gold' : 'default'}>
-						{statusLabels[status] || status}
-					</Tag>
-				);
-			},
-		},
-		{
-			title: __('Date', 'pressprimer-quiz'),
-			dataIndex: 'created_at',
-			key: 'created_at',
-			width: 120,
-			render: (date) => {
-				if (!date) return '';
-				const d = new Date(date);
-				return d.toLocaleDateString(undefined, {
-					year: 'numeric',
-					month: 'short',
-					day: 'numeric'
-				});
-			},
-		},
-	];
-
-	const rowSelection = {
-		selectedRowKeys: selectedQuestionIds,
-		onChange: (selectedKeys) => {
-			// Convert all keys to numbers for consistent comparison
-			const numericKeys = selectedKeys.map(k => Number(k));
-			const currentPageIds = availableQuestions.map(q => q.id);
-
-			// Keep selections from other pages (not on current page)
-			const otherPageSelections = selectedQuestionIds.filter(
-				id => !currentPageIds.includes(id)
-			);
-
-			// Combine other page selections with current page selections (deduplicated)
-			const combined = [...new Set([...otherPageSelections, ...numericKeys])];
-			setSelectedQuestionIds(combined);
-		},
-		preserveSelectedRowKeys: true,
-	};
-
 	return (
-		<Card>
+		<Card className="ppq-quiz-questions-panel" data-item-count={items.length}>
 			<Space direction="vertical" style={{ width: '100%' }} size="large">
 				<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 					<div>
@@ -564,6 +321,7 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 					</div>
 					<Button
 						type="primary"
+						className="ppq-add-questions-button"
 						icon={<PlusOutlined />}
 						onClick={handleAddQuestions}
 					>
@@ -657,147 +415,13 @@ const QuestionsPanel = ({ quizId, generationMode }) => {
 			</Space>
 
 			{/* Add Questions Modal */}
-			<Modal
-				title={__('Add Questions', 'pressprimer-quiz')}
+			<QuestionPickerModal
+				key={pickerKey}
 				open={modalVisible}
 				onCancel={() => setModalVisible(false)}
-				onOk={handleAddSelected}
-				okText={__('Add Selected', 'pressprimer-quiz')}
-				cancelText={__('Cancel', 'pressprimer-quiz')}
-				width={900}
-			>
-				<Space direction="vertical" style={{ width: '100%', marginBottom: 16 }} size="middle">
-					{/* Search */}
-					<Search
-						placeholder={__('Search questions...', 'pressprimer-quiz')}
-						allowClear
-						enterButton={<SearchOutlined />}
-						size="large"
-						onSearch={handleSearch}
-						value={searchQuery}
-						onChange={(e) => setSearchQuery(e.target.value)}
-					/>
-
-					{/* Filters */}
-					<Row gutter={8}>
-						<Col span={5}>
-							<Select
-								placeholder={__('Type', 'pressprimer-quiz')}
-								allowClear
-								style={{ width: '100%' }}
-								value={filterType || undefined}
-								onChange={(value) => {
-									setFilterType(value || '');
-									handleFilterChange({ type: value || '' });
-								}}
-								options={[
-									{ value: 'mc', label: __('Multiple Choice', 'pressprimer-quiz') },
-									{ value: 'ma', label: __('Multiple Answer', 'pressprimer-quiz') },
-									{ value: 'tf', label: __('True/False', 'pressprimer-quiz') },
-								]}
-							/>
-						</Col>
-						<Col span={5}>
-							<Select
-								placeholder={__('Difficulty', 'pressprimer-quiz')}
-								allowClear
-								style={{ width: '100%' }}
-								value={filterDifficulty || undefined}
-								onChange={(value) => {
-									setFilterDifficulty(value || '');
-									handleFilterChange({ difficulty: value || '' });
-								}}
-								options={[
-									{ value: 'beginner', label: __('Beginner', 'pressprimer-quiz') },
-									{ value: 'intermediate', label: __('Intermediate', 'pressprimer-quiz') },
-									{ value: 'advanced', label: __('Advanced', 'pressprimer-quiz') },
-									{ value: 'expert', label: __('Expert', 'pressprimer-quiz') },
-								]}
-							/>
-						</Col>
-						<Col span={5}>
-							<Select
-								placeholder={__('Category', 'pressprimer-quiz')}
-								allowClear
-								style={{ width: '100%' }}
-								value={filterCategory || undefined}
-								onChange={(value) => {
-									setFilterCategory(value || '');
-									handleFilterChange({ category: value || '' });
-								}}
-								options={categories.map(cat => ({
-									value: cat.id.toString(),
-									label: cat.name,
-								}))}
-							/>
-						</Col>
-						<Col span={5}>
-							<Select
-								placeholder={__('Bank', 'pressprimer-quiz')}
-								allowClear
-								style={{ width: '100%' }}
-								value={filterBank || undefined}
-								onChange={(value) => {
-									setFilterBank(value || '');
-									handleFilterChange({ bank: value || '' });
-								}}
-								options={banks.map(bank => ({
-									value: bank.id.toString(),
-									label: bank.name,
-								}))}
-							/>
-						</Col>
-						<Col span={4}>
-							<Select
-								style={{ width: '100%' }}
-								value={filterStatus}
-								onChange={(value) => {
-									setFilterStatus(value);
-									handleFilterChange({ status: value });
-								}}
-								options={[
-									{ value: 'published', label: __('Published', 'pressprimer-quiz') },
-									{ value: 'draft', label: __('Draft', 'pressprimer-quiz') },
-									{ value: '', label: __('All statuses', 'pressprimer-quiz') },
-								]}
-							/>
-						</Col>
-					</Row>
-				</Space>
-
-				{selectedQuestionIds.length > 0 && (
-					<Alert
-						type="info"
-						showIcon
-						message={sprintf(
-							/* translators: %d: number of selected questions */
-							_n('%d question selected', '%d questions selected', selectedQuestionIds.length, 'pressprimer-quiz'),
-							selectedQuestionIds.length
-						)}
-						style={{ marginBottom: 16 }}
-					/>
-				)}
-
-				<Table
-					loading={loadingQuestions}
-					dataSource={availableQuestions}
-					columns={questionColumns}
-					rowKey="id"
-					rowSelection={rowSelection}
-					scroll={{ x: 'max-content' }}
-					pagination={{
-						current: pagination.current,
-						pageSize: pagination.pageSize,
-						total: pagination.total,
-						showSizeChanger: true,
-						showTotal: (total) => __('Total', 'pressprimer-quiz') + `: ${total}`,
-					}}
-					onChange={handleTableChange}
-					locale={{
-						emptyText: __('No questions available', 'pressprimer-quiz'),
-					}}
-				/>
-			</Modal>
+				onAdd={handleAddSelected}
+				query={{ exclude: items.map(item => item.question_id).filter(Boolean).join(',') }}
+			/>
 		</Card>
 	);
 };

@@ -269,7 +269,8 @@ class PressPrimer_Quiz_Admin_Banks {
 		wp_enqueue_script(
 			'ppq-bank-editor',
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/bank-editor.js',
-			[ 'wp-element', 'wp-i18n', 'wp-api-fetch' ],
+			// ppq-admin first: it prints pressprimerQuizAdmin (adminUrl).
+			[ 'wp-element', 'wp-i18n', 'wp-api-fetch', 'ppq-admin' ],
 			PRESSPRIMER_QUIZ_VERSION,
 			true
 		);
@@ -283,32 +284,9 @@ class PressPrimer_Quiz_Admin_Banks {
 			PRESSPRIMER_QUIZ_VERSION
 		);
 
-		// Prepare bank data for JavaScript
-		$bank_data = [];
-
-		if ( $bank_id > 0 ) {
-			$bank = PressPrimer_Quiz_Bank::get( $bank_id );
-
-			if ( $bank ) {
-				$bank_data = [
-					'id'             => $bank->id,
-					'uuid'           => $bank->uuid,
-					'name'           => $bank->name,
-					'description'    => $bank->description,
-					'owner_id'       => $bank->owner_id,
-					'visibility'     => $bank->visibility,
-					'question_count' => $bank->question_count,
-					'created_at'     => $bank->created_at,
-					'updated_at'     => $bank->updated_at,
-				];
-			}
-		}
-
-		// Add user capabilities
-		$bank_data['userCan'] = [
-			'manage_all' => current_user_can( 'pressprimer_quiz_manage_all' ),
-			'manage_own' => current_user_can( 'pressprimer_quiz_manage_own' ),
-		];
+		// Built by the editor data service, which GET /ppq/v1/editor-data/bank
+		// also uses.
+		$bank_data = PressPrimer_Quiz_Editor_Data_Service::bank( $bank_id, 'admin' );
 
 		// Localize script with data
 		wp_localize_script(
@@ -793,7 +771,7 @@ class PressPrimer_Quiz_Admin_Banks {
 						<?php endif; ?>
 					</div>
 					<div style="text-align: center; min-width: 140px; padding: 20px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 3px;">
-						<div style="font-size: 48px; font-weight: 700; color: #2271b1; line-height: 1; margin-bottom: 8px;">
+						<div class="ppq-bank-total-count" style="font-size: 48px; font-weight: 700; color: #2271b1; line-height: 1; margin-bottom: 8px;">
 							<?php echo absint( $total_count ); ?>
 						</div>
 						<div style="font-size: 13px; color: #50575e; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
@@ -803,33 +781,42 @@ class PressPrimer_Quiz_Admin_Banks {
 				</div>
 			</div>
 
-			<?php if ( $can_edit ) : ?>
+			<?php
+			if ( $can_edit ) :
+				// AI generation shows once a key is set, or to people who can
+				// add one: teachers never see AI setup text.
+				$ai_key     = PressPrimer_Quiz_AI_Service::get_api_key_status( PressPrimer_Quiz_AI_Service::get_active_provider() );
+				$ai_offered = ! empty( $ai_key['configured'] ) || current_user_can( 'pressprimer_quiz_manage_settings' );
+				?>
 			<!-- Add Questions Tabs -->
 			<div class="ppq-bank-add-tabs">
 				<div class="ppq-bank-tabs-nav">
+					<?php if ( $ai_offered ) : ?>
 					<button type="button" class="ppq-bank-tab ppq-bank-tab--active" data-tab="ai-generate">
 						<span class="dashicons dashicons-admin-generic"></span>
 						<?php esc_html_e( 'Generate with AI', 'pressprimer-quiz' ); ?>
 					</button>
-					<button type="button" class="ppq-bank-tab" data-tab="add-existing">
+					<?php endif; ?>
+					<button type="button" class="<?php echo esc_attr( $ai_offered ? 'ppq-bank-tab' : 'ppq-bank-tab ppq-bank-tab--active' ); ?>" data-tab="add-existing">
 						<span class="dashicons dashicons-plus-alt"></span>
 						<?php esc_html_e( 'Add Existing Questions', 'pressprimer-quiz' ); ?>
 					</button>
 				</div>
 
-				<!-- AI Generation Tab -->
+				<?php if ( $ai_offered ) : ?>
+				<!-- AI Generation Tab (React; refreshes the questions list when it saves) -->
 				<div class="ppq-bank-tab-content ppq-bank-tab-content--active" data-tab-content="ai-generate">
 					<?php
-					// Include AI generation panel
 					if ( class_exists( 'PressPrimer_Quiz_Admin_AI_Generation' ) ) {
 						$ai_generation = new PressPrimer_Quiz_Admin_AI_Generation();
 						$ai_generation->render_panel( $bank_id );
 					}
 					?>
 				</div>
+				<?php endif; ?>
 
 				<!-- Add Existing Questions Tab -->
-				<div class="ppq-bank-tab-content" data-tab-content="add-existing">
+				<div class="<?php echo esc_attr( $ai_offered ? 'ppq-bank-tab-content' : 'ppq-bank-tab-content ppq-bank-tab-content--active' ); ?>" data-tab-content="add-existing">
 					<h3><?php esc_html_e( 'Add Existing Questions', 'pressprimer-quiz' ); ?></h3>
 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ppq-add-question-form" id="ppq-add-question-form">
@@ -1098,7 +1085,7 @@ class PressPrimer_Quiz_Admin_Banks {
 									'advanced'     => __( 'Advanced', 'pressprimer-quiz' ),
 									'expert'       => __( 'Expert', 'pressprimer-quiz' ),
 								];
-								$difficulty_label  = isset( $difficulty_labels[ $question->difficulty_author ] ) ? $difficulty_labels[ $question->difficulty_author ] : $question->difficulty_author;
+								$difficulty_label  = isset( $question->difficulty_author, $difficulty_labels[ $question->difficulty_author ] ) ? $difficulty_labels[ $question->difficulty_author ] : $question->difficulty_author;
 
 								// Get categories
 								$categories     = $question->get_categories();
@@ -1395,13 +1382,14 @@ class PressPrimer_Quiz_Admin_Banks {
 			wp_die( esc_html__( 'You do not have permission to edit this bank.', 'pressprimer-quiz' ) );
 		}
 
-		// Add questions to bank
-		foreach ( $question_ids as $question_id ) {
-			$bank->add_question( $question_id );
+		// Only questions the user may use can be added; the search offers
+		// nothing else, so this stops crafted requests.
+		if ( ! empty( PressPrimer_Quiz_Question_Access_Service::get_unusable_question_ids( $question_ids, get_current_user_id() ) ) ) {
+			wp_die( esc_html__( 'You can\'t add one or more of these questions to this bank.', 'pressprimer-quiz' ) );
 		}
 
-		// Update count
-		$bank->update_question_count();
+		// Add questions to bank (updates the count)
+		$bank->add_questions( $question_ids );
 
 		// Redirect with success message
 		wp_safe_redirect(

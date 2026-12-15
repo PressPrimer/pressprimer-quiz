@@ -5,7 +5,7 @@
  * @since 1.0.0
  */
 
-import { useState, useCallback, useMemo } from '@wordpress/element';
+import { useState, useCallback, useMemo, createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -73,6 +73,8 @@ const StatusTab = ({ settingsData }) => {
 	 * Front-end dashboard page derived state
 	 */
 	const dashboardData = settingsData.dashboard || {};
+	// The support forum and contact page (null under white-label).
+	const supportLinks = settingsData.supportLinks || null;
 	const dashboardPageId = (settingsData.settings && settingsData.settings.dashboard_page_id) || 0;
 	const dashboardPageEntry = (dashboardData.pages || []).find((p) => p.id === dashboardPageId);
 	const dashboardPageTitle = dashboardPageEntry ? dashboardPageEntry.title : '';
@@ -436,6 +438,20 @@ const StatusTab = ({ settingsData }) => {
 					{__('Copy System Status', 'pressprimer-quiz')}
 				</Button>
 			</div>
+
+			{supportLinks && (
+				<p className="ppq-status-help">
+					{createInterpolateElement(
+						__('Questions about the free plugin? Ask in the <forum>support forum</forum> on WordPress.org. Own a premium add-on? <contact>Contact us</contact>.', 'pressprimer-quiz'),
+						{
+							// eslint-disable-next-line jsx-a11y/anchor-has-content
+							forum: <a href={supportLinks.forum} target="_blank" rel="noopener noreferrer" />,
+							// eslint-disable-next-line jsx-a11y/anchor-has-content
+							contact: <a href={supportLinks.contact} target="_blank" rel="noopener noreferrer" />,
+						}
+					)}
+				</p>
+			)}
 
 			{/* Two-column grid for info sections */}
 			<div className="ppq-status-grid">

@@ -73,9 +73,9 @@ PHP=$(ls -d ~/Library/Application\ Support/Local/lightning-services/php-8.*/bin/
    "$PHP" ./vendor/bin/phpcs --standard=WordPress-Extra --sniffs=WordPress.Security.EscapeOutput,WordPress.Security.ValidatedSanitizedInput,WordPress.Security.NonceVerification,WordPress.DB.PreparedSQL --report=full path/to/file.php
    ```
 
-4. **PHP Compatibility (7.4 - 8.4)** - On new PHP files:
+4. **PHP Compatibility (7.4 - 8.5)** - On new PHP files:
    ```bash
-   "$PHP" ./vendor/bin/phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 7.4-8.4 --extensions=php path/to/file.php
+   "$PHP" ./vendor/bin/phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 7.4-8.5 --extensions=php path/to/file.php
    ```
 
 5. **JavaScript Lint** - If JavaScript was modified:
@@ -191,28 +191,38 @@ For example:
 
 ### Role-Based Data Access (CRITICAL)
 
-**ALL data output must consider the user's role.** The Educator addon implements a data isolation system where teachers only see data from students in their groups, while admins see everything.
+**ALL data output must consider the user's role.** The Educator addon implements a data isolation system where teachers see their students' data and the attempts on quizzes they own, while admins see everything.
 
 #### How Data Isolation Works
 
 The `Data_Isolation_Service::get_visible_user_ids()` method returns:
 - **Admins** (`manage_all_groups` capability): `null` — no filtering, see all data
-- **Teachers** (`manage_own_groups` capability): `array` of user IDs from managed groups
+- **Teachers** (`manage_own_groups` capability): `array` — themselves plus the students of the groups they teach. Co-teachers are not included (since Educator 3.2). `Data_Isolation_Service::is_group_scoped_teacher()` tells these users apart.
 - **Students**: `array( $current_user_id )` — only their own data
+
+#### Report Scope for Quiz Attempts (Educator 3.2+)
+
+Reports on quiz attempts show a user who isn't an admin:
+- **Every attempt on the quizzes they own**, including guests and students outside their groups
+- **Plus, for a group-scoped teacher,** their own and their students' attempts on any quiz
+- Users without groups (an LMS instructor, say) get only the first: free's owner scope
+- Guest consent shows only on quizzes the viewer owns
+
+Free 3.2's reports apply this through the `pressprimer_quiz_report_visible_user_ids` filter, which Educator hooks. Educator reports use `get_report_user_ids( $user_id, $quiz_ids )` (one quiz, or the same students across a few quizzes; `null` = every attempt) or `get_report_scope_sql( $user_id, $user_column, $owner_column )` (a report over many quizzes). Don't scope an attempt report by `get_visible_user_ids()` alone: that drops attempts on the teacher's own quizzes by users outside their groups.
 
 #### When Building Reports or Data Endpoints
 
-1. **Always call `get_visible_user_ids()`** to determine which users' data to include
+1. **Always call `get_visible_user_ids()`** to determine which users' data to include (for attempt reports, use the report scope above)
 2. **Use `build_user_clause()`** to add appropriate WHERE clauses:
    - `null` → no clause (admin sees all)
    - `array(...)` → `AND user_id IN (1, 2, 3)`
    - Empty array → `AND 1=0` (no access)
-3. **Test with both admin and teacher roles** — verify teachers only see their groups' data
-4. **Aggregate statistics** (averages, distributions) must also respect data isolation — a teacher should not see score distributions that include students outside their groups
+3. **Test with both admin and teacher roles** — verify teachers see only their students' data and their own quizzes' attempts
+4. **Aggregate statistics** (averages, distributions) must use the same scope as the rows — a teacher should not see score distributions that include attempts they couldn't open
 
 #### Checklist for New Reports/Endpoints
 
-- [ ] Does the endpoint call `get_visible_user_ids()`?
+- [ ] Does the endpoint call `get_visible_user_ids()` (or, for attempt reports, the report-scope helpers)?
 - [ ] Does the SQL query include the user visibility clause?
 - [ ] Does the response data change appropriately for admin vs teacher?
 - [ ] Are aggregate calculations scoped to visible users only?
@@ -433,6 +443,28 @@ sites, so it passes testing on a default (UTC) install. Follow these rules.
 Attempt `started_at`/`finished_at`, and `created_at`/`updated_at` on questions,
 quizzes, and banks, are all **local** time. Never assume — check how the column
 is written before formatting it.
+
+### Never leave a local-time column to its default
+
+`DEFAULT CURRENT_TIMESTAMP` and `ON UPDATE CURRENT_TIMESTAMP` use the
+**database server's clock**, which is UTC on many hosts — not site time. Since
+3.2.0 the code writes these columns itself:
+
+- Free models list their timestamp columns in `get_timestamp_columns()`;
+  `create()` and `save()` write them with `current_time( 'mysql' )` (a save that
+  changes nothing leaves `updated_at` alone). After a raw write that changes a
+  row, call the model's `touch()`.
+- A raw `INSERT` sets `created_at`/`added_at`; a raw `UPDATE` that changes a row
+  sets `updated_at`, or keeps it with `updated_at = updated_at` when the change
+  isn't an edit (a migration, say).
+- Tables: questions, question revisions, categories, banks, bank memberships
+  (`added_at`), quizzes, quiz templates (free); groups, group members
+  (`added_at`), assignments (Educator, once its conversion has run:
+  `PressPrimer_Quiz_Educator_Migrator::writes_local_times()`).
+
+Rows written before 3.2.0 were moved to site time once by
+`PressPrimer_Quiz_Database_Clock` (free step 3.2.0.3; Educator's own run) where
+the database clock had a fixed offset.
 
 ### Displaying a LOCAL-stored value
 
@@ -1241,8 +1273,8 @@ PHP=$(ls -d ~/Library/Application\ Support/Local/lightning-services/php-8.*/bin/
 # Security-specific checks
 "$PHP" ./vendor/bin/phpcs --standard=WordPress-Extra --sniffs=WordPress.Security.EscapeOutput,WordPress.Security.ValidatedSanitizedInput,WordPress.Security.NonceVerification,WordPress.DB.PreparedSQL --report=full path/to/file.php
 
-# PHP Compatibility (7.4 - 8.4)
-"$PHP" ./vendor/bin/phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 7.4-8.4 --extensions=php path/to/file.php
+# PHP Compatibility (7.4 - 8.5)
+"$PHP" ./vendor/bin/phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 7.4-8.5 --extensions=php path/to/file.php
 ```
 
 ---

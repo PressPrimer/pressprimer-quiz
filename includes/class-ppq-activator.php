@@ -36,14 +36,23 @@ class PressPrimer_Quiz_Activator {
 	 * @param bool $network_wide Whether the plugin is being activated network-wide.
 	 */
 	public static function activate( $network_wide = false ) {
-		// Handle network-wide activation in multisite
+		// Handle network-wide activation in multisite (never redirects).
 		if ( is_multisite() && $network_wide ) {
 			self::activate_for_network();
 			return;
 		}
 
+		// Fresh-install status must be read before activation writes the
+		// version option.
+		$is_fresh_install = false === get_option( 'pressprimer_quiz_version' );
+
 		// Single site activation
 		self::activate_single_site();
+
+		// The one-time redirect to the Dashboard, where the tour opens (3.2).
+		if ( class_exists( 'PressPrimer_Quiz_Onboarding' ) ) {
+			PressPrimer_Quiz_Onboarding::maybe_flag_setup_redirect( $is_fresh_install );
+		}
 	}
 
 	/**
@@ -117,8 +126,6 @@ class PressPrimer_Quiz_Activator {
 		// Flush rewrite rules
 		flush_rewrite_rules();
 
-		// Set activation flag
-		update_option( 'pressprimer_quiz_activation_time', current_time( 'timestamp' ) );
 		update_option( 'pressprimer_quiz_version', PRESSPRIMER_QUIZ_VERSION );
 	}
 
@@ -158,6 +165,30 @@ class PressPrimer_Quiz_Activator {
 	}
 
 	/**
+	 * The settings a fresh install starts with.
+	 *
+	 * Sites upgrading keep their settings; a setting added later and missing
+	 * from them reads as its upgrade default (e.g. the AI limit stays off).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return array Default settings.
+	 */
+	public static function get_default_settings() {
+		return [
+			'default_passing_score'    => 70,
+			'default_quiz_mode'        => 'tutorial',
+			'email_from_name'          => get_bloginfo( 'name' ),
+			'email_from_address'       => get_bloginfo( 'admin_email' ),
+			'remove_data_on_uninstall' => false, // Keep data by default for safety
+			// Per-teacher monthly AI limit (3.2): on for new sites; off for
+			// sites upgrading, where teachers already generate freely.
+			'ai_user_limit_enabled'    => true,
+			'ai_user_limit'            => PressPrimer_Quiz_AI_Usage_Service::DEFAULT_LIMIT,
+		];
+	}
+
+	/**
 	 * Set default options
 	 *
 	 * Creates default plugin settings if they don't exist.
@@ -165,14 +196,7 @@ class PressPrimer_Quiz_Activator {
 	 * @since 1.0.0
 	 */
 	private static function set_default_options() {
-		// Default settings
-		$default_settings = [
-			'default_passing_score'    => 70,
-			'default_quiz_mode'        => 'tutorial',
-			'email_from_name'          => get_bloginfo( 'name' ),
-			'email_from_address'       => get_bloginfo( 'admin_email' ),
-			'remove_data_on_uninstall' => false, // Keep data by default for safety
-		];
+		$default_settings = self::get_default_settings();
 
 		$existing_settings = get_option( 'pressprimer_quiz_settings' );
 

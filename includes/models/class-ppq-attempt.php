@@ -521,6 +521,47 @@ class PressPrimer_Quiz_Attempt extends PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Whether a visitor may start a quiz under its access mode
+	 *
+	 * The landing page hides its Start button for these cases; this is the
+	 * server-side rule (Amendment A8). A login-required quiz refuses guests,
+	 * and a guest-required quiz needs a valid email. The messages match the
+	 * landing page's.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param PressPrimer_Quiz_Quiz $quiz      The quiz.
+	 * @param bool                  $logged_in Whether the visitor is logged in.
+	 * @param string                $email     The guest's email ('' for none).
+	 * @return true|WP_Error True when allowed.
+	 */
+	public static function check_guest_access( $quiz, $logged_in, $email = '' ) {
+		if ( $logged_in ) {
+			return true;
+		}
+
+		if ( 'login_required' === $quiz->get_effective_access_mode() ) {
+			return new WP_Error(
+				'ppq_login_required',
+				__( 'Please log in to take this quiz.', 'pressprimer-quiz' )
+			);
+		}
+
+		if ( $quiz->is_guest_email_required() ) {
+			$email = sanitize_email( $email );
+
+			if ( '' === $email || ! is_email( $email ) ) {
+				return new WP_Error(
+					'ppq_guest_email_required',
+					__( 'Please enter a valid email address.', 'pressprimer-quiz' )
+				);
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Create attempt for guest
 	 *
 	 * Creates attempt with guest email and secure token.
@@ -561,6 +602,13 @@ class PressPrimer_Quiz_Attempt extends PressPrimer_Quiz_Model {
 				'ppq_quiz_not_published',
 				__( 'This quiz is not available.', 'pressprimer-quiz' )
 			);
+		}
+
+		// The quiz's access mode: no guests on a login-required quiz, and an
+		// email on a guest-required one.
+		$access = static::check_guest_access( $quiz, false, $email );
+		if ( is_wp_error( $access ) ) {
+			return $access;
 		}
 
 		// Check for existing in-progress attempt

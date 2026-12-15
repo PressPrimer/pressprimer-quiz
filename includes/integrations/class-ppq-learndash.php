@@ -107,8 +107,11 @@ class PressPrimer_Quiz_LearnDash {
 		// learndash_process_mark_complete(), so the filter cannot intercept it.
 		add_action( 'learndash_course_completed', [ $this, 'maybe_undo_course_completion' ], 1 );
 
-		// Quiz access restriction
-		add_filter( 'pressprimer_quiz_quiz_access_allowed', [ $this, 'check_course_restriction' ], 10, 3 );
+		// "Restrict until all lessons and topics are complete" is enforced on
+		// the course page, which shows a placeholder instead of the quiz
+		// (get_course_quiz_content()). The quiz start can't apply it: the start
+		// request doesn't carry the course. The pressprimer_quiz_quiz_access_allowed
+		// filter this hooked was never applied, so it's no longer added (3.2.0).
 
 		// REST API endpoints
 		add_action( 'rest_api_init', [ $this, 'register_rest_routes' ] );
@@ -138,7 +141,8 @@ class PressPrimer_Quiz_LearnDash {
 		foreach ( $this->supported_post_types as $post_type ) {
 			add_meta_box(
 				'ppq_learndash_quiz',
-				__( 'PressPrimer Quiz', 'pressprimer-quiz' ),
+				// The plugin's name, or the white-label name.
+				esc_html( apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ) ),
 				[ $this, 'render_meta_box' ],
 				$post_type,
 				'side',
@@ -606,7 +610,7 @@ class PressPrimer_Quiz_LearnDash {
 				'isCourse'        => 'sfwd-courses' === $screen->post_type,
 				'restNonce'       => wp_create_nonce( 'wp_rest' ),
 				'strings'         => [
-					'panelTitle'        => __( 'PressPrimer Quiz', 'pressprimer-quiz' ),
+					'panelTitle'        => apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ),
 					'selectQuiz'        => __( 'Select Quiz', 'pressprimer-quiz' ),
 					'searchPlaceholder' => __( 'Search for a quiz...', 'pressprimer-quiz' ),
 					'noQuiz'            => __( 'No quiz selected', 'pressprimer-quiz' ),
@@ -1401,6 +1405,10 @@ class PressPrimer_Quiz_LearnDash {
 
 	/**
 	 * Check course restriction for quiz access
+	 *
+	 * No longer hooked (3.2.0): the pressprimer_quiz_quiz_access_allowed
+	 * filter it served was never applied. The restriction is enforced on the
+	 * course page. Kept for any code that calls it directly.
 	 *
 	 * @since 1.0.0
 	 *

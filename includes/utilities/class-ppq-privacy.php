@@ -4,7 +4,8 @@
  *
  * Registers a WordPress personal-data exporter and eraser for guest quiz
  * attempts, so site owners can honor GDPR access and erasure requests through
- * Tools → Export/Erase Personal Data. Operates on guest attempts only (those
+ * Tools → Export/Erase Personal Data. Since 3.2 it also suggests privacy
+ * policy text (Settings → Privacy → Policy Guide). Operates on guest attempts only (those
  * keyed by guest_email); logged-in users' attempts are tied to their WP account
  * and covered by core's user-centric tooling (feature 007, FR-005).
  *
@@ -51,6 +52,99 @@ class PressPrimer_Quiz_Privacy {
 	public static function init() {
 		add_filter( 'wp_privacy_personal_data_exporters', array( __CLASS__, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( __CLASS__, 'register_eraser' ) );
+
+		// Core takes policy text on admin_init or later, in the admin.
+		add_action( 'admin_init', array( __CLASS__, 'register_policy_content' ) );
+	}
+
+	/**
+	 * Suggest privacy policy text (Settings → Privacy → Policy Guide).
+	 *
+	 * Titled with the plugin's (white-label aware) name.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return void
+	 */
+	public static function register_policy_content() {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+
+		$name = apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) );
+
+		wp_add_privacy_policy_content( $name, self::policy_content() );
+	}
+
+	/**
+	 * The suggested privacy policy text.
+	 *
+	 * Notes for the site owner carry core's privacy-policy-tutorial class
+	 * (shown in the guide, left out when the text is copied); the
+	 * suggested text follows. The note about the email sign-up is left out
+	 * under white-label, where the sign-up never shows (A21).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string Sanitized HTML.
+	 */
+	public static function policy_content() {
+		$white_label = function_exists( 'pressprimer_quiz_white_label_active' ) && pressprimer_quiz_white_label_active();
+
+		$tutorial = array(
+			__( 'This plugin keeps a record of each quiz attempt in your site’s database. The plugin doesn’t send attempts or your users’ details to outside services. Use the text below as a starting point and adjust it to match how you use quizzes.', 'pressprimer-quiz' ),
+		);
+
+		if ( ! $white_label ) {
+			$tutorial[] = __( 'The optional email sign-up shown to administrators sends only the address an administrator types in and submits, to pressprimer.com. It doesn’t involve your users’ data and needs no mention in your policy.', 'pressprimer-quiz' );
+		}
+
+		$suggested = array(
+			array(
+				__( 'Quiz attempts', 'pressprimer-quiz' ),
+				__( 'When you take a quiz on this site, we keep a record of your attempt: your answers, your score and whether you passed, how confident you were in each answer if the quiz asks, the time you spent, when you started and finished, and the page you took it on. If you’re signed in, the attempt is linked to your account. We keep these records so you can see your results, and so the site’s administrators and instructors can review them.', 'pressprimer-quiz' ),
+			),
+			array(
+				__( 'Taking a quiz without an account', 'pressprimer-quiz' ),
+				__( 'If you take a quiz without signing in, we keep your email address, and your name if the quiz asks for it, with your attempt, and give you a private link to your results that works for 30 days. If we ask whether you’d like to hear from us and you agree, we record your answer and when you gave it.', 'pressprimer-quiz' ),
+			),
+			array(
+				__( 'Results emails', 'pressprimer-quiz' ),
+				__( 'If you ask for your results by email, or the site sends them automatically, we send them to your account’s email address or the one you entered.', 'pressprimer-quiz' ),
+			),
+			array(
+				__( 'Your rights', 'pressprimer-quiz' ),
+				__( 'You can ask us for a copy of the quiz records we hold about you, or ask us to erase them.', 'pressprimer-quiz' ),
+			),
+		);
+
+		$content = '';
+
+		foreach ( $tutorial as $paragraph ) {
+			$content .= '<p class="privacy-policy-tutorial">' . esc_html( $paragraph ) . '</p>';
+		}
+
+		$content .= '<p><strong class="privacy-policy-tutorial">' . esc_html__( 'Suggested text:', 'pressprimer-quiz' ) . '</strong></p>';
+
+		foreach ( $suggested as $section ) {
+			$content .= '<p><strong>' . esc_html( $section[0] ) . '</strong> ' . esc_html( $section[1] ) . '</p>';
+		}
+
+		/**
+		 * Filters the suggested privacy policy text.
+		 *
+		 * Addons append paragraphs for what they store (groups, contacts,
+		 * proctoring), so the guide describes the plugins as installed.
+		 * Return HTML; it runs through wp_kses_post() afterwards.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param string $content     Suggested policy HTML.
+		 * @param bool   $white_label Whether white-label branding is on.
+		 */
+		$content = apply_filters( 'pressprimer_quiz_privacy_policy_content', $content, $white_label );
+
+		return wp_kses_post( $content );
 	}
 
 	/**

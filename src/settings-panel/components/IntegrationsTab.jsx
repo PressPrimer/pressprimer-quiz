@@ -80,10 +80,11 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 	);
 	const [loadingTutorlms, setLoadingTutorlms] = useState(lmsStatus.tutorlms?.active || false);
 
+	// The site-wide hourly cap (100 requests; the server sends the real count).
 	const usageData = settingsData.usageData || {
 		requests_this_hour: 0,
-		requests_remaining: 20,
-		rate_limit: 20,
+		requests_remaining: 100,
+		rate_limit: 100,
 		usage_percent: 0,
 	};
 
@@ -342,7 +343,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 	return (
 		<div>
 			{/* AI Provider Section (site-level keys, provider selector). */}
-			<AiProviderSettings ai={ aiState } onChange={ setAiState } usageData={ usageData } />
+			<AiProviderSettings ai={ aiState } onChange={ setAiState } usageData={ usageData } settings={ settings } updateSetting={ updateSetting } whiteLabel={ !! settingsData.whiteLabel } />
 
 			{/* LMS Integrations Section */}
 			<div className="ppq-settings-section">
@@ -363,7 +364,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 						loadingLearndash,
 						learndashStatus,
 						__('LearnDash Not Detected', 'pressprimer-quiz'),
-						__('Install and activate LearnDash to enable this integration. Once active, you can attach PressPrimer quizzes to courses, lessons, and topics.', 'pressprimer-quiz'),
+						__('Install and activate LearnDash to enable this integration. Once active, you can attach quizzes to courses, lessons, and topics.', 'pressprimer-quiz'),
 						<Collapse
 							style={{ marginTop: 16 }}
 							items={[
@@ -419,7 +420,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 						loadingLearnpress,
 						learnpressStatus,
 						__('LearnPress Not Detected', 'pressprimer-quiz'),
-						__('Install and activate LearnPress to enable this integration. Once active, you can attach PressPrimer quizzes to lessons.', 'pressprimer-quiz')
+						__('Install and activate LearnPress to enable this integration. Once active, you can attach quizzes to lessons.', 'pressprimer-quiz')
 					)}
 				</div>
 
@@ -433,7 +434,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 						loadingLifterlms,
 						lifterlmsStatus,
 						__('LifterLMS Not Detected', 'pressprimer-quiz'),
-						__('Install and activate LifterLMS to enable this integration. Once active, you can attach PressPrimer quizzes to lessons.', 'pressprimer-quiz')
+						__('Install and activate LifterLMS to enable this integration. Once active, you can attach quizzes to lessons.', 'pressprimer-quiz')
 					)}
 				</div>
 
@@ -447,7 +448,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 						loadingTutorlms,
 						tutorlmsStatus,
 						__('Tutor LMS Not Detected', 'pressprimer-quiz'),
-						__('Install and activate Tutor LMS to enable this integration. Once active, you can attach PressPrimer quizzes to lessons.', 'pressprimer-quiz')
+						__('Install and activate Tutor LMS to enable this integration. Once active, you can attach quizzes to lessons.', 'pressprimer-quiz')
 					)}
 				</div>
 			</div>
@@ -462,7 +463,7 @@ const IntegrationsTab = ({ settings, updateSetting, settingsData, aiState, setAi
 					</Title>
 					<Paragraph className="ppq-settings-section-description">
 						{__(
-							'Apply CRM tags through WP Fusion when visitors take your quizzes. Logged-in users always sync; guests sync only if they tick the marketing-consent checkbox on the guest email form, which you enable under PressPrimer Quiz → Settings → General → Guest Email Consent. These are the site-wide defaults — individual quizzes can add their own tags in the quiz editor’s Premium Settings tab.',
+							'Apply CRM tags through WP Fusion when visitors take your quizzes. Logged-in users always sync; guests sync only if they tick the marketing-consent checkbox on the guest email form, which you enable on the General tab under Guest Email Consent. These are the site-wide defaults — individual quizzes can add their own tags in the quiz editor’s Premium Settings tab.',
 							'pressprimer-quiz'
 						)}
 					</Paragraph>

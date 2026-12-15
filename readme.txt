@@ -1,20 +1,20 @@
 === PressPrimer Quiz – AI Quiz Maker, Exam Builder & LMS Assessment Plugin ===
 Contributors: pressprimer
-Tags: quiz, learndash, assessment, lms, elearning
+Tags: quiz, exam, assessment, lms, learndash
 Requires at least: 6.4
-Tested up to: 7.1
-Stable tag: 3.1.5
+Tested up to: 7.2
+Stable tag: 3.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Enterprise-grade quiz and assessment platform for educators with AI question generation, LMS integration, and modern themes.
+Quizzes and online exams for educators, with AI question generation, question banks, and LearnDash, Tutor LMS, LifterLMS, and LearnPress integration.
 
 == Description ==
 
-**PressPrimer Quiz** is a professional assessment plugin that bridges the gap between basic quiz plugins and expensive enterprise platforms. Create beautiful, engaging quizzes with AI-powered question generation, deep LMS integration, and the reporting features serious educators need—all without monthly fees or per-student pricing.
+**PressPrimer Quiz** is a free quiz and online exam plugin for educators. Build quizzes from reusable question banks, or generate questions from your own text, PDFs, or Word documents with your OpenAI or Anthropic API key. Add quizzes to lessons in LearnDash, Tutor LMS, LifterLMS, or LearnPress, or to any page with a block or shortcode. Students get feedback on their answers as they go or after they submit, and you see reports on scores, pass rates, and time spent.
 
-**This isn't a crippled trial.** The free version is genuinely useful forever with unlimited quizzes, unlimited questions, AI generation, LMS integration, and six professional themes. We earn upgrades by delivering specialized features, not by hobbling what you get for free.
+**This isn't a limited trial.** The free version is genuinely useful forever with unlimited quizzes, unlimited questions, AI generation, LMS integration, and three professional themes. We earn upgrades by delivering specialized features, not by hobbling what you get for free.
 
 https://www.youtube.com/watch?v=YHyooYXKLo0
 
@@ -22,12 +22,12 @@ https://www.youtube.com/watch?v=YHyooYXKLo0
 
 Most WordPress quiz plugins are built for BuzzFeed-style trivia and basic scoring, not serious assessment. Quiz features in LMS plugins are often afterthoughts with limited reporting, basic features, and dated interfaces. Enterprise quiz platforms can cost thousands per year.
 
-PressPrimer Quiz delivers enterprise-grade assessment and includes all of the critical features you get in premium plugins at no cost:
+PressPrimer Quiz includes, at no cost, the assessment features other plugins charge for:
 
-* **AI-Powered Question Generation** – Use your own OpenAI or Anthropic (Claude) API key to generate questions from text, PDFs, or Word documents. No credits to buy, no middleware fees, no limits.
-* **Deep LMS Integration** – Native integration with popular WordPress LMS plugins, including LearnDash, Tutor LMS, LifterLMS, and LearnPress. Quizzes appear in lessons or topics, trigger completions, and respect enrollment—automatically.
-* **Modern, Beautiful Design** – Six professional themes.
-* **Real Reporting** – Score distribution, category breakdowns, time analytics, confidence reporting, and attempt history. 
+* **AI-Powered Question Generation** – Use your own OpenAI or Anthropic (Claude) API key to generate questions from text, PDFs, or Word documents. No credits to buy and no middleware fees, with optional per-teacher monthly limits.
+* **Deep LMS Integration** – Native integration with popular WordPress LMS plugins, including LearnDash, Tutor LMS, LifterLMS, and LearnPress. Quizzes appear in lessons or topics, can mark them complete, and respect enrollment automatically.
+* **Modern, Beautiful Design** – Three professional themes: Default, Modern, Minimal.
+* **Clear Reporting** – Attempts, average scores, pass rates, and time for every quiz, plus each attempt's answers, time per question, and confidence ratings. Students see a category breakdown on their results page.
 * **Built to Prevent Cheating** – Server-side answer validation means correct answers are never exposed in page source. You can also limit attempts and force delays between retries.
 * **Server-Side Resume That Works Everywhere** – Every answer is instantly saved to the server. Students can pause on their phone and resume on their laptop without losing a single response.
 * **Designed for Real Assessment** – Four multiple-answer scoring modes for every context and institutional grading system. Embed images directly in question stems and answer options with a drag-and-drop uploader.
@@ -41,7 +41,7 @@ PressPrimer Quiz includes features in the free version that competitors charge f
 * **Quiz templates** – Save and reuse quiz settings
 * **Question banks** – Organize and reuse questions across quizzes
 * **Dynamic quiz generation** – Pull random questions based on category, difficulty, and question bank
-* **Guest support** – Optional GDPR-compliant email capture for non-registered users
+* **Guest support** – Optional GDPR-compliant email capture for guests without an account
 * **Four multiple-answer scoring modes** – Right Minus Wrong, Proportional, Partial No Wrong, and All-or-Nothing
 * **Per-question and per-answer feedback** – Explain correct and incorrect answers, with score-banded result messages and optional confidence ratings
 * **Images in questions and answers** – Drag-and-drop uploader with a click-to-zoom lightbox on the front end
@@ -57,16 +57,16 @@ PressPrimer Quiz includes features in the free version that competitors charge f
 
 = Perfect For =
 
-* **Course creators** using LearnDash, TutorLMS, LearnPress, or LifterLMS who need better quizzes than built-in tools
+* **Course creators** using LearnDash, Tutor LMS, LearnPress, or LifterLMS who need better quizzes than built-in tools
 * **Corporate trainers** running compliance assessments at scale
 * **University departments** with thousands of students needing detailed analytics
 * **Test prep programs** requiring support for question pools with thousands of items
-* **Testing providers** who need enterprise reliability without enterprise pricing
+* **Testing providers** who need dependable exams without per-student pricing
 * **Course entrepreneurs** selling premium educational content
 
 = Focused on What Matters for Learning =
 
-PressPrimer Quiz concentrates on multiple choice, multiple answer, and true/false question types to deliver the best possible experience for learning and performance assessment. By focusing on these core formats, we deliver enterprise-quality features, including massive question banks, anti-cheat protection, detailed analytics, and bulletproof reliability.
+PressPrimer Quiz concentrates on multiple choice, multiple answer, and true/false question types to deliver the best possible experience for learning and performance assessment. By focusing on these core formats, we can go deep: large question banks, protection against answer sharing, detailed reporting, and every answer saved as it's given.
 
 = Built-in Integrations =
 
@@ -80,49 +80,51 @@ PressPrimer Quiz automatically detects and integrates with popular WordPress LMS
 
 **LearnPress:** Attach quizzes to lessons via the lesson settings panel. Link passing a quiz to lesson and course completion. Works with open courses, enrolled students, and instructor roles.
 
-**Uncanny Automator:** Four triggers available: User completes a quiz, user passes a quiz, user fails a quiz, and a guest email is captured with marketing consent. The guest-capture trigger runs in "Everyone" recipes (available in both free Uncanny Automator and Automator Pro) and only fires when the guest explicitly opts in to marketing, so consented leads can be routed to any Automator-connected tool.
+**Uncanny Automator:** Four triggers available: "A user completes a quiz", "A user passes a quiz", "A user fails a quiz", and "A guest email is captured with marketing consent". The guest-capture trigger runs in "Everyone" recipes (available in both free Uncanny Automator and Automator Pro) and only fires when the guest explicitly opts in to marketing, so consented leads can be routed to any Automator-connected tool.
 
 All integrations are bundled in the free version.
 
 = Premium Features =
 
-Unlock additional premium features at [pressprimer.com](https://pressprimer.com/). The tiers build on each other — School includes everything in Educator, and Enterprise includes everything in School.
+Unlock additional premium features at [pressprimer.com](https://pressprimer.com/). The tiers build on each other: School includes everything in Educator, and Enterprise includes everything in School.
 
 **Educator**
 
-* **Groups & Assignments** – Organize students into groups, assign quizzes with due dates, and track completion progress
-* **Front-End Dashboard for Teachers & Students** – Groups, assignments, and the full reporting suite on a front-end page, with an option to keep instructors and students out of wp-admin entirely
+* **Groups & Assignments** – Organize students into groups (including LearnDash Groups), assign quizzes with due dates, and track completion progress
+* **Front-End Dashboard for Teachers & Students** – Build quizzes and questions, run groups and assignments, and see student results and the full reporting suite on a front-end page, with an option to keep instructors and students out of wp-admin entirely
+* **Shareable Quiz Links** – Copy a link to a quiz and send it to students, with no page to set up
 * **Contacts & Email Campaigns** – A deduplicated view of guest emails captured from your quizzes, with consent state, CSV export, and erasure. Send campaigns to opted-in contacts, groups, or roles, with sender identification and one-click unsubscribe in every email. It's a basic CRM built right into your quiz platform.
 * **Import/Export** – Move questions between sites or migrate from other quiz plugins with CSV, JSON, and XML support
+* **Shared Question Banks** – Share question banks with co-teachers so you can use each other's questions
 * **Pre-/Post-Test Analysis** – Link quizzes as pre/post pairs and measure learning gain with score and category comparison charts
 * **Quiz Detail Reports** – Per-quiz analytics dashboard with score distribution, category performance, question difficulty analysis, and score trends over time
 * **Assignment Reminder Emails** – Automated reminder emails for students approaching assignment deadlines, with configurable timing windows and customizable templates
-* **AI Distractor Generation** – Generate plausible wrong answers for multiple choice questions using OpenAI or Anthropic (Claude), with individual review and bulk generation across entire question banks
+* **AI Distractors & Answer Feedback** – Generate plausible wrong answers for multiple choice questions and draft feedback that explains each answer, using OpenAI or Anthropic (Claude). Review each suggestion before saving, one question at a time or in bulk across a question bank or quiz
 
 **School**
 
 * **Student Study Plans** – Students build their own scheduled practice plans from teacher-granted question banks, with sessions weighted toward their weak areas, streaks, and an exam-readiness trend
 * **Mastery Tracking** – Per-category mastery scores built from every answer, with a student mastery map and an admin rebuild tool
 * **Spaced Repetition** – Schedule review sessions using the SM-2 and FSRS algorithms with a student dashboard, email reminders, and educator tracking
+* **Score Reports** – Report scaled scores, percentiles, and a topic breakdown on a score report students can print or save as a PDF
+* **Measured Question Difficulty** – See each question's real-world difficulty once it has enough attempts, flagged when it disagrees with the authored rating
 * **Group Performance Reports** – Compare groups side by side, drill into individual member results, and track weekly score trends
 * **Question Quality Analytics** – Identify problem questions with detailed analysis
 * **Curve Grading** – Apply grading curves to quiz scores with multiple methods, right from the dashboard or wp-admin
-* **LearnDash & LifterLMS Quiz Import** – Migrate entire quizzes with questions from LearnDash or LifterLMS, individually or in batches
+* **LearnDash, LifterLMS & Tutor LMS Quiz Import** – Migrate entire quizzes with questions from LearnDash, LifterLMS, or Tutor LMS
 * **xAPI/LRS Integration** – Send detailed learning data to your Learning Record Store for compliance and analytics
 * **WP Fusion Integration** – Apply CRM tags on quiz registration, completion, pass, or fail across 60+ CRMs through WP Fusion
 
 **Enterprise**
 
-* **Quiz Proctoring** – Monitor tab switches and fullscreen exits during quiz attempts with configurable flag thresholds, incident reports, per-quiz overrides, and desktop-only enforcement — including review views on the front-end dashboard
+* **Quiz Proctoring** – Monitor tab switches and fullscreen exits during quiz attempts with configurable flag thresholds, incident reports, per-quiz overrides, and desktop-only enforcement, with review views on the front-end dashboard
 * **Integrity Analytics** – Flag completed attempts with statistically unusual patterns (timing, answer similarity, shared devices, concurrent sessions) for review
 * **Branching Logic** – Create rules that skip or jump to questions based on student answers, with path-through-quiz visualization in reports
 * **White-Label Branding** – Remove all PressPrimer branding across the admin and the front-end dashboard, and customize with your own logos, colors, and plugin name
 * **Audit Logging** – Read-only log of every quiz, question, settings, and attempt change for compliance and accountability
 * **Question Recovery & Version History** – Restore deleted questions and track every edit with one-click rollback to previous versions
 
-= Scale-Ready Architecture =
-
-Built for serious deployment:
+= Built to Scale =
 
 * Custom database tables handle 10,000+ questions and 100,000+ attempts
 * Object caching support for high-traffic sites
@@ -132,6 +134,8 @@ Built for serious deployment:
 = Documentation & Support =
 
 * [Knowledge Base](https://pressprimer.com/knowledge-base/)
+* [Support forum](https://wordpress.org/support/plugin/pressprimer-quiz/) for questions about the free plugin
+* Premium add-on owners: [contact us](https://pressprimer.com/contact/)
 
 = Source Code & Development =
 
@@ -147,7 +151,7 @@ The `/src` directory contains all unminified source files. The plugin uses webpa
 
 = Third-Party Libraries =
 
-Math notation rendering uses [KaTeX](https://katex.org/) (version 0.17.0, MIT license), bundled locally in `assets/vendor/katex/` — there are no external or CDN requests. The official minified distribution is included; it is obtained via `npm install katex@0.17.0` and the files are copied from the package's `dist/` directory (`katex.min.js`, `katex.min.css`, `contrib/auto-render.min.js`, and the woff2/woff fonts). The complete, unminified source for this exact version is available in the KaTeX GitHub repository at the [v0.17.0 release](https://github.com/KaTeX/KaTeX/releases/tag/v0.17.0), and in the `katex@0.17.0` npm package's `dist/` directory, which ships the unminified `katex.js` and `katex.css` alongside the minified files bundled here. KaTeX is loaded only when the Math Notation setting is enabled and a quiz actually contains math notation.
+Math notation rendering uses [KaTeX](https://katex.org/) (version 0.17.0, MIT license), bundled locally in `assets/vendor/katex/`, so there are no external or CDN requests. The official minified distribution is included; it is obtained via `npm install katex@0.17.0` and the files are copied from the package's `dist/` directory (`katex.min.js`, `katex.min.css`, `contrib/auto-render.min.js`, and the woff2/woff fonts). The complete, unminified source for this exact version is available in the KaTeX GitHub repository at the [v0.17.0 release](https://github.com/KaTeX/KaTeX/releases/tag/v0.17.0), and in the `katex@0.17.0` npm package's `dist/` directory, which ships the unminified `katex.js` and `katex.css` alongside the minified files bundled here. KaTeX is loaded only when the Math Notation setting is enabled and a quiz actually contains math notation.
 
 == Installation ==
 
@@ -168,33 +172,65 @@ Math notation rendering uses [KaTeX](https://katex.org/) (version 0.17.0, MIT li
 
 = LMS Integration =
 
-If you have LearnDash, Tutor LMS, LifterLMS, or LearnPress installed, integration features enable automatically. No configuration required—just edit a lesson or topic and you'll see the quiz attachment options.
+If you have LearnDash, Tutor LMS, LifterLMS, or LearnPress installed, integration features enable automatically. No configuration is required. Edit a lesson or topic and you'll see the quiz attachment options.
 
 == Frequently Asked Questions ==
 
 = Is this really free forever, or is it a limited trial? =
 
-It's really free forever and not locked down. PressPrimer Quiz includes unlimited quizzes, unlimited questions, AI generation (with your own API key), LMS integrations, confidence ratings, per-question feedback, and six professional themes in the free version. We believe in earning upgrades by offering genuinely valuable premium features, not by crippling the free experience.
+It's really free forever and not locked down. PressPrimer Quiz includes unlimited quizzes, unlimited questions, AI generation (with your own API key), LMS integrations, confidence ratings, per-question feedback, and three professional themes in the free version. We believe in earning upgrades by offering genuinely valuable premium features, not by crippling the free experience.
 
 = How does AI question generation work? =
 
-You provide your own OpenAI or Anthropic (Claude) API key in the plugin settings and choose which provider to use. When generating questions, the plugin calls your chosen provider directly—no middleware, no credits to purchase, no per-question fees. You pay the provider directly at their standard API rates (typically pennies per quiz). Generate from pasted text or uploaded PDF/Word documents. Review and edit every question before adding items to question banks.
+You provide your own OpenAI or Anthropic (Claude) API key in the plugin settings and choose which provider to use. When generating questions, the plugin calls your chosen provider directly, with no middleware, no credits to purchase, and no per-question fees. You pay the provider directly at their standard API rates (typically pennies per quiz). Generate from pasted text or uploaded PDF or Word (.docx) documents. Review and edit every question before adding items to question banks.
 
-= How does the server-side resume feature work? =
+= Does PressPrimer Quiz work with LearnDash? =
 
-Every time a student selects an answer, it's immediately saved to your WordPress database. If users close their browser, switch devices, or lose internet connection, their progress is preserved. When they return—even from a different device—they pick up exactly where they left off. This works for logged-in users automatically; guest users maintain progress via session tokens.
+Yes. Attach a quiz to a LearnDash course, lesson, or topic from its edit screen. When a student passes, the lesson or topic is marked complete, and a course quiz completes the course. Students can't mark the lesson complete until they pass. The integration turns on by itself when LearnDash is active.
+
+= Does PressPrimer Quiz work with Tutor LMS? =
+
+Yes. Attach a quiz to a Tutor LMS lesson from the lesson editor or the course builder. Turn on "Require passing score to complete lesson" and the lesson can't be completed until the student passes. Passing completes it, and Tutor LMS completes the course as usual.
+
+= Does PressPrimer Quiz work with LifterLMS? =
+
+Yes. Attach a quiz to a LifterLMS lesson in the PressPrimer Quiz box on the lesson editor. Turn on "Require passing score to complete lesson" and the lesson can't be marked complete until the student passes. Passing completes it, and LifterLMS completes the course as usual.
+
+= Does PressPrimer Quiz work with LearnPress? =
+
+Yes. Attach a quiz to a LearnPress lesson in its lesson settings. With "Require quiz pass to complete lesson" on, the lesson's Complete button appears once the student passes. With it off, submitting the quiz completes the lesson.
 
 = Does it work without an LMS plugin? =
 
-Absolutely. PressPrimer Quiz works as a standalone quiz plugin. Use Gutenberg blocks or shortcodes to embed quizzes in any page or post. The LMS integrations are a bonus that enable automatically when an LMS is detected—they don't restrict standalone use.
+Absolutely. PressPrimer Quiz works as a standalone quiz plugin. Use Gutenberg blocks or shortcodes to embed quizzes in any page or post. The LMS integrations are a bonus that turn on automatically when an LMS is detected, and they don't restrict standalone use.
 
 = Will this conflict with my LMS's built-in quizzes? =
 
-No. PressPrimer Quiz operates independently from native LMS quiz features. You can use both simultaneously—our quizzes appear via meta boxes and don't modify or interfere with built-in quiz functionality.
+No. PressPrimer Quiz operates independently from native LMS quiz features. You can use both at the same time. Our quizzes are added through their own settings and don't modify or interfere with built-in quiz functionality.
+
+= Can I import my LearnDash, LifterLMS, or Tutor LMS quizzes? =
+
+Yes, with the School add-on. LMS Quiz Import brings quizzes and their questions from LearnDash, LifterLMS, and Tutor LMS into PressPrimer Quiz.
+
+= How does the server-side resume feature work? =
+
+Every time a student selects an answer, it's immediately saved to your WordPress database. If students close their browser, switch devices, or lose their internet connection, their progress is preserved. When they return, even on a different device, they pick up exactly where they left off. This works automatically for logged-in students; guests keep their progress through a session token.
+
+= Can I write math equations in questions? =
+
+Yes. Turn on Math Notation in Settings › General, then write LaTeX in questions and answers. It's rendered with KaTeX, which is bundled with the plugin, so there are no outside requests, and it loads only on quizzes that use math.
+
+= Where do students see their past results? =
+
+On any page with the PressPrimer Quiz Dashboard block or the `[pressprimer_quiz_dashboard]` shortcode. Students see their recent activity and a My Results list of every attempt, with the score, whether they passed, and a link to the results or to resume. For a simple table, use the PPQ Quiz Attempts block or `[pressprimer_quiz_my_attempts]`.
+
+= Where do I get help with the free plugin? =
+
+Ask in the [PressPrimer Quiz support forum](https://wordpress.org/support/plugin/pressprimer-quiz/) on WordPress.org. We answer questions about the free plugin there, so other educators can find the answers too. If you own a premium add-on (Educator, School, or Enterprise), [contact us at pressprimer.com](https://pressprimer.com/contact/) with questions about it, since the WordPress.org forums are for the free plugin only.
 
 == External Services ==
 
-This plugin connects to external third-party services. Use of these services is optional and requires explicit user configuration.
+This plugin can connect to the external services below. Each one is optional: nothing is sent unless a user sets the service up or submits its form.
 
 = OpenAI API =
 
@@ -246,6 +282,26 @@ This plugin also offers optional AI-powered question generation using the Anthro
 
 **Note:** You are responsible for your own use of the Anthropic API and must agree to Anthropic's terms when obtaining an API key. API usage costs are billed directly by Anthropic to the API key holder.
 
+= PressPrimer email sign-up (pressprimer.com) =
+
+This plugin offers administrators an optional email sign-up for tips on using it. When (and only when) an administrator types an email address into the sign-up form and clicks the button, the plugin sends it to pressprimer.com to register the subscription.
+
+**When data is sent:**
+* Only when an administrator submits the sign-up form
+* Never automatically: no telemetry, no activation pings, no site or environment data
+
+**What data is sent:**
+* The email address typed into the form
+* A tag naming the screen the form was on (the setup tour's finish or the Dashboard)
+
+**Unsubscribing:** every email includes an unsubscribe link.
+
+**Service provider:** PressPrimer
+* [Terms of Service](https://pressprimer.com/terms-conditions/)
+* [Privacy Policy](https://pressprimer.com/privacy-policy/)
+
+Dismissing the sign-up is remembered on your own site only.
+
 == Screenshots ==
 
 1. PressPrimer Dashboard with key stats and quick actions
@@ -255,6 +311,60 @@ This plugin also offers optional AI-powered question generation using the Anthro
 5. Admin reporting with analytics
 
 == Changelog ==
+
+= 3.2.0 =
+* Added: The quiz, question and question bank editors can now open on the front-end dashboard with PressPrimer Quiz Educator 3.2.
+* Added: Draft questions. Mark a question as a draft or publish it from the question editor or the Questions list.
+* Added: A setup tour for new sites. After a fresh install, the admin who activated the plugin lands on the Dashboard, where the tour walks them through building a real first quiz.
+* Added: Admins can sign up for tips on building better quizzes at the end of the setup tour or from a Dashboard card.
+* Added: WordPress's privacy policy guide now has a section on what PressPrimer Quiz stores.
+* Added: A Monthly Limit per Teacher setting in Settings > Integrations caps how many AI items each teacher can use per month.
+* Added: Export CSV on the Recent Attempts report.
+* Added: A Dashboard Width setting, and Wide and Full width for the dashboard block, so the front-end dashboard can be wider than a narrow theme column.
+* Added: The quiz editor's Premium Settings tab shows admins the options other PressPrimer Quiz plans add.
+* Added: Results emails can use tokens supplied by add-ons.
+* Added: For developers: REST endpoints and editor hooks for building quizzes, questions and banks outside wp-admin, and the pressprimer_quiz_show_prompts and pressprimer_quiz_source_url_query_args filters.
+* Changed: Rules on a teacher's dynamic quiz draw only from questions that teacher can use.
+* Changed: Dynamic quizzes draw only published questions. The update publishes existing draft questions once.
+* Changed: The setup tour is for site administrators only.
+* Improved: The question editor in wp-admin opens faster.
+* Improved: Text pasted into questions and answers from Word, Google Docs, web pages or AI tools no longer brings stray formatting with it.
+* Improved: AI question generation keeps the questions you haven't added yet on screen after you save some.
+* Improved: The front-end dashboard's sidebar is narrower and can collapse to icons.
+* Improved: Report tables scroll inside their card on narrow screens.
+* Improved: The Upgrade page lists each plan's features, including what's new in 3.2.
+* Improved: The Plugins screen and Settings > Status link to the WordPress.org support forum.
+* Fixed: Quizzes attached to LearnDash lessons and topics now appear with LearnDash's Modern UI (Course Page), and course quizzes appear on Legacy-theme course pages.
+* Fixed: The Tutor LMS and LifterLMS lesson quiz pickers say "No quizzes found" when a search finds nothing.
+* Fixed: Teachers can save questions only into their own question banks.
+* Fixed: Teachers can no longer see or copy questions and banks they can't use.
+* Fixed: Copying a quiz keeps its Practice Mode and Question Exposure Control settings.
+* Fixed: Saving a quiz or quiz template without opening every tab no longer resets settings on the tabs you didn't open.
+* Fixed: A quiz's Require Desktop Browser setting now saves.
+* Fixed: Permanently deleting a question no longer deletes Media Library images that PressPrimer Quiz didn't upload.
+* Fixed: Sorting in the Recent Attempts and Quiz Performance reports now works.
+* Fixed: Reports and the Dashboard count attempts by your site's time zone and show dates in your site's date and time formats.
+* Fixed: Question, quiz and bank dates follow your site's time zone on hosts whose database runs in another time zone.
+* Fixed: The notice shown after 100 completed attempts now opens its links when a popup blocker is on.
+* Fixed: On mid-size screens, the quiz editor's Add Questions list no longer slides under the admin menu.
+* Fixed: Settings > Integrations shows each AI provider's own saved key.
+* Fixed: When AI isn't set up, teachers no longer see the Generate with AI tab in question banks.
+* Fixed: AI generation now says so when an OpenAI response is cut off at its length limit.
+* Fixed: Guests can no longer start a quiz that requires logging in or an email without meeting that requirement.
+* Fixed: Score-banded feedback now shows for scores between two bands, such as 79.5%.
+* Fixed: Wrong answers no longer show "Partial credit: 0.00 points" when a quiz hides points.
+* Fixed: Text with a count of one now reads correctly, such as "1 attempt" instead of "1 attempts".
+* Fixed: Apply template no longer offers teachers premium presets they can't use.
+* Fixed: White-label branding now also covers the AI and WP Fusion settings, the LMS integration text and the block inserter.
+* Fixed: Add-on screens on the front-end dashboard now show their translations, and form fields look right under themes such as Astra.
+* Fixed: Switching a question to True/False fills in "True" and "False".
+* Fixed: A question or answer that reads "0" can now be saved, and AI question generation no longer drops an answer that reads "0".
+* Fixed: Reactivating PressPrimer Quiz no longer removes the add-ons' permissions from the PressPrimer Teacher role.
+* Fixed: Deleting PressPrimer Quiz with Remove Data on Uninstall turned on no longer deletes the settings and licenses of add-ons that are still installed.
+* Fixed: On PHP 8.5, a question with no difficulty set wrote a deprecation notice to the debug log.
+* Fixed: When adding existing questions to a bank, a question with no difficulty set showed "null" in the Difficulty column.
+* Deprecated: The pressprimer_quiz_search_question_author_ids filter, which is no longer applied, and PressPrimer_Quiz_Upgrade_Page's feature list methods.
+* Removed: The unused admin-ajax actions pressprimer_quiz_get_available_questions, pressprimer_quiz_add_quiz_questions and pressprimer_quiz_remove_quiz_question.
 
 = 3.1.5 =
 * Fixed: On LearnDash lessons and topics with a quiz attached, the Mark Complete button now stays hidden until the student passes the quiz in LearnDash's modern design and in Focus Mode. Before, a button showed that did nothing when clicked.
@@ -459,6 +569,9 @@ This plugin also offers optional AI-powered question generation using the Anthro
 * Full internationalization support
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+Adds draft questions, a setup tour, a monthly AI limit per teacher and a Recent Attempts CSV export. A one-time update publishes existing draft questions and corrects stored dates on some hosts. Update PressPrimer Quiz before its add-ons.
 
 = 3.1.5 =
 Fixes lesson completion for quizzes on LearnDash and LifterLMS lessons. Recommended for sites using either.

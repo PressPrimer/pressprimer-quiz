@@ -11,13 +11,21 @@ import { Card, Typography, Tooltip, Space, Progress } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 import ImageUploadModal from './ImageUploadModal';
 import MathInsertModal from './MathInsertModal';
+import { useEditorContext } from '../../editors/EditorContext';
+import { getPpqContentStyle } from '../../utils/ppqTheme';
+import { cleanPastedHtml, stylePluginImages } from '../../utils/cleanPastedHtml';
 
 const { Title, Text } = Typography;
 
-// Math notation authoring is shown only when the site setting is on.
-const mathEnabled = !!window.pressprimerQuizQuestionData?.mathEnabled;
+// Dashboard stem editors get their own IDs, so a page can hold more than one.
+let stemCounter = 0;
+
 
 const StemEditor = ({ value, onChange }) => {
+	const { surface, site } = useEditorContext();
+	const isDashboard = 'dashboard' === surface;
+	// Math notation authoring is shown only when the site setting is on.
+	const mathEnabled = site.mathEnabled;
 	const [charCount, setCharCount] = useState(0);
 	const [imageModalOpen, setImageModalOpen] = useState(false);
 	const [mathModalOpen, setMathModalOpen] = useState(false);
@@ -25,7 +33,8 @@ const StemEditor = ({ value, onChange }) => {
 	const editorInstanceRef = useRef(null);
 	const textareaSyncRef = useRef(null);
 	const maxChars = 10000;
-	const editorId = 'ppq-stem-editor';
+	// wp-admin keeps its one fixed ID.
+	const [editorId] = useState(() => (isDashboard ? `ppq-stem-editor-${++stemCounter}` : 'ppq-stem-editor'));
 	const [isInitialized, setIsInitialized] = useState(false);
 	const onChangeRef = useRef(onChange);
 
@@ -52,9 +61,28 @@ const StemEditor = ({ value, onChange }) => {
 					window.wp.editor.initialize(editorId, {
 						tinymce: {
 							wpautop: true,
-							plugins: 'lists,link,textcolor,paste,wordpress,wplink',
+							// The dashboard uses TinyMCE's own link dialog: wplink
+							// needs wp-admin's ajaxurl.
+							plugins: isDashboard
+								? 'lists,link,textcolor,paste,wordpress'
+								: 'lists,link,textcolor,paste,wordpress,wplink',
+							...(isDashboard ? { content_style: getPpqContentStyle(editorRef.current) } : {}),
 							toolbar1: `formatselect,bold,italic,bullist,numlist,link,forecolor,ppq_image,${mathEnabled ? 'ppq_math,' : ''}removeformat`,
 							height: 300,
+							// Pasted text: the same clean-up in every browser (feature 5).
+							// What the author copies inside an editor keeps its formatting.
+							paste_webkit_styles: 'none',
+							paste_retain_style_properties: '',
+							paste_preprocess: (plugin, args) => {
+								if (!args.internal) {
+									args.content = cleanPastedHtml(args.content);
+								}
+							},
+							paste_postprocess: (plugin, args) => {
+								if (!args.internal) {
+									stylePluginImages(args.node);
+								}
+							},
 							setup: (editor) => {
 								editor.addButton('ppq_image', {
 									icon: 'image',
@@ -224,6 +252,7 @@ const StemEditor = ({ value, onChange }) => {
 
 	return (
 		<Card
+			className="ppq-question-stem-card"
 			title={
 				<Space>
 					<Title level={4} style={{ margin: 0 }}>

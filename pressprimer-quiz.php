@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       PressPrimer Quiz
- * Plugin URI:        https://pressprimer.com/quiz
+ * Plugin URI:        https://pressprimer.com/pressprimer-quiz/
  * Description:       Enterprise-grade quiz and assessment platform for educators with AI question generation, LMS integration, and modern themes.
- * Version:           3.1.5
+ * Version:           3.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            PressPrimer
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants
-define( 'PRESSPRIMER_QUIZ_VERSION', '3.1.5' );
+define( 'PRESSPRIMER_QUIZ_VERSION', '3.2.0' );
 define( 'PRESSPRIMER_QUIZ_PLUGIN_FILE', __FILE__ );
 define( 'PRESSPRIMER_QUIZ_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'PRESSPRIMER_QUIZ_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -31,7 +31,7 @@ define( 'PRESSPRIMER_QUIZ_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 // The 3.1.0 chain has two steps: '3.1.0' (columns; retry-safe) and
 // '3.1.0.1' (one-time confidence value mapping — isolated so a column-step
 // retry can never re-run it). The constant tracks the LAST chain step.
-define( 'PRESSPRIMER_QUIZ_DB_VERSION', '3.1.2' );
+define( 'PRESSPRIMER_QUIZ_DB_VERSION', '3.2.0.3' );
 
 // Composer autoloader (for smalot/pdfparser and other vendor dependencies)
 if ( file_exists( PRESSPRIMER_QUIZ_PLUGIN_PATH . 'vendor/autoload.php' ) ) {
@@ -153,6 +153,64 @@ function pressprimer_quiz_has_addon( $tier ) {
 	);
 
 	return isset( $constants[ $tier ] ) && defined( $constants[ $tier ] );
+}
+
+/**
+ * Whether white-label branding is on.
+ *
+ * While Enterprise is loaded, reads its white-label setting
+ * (`pressprimer_quiz_enterprise_white_label_enabled`), the same option
+ * Enterprise's own check reads. The filter lets a site override the answer.
+ *
+ * @since 3.2.0
+ *
+ * @return bool True when white-label branding is on.
+ */
+function pressprimer_quiz_white_label_active() {
+	$active = defined( 'PRESSPRIMER_QUIZ_ENTERPRISE_VERSION' )
+		&& (bool) get_option( 'pressprimer_quiz_enterprise_white_label_enabled', false );
+
+	/**
+	 * Filters whether white-label branding is on.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param bool $active Whether white-label branding is on.
+	 */
+	return (bool) apply_filters( 'pressprimer_quiz_white_label_active', $active );
+}
+
+/**
+ * Whether a kind of in-product prompt may show.
+ *
+ * One switch for every prompt: `add_filter( 'pressprimer_quiz_show_prompts',
+ * '__return_false' )` turns them all off, and `$type` allows targeted control.
+ *
+ * - 'upsell': the Upgrade menu and page, the Reports locked cards, the quiz
+ *   editor's locked Premium options and the touchpoints. Default: on until
+ *   Enterprise is active.
+ * - 'review' (the review notice) and 'email-optin' (the opt-in card and the
+ *   onboarding ask). Default: on unless white-label is on.
+ *
+ * @since 3.2.0
+ *
+ * @param string $type 'upsell', 'review' or 'email-optin'.
+ * @return bool True when prompts of that type may show.
+ */
+function pressprimer_quiz_show_prompts( $type = 'upsell' ) {
+	$default = 'upsell' === $type
+		? ! PressPrimer_Quiz_Premium_Catalog::tier_active( 'enterprise' )
+		: ! pressprimer_quiz_white_label_active();
+
+	/**
+	 * Filters whether a kind of in-product prompt may show.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param bool   $show Whether prompts of this type may show.
+	 * @param string $type 'upsell', 'review' or 'email-optin'.
+	 */
+	return (bool) apply_filters( 'pressprimer_quiz_show_prompts', $default, $type );
 }
 
 /**

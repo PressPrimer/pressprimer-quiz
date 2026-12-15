@@ -5,15 +5,22 @@
  * @since 1.0.0
  */
 
-import { render } from '@wordpress/element';
+import { createRoot } from '@wordpress/element';
 import { message } from 'antd';
 import BankEditor from './components/BankEditor';
+import { createAdminNav } from '../editors/adminNav';
+import { getSlotRegistry } from '../editors/slots';
 import './style.css';
+import './admin/style.css';
+
+// Define window.PPQ.editors.registerSlot() now, so addon scripts that load
+// after this one can register slots before the editor mounts.
+getSlotRegistry();
 
 // Configure Ant Design message component
 message.config({
 	top: 50, // Position below WordPress admin bar (32px height + some padding)
-	duration: 10, // Show messages for 10 seconds
+	duration: 5, // Show messages for 5 seconds
 	maxCount: 3, // Show max 3 messages at once
 });
 
@@ -25,7 +32,17 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Get bank data from localized script
 		const bankData = window.pressprimerQuizBankData || {};
 
-		// Render the editor
-		render(<BankEditor bankData={bankData} />, root);
+		// wp-admin passes the localized data and the wp-admin navigation
+		// adapter; the editor reads no window globals itself.
+		const nav = createAdminNav(window.pressprimerQuizAdmin?.adminUrl || '');
+
+		createRoot(root).render(
+			<BankEditor
+				key={`bank-${bankData.id || 'new'}`}
+				data={bankData}
+				surface="admin"
+				nav={nav}
+			/>
+		);
 	}
 });

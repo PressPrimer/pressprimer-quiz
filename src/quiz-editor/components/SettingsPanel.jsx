@@ -5,7 +5,7 @@
  * @since 1.0.0
  */
 
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Form,
 	Input,
@@ -32,6 +32,7 @@ import {
 } from '@ant-design/icons';
 import ApplyTemplateButton from '../templates/ApplyTemplateButton';
 import SaveAsTemplateButton from '../templates/SaveAsTemplateButton';
+import { useEditorContext } from '../../editors/EditorContext';
 
 const { TextArea } = Input;
 const { Title, Text } = Typography;
@@ -118,6 +119,13 @@ const DISPLAY_OPTION_SECTIONS = [
  *                                              fresh quiz, shown as a badge (empty otherwise).
  */
 const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {}, maxAnswersWarnings = [], saving = false, applyTemplate, collectTemplateSettings, defaultsFromName = '' }) => {
+	// The dashboard shows fixed-question settings only: choosing the
+	// generation mode, question pools and Save as template stay in wp-admin.
+	const isAdminSurface = 'admin' === useEditorContext().surface;
+	const tocSections = isAdminSurface
+		? TOC_SECTIONS
+		: TOC_SECTIONS.filter((section) => 'ppq-settings-question-generation' !== section.id);
+
 	// Watch access_mode to show/hide login message field
 	const accessMode = Form.useWatch('access_mode', form);
 
@@ -133,8 +141,12 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 	const passPercent = Form.useWatch('pass_percent', form);
 
 	// Watch scoring mode so the selected card highlights as the user clicks.
+	// The field is null while the quiz uses the site default; choosing the
+	// Site Default card sets it back to null (QuizEditor).
 	const maScoringMode = Form.useWatch('ma_scoring_mode', form);
 	const siteDefaultMaScoring = quizData.default_ma_scoring || 'right_minus_wrong';
+	const effectiveMaScoring = maScoringMode || siteDefaultMaScoring;
+	const toMaScoringValue = (value) => (value === siteDefaultMaScoring ? null : value);
 
 	// Scoring-mode copy (labels, descriptions, examples) localized from PHP's
 	// shared copy provider — see PressPrimer_Quiz_Scoring_Copy::get_modes_for_js().
@@ -199,11 +211,11 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 		{applyTemplate && (
 			<div className="ppq-settings-toolbar">
 				<ApplyTemplateButton form={form} quizData={quizData} onApply={applyTemplate} />
-				{quizData.canManageSettings && collectTemplateSettings && (
+				{isAdminSurface && quizData.canManageSettings && collectTemplateSettings && (
 					<SaveAsTemplateButton onCollectSettings={collectTemplateSettings} />
 				)}
 				{defaultsFromName && (
-					<Tag color="blue" style={{ alignSelf: 'center', marginInlineStart: 4 }}>
+					<Tag color="blue" className="ppq-settings-defaults-tag" style={{ alignSelf: 'center', marginInlineStart: 4 }}>
 						{sprintf(
 							/* translators: %s: template name. */
 							__('Defaults from: %s', 'pressprimer-quiz'),
@@ -219,7 +231,10 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 					type="warning"
 					showIcon
 					message={__('Some settings are locked by branching rules', 'pressprimer-quiz')}
-					description={__('This quiz has active branching rules that require paginated mode, no question randomization, and no backward navigation. Remove the branching rules to unlock these settings.', 'pressprimer-quiz')}
+					description={quizData.branchingActive
+						? __('This quiz has active branching rules that require paginated mode, no question randomization, and no backward navigation. Remove the branching rules to unlock these settings.', 'pressprimer-quiz')
+						// Someone who can't manage branching can't remove the rules.
+						: __('An administrator added branching rules to this quiz, so these settings are fixed.', 'pressprimer-quiz')}
 				/>
 			)}
 			{/* Basic Information */}
@@ -247,6 +262,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 						</Space>
 					}
 					name="title"
+					className="ppq-quiz-title-field"
 					rules={[{ required: true, message: __('Please enter a quiz title', 'pressprimer-quiz') }]}
 				>
 					<Input
@@ -287,6 +303,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 								</Space>
 							}
 							name="status"
+							className="ppq-quiz-status-field"
 							style={{ marginBottom: 0 }}
 						>
 							<Select size="small" style={{ width: 240 }} options={[
@@ -323,6 +340,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 			</div>
 
 			{/* Question Generation */}
+			{isAdminSurface && (
 			<div id="ppq-settings-question-generation" className="ppq-settings-section">
 			<Card
 				title={
@@ -391,6 +409,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 				</Form.Item>
 			</Card>
 			</div>
+			)}
 
 			{/* Quiz Behavior */}
 			<div id="ppq-settings-quiz-behavior" className="ppq-settings-section">
@@ -545,11 +564,16 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 					{__('Examples below assume a question worth 1 point where 3 of the answer options are marked correct.', 'pressprimer-quiz')}
 				</Text>
 
-				<Form.Item name="ma_scoring_mode" style={{ marginBottom: 0 }}>
+				<Form.Item
+					name="ma_scoring_mode"
+					style={{ marginBottom: 0 }}
+					getValueProps={(value) => ({ value: value || siteDefaultMaScoring })}
+					normalize={toMaScoringValue}
+				>
 					<Radio.Group style={{ width: '100%' }}>
 						<Space direction="vertical" style={{ width: '100%' }} size="small">
 							{maScoringOptions.map((option) => {
-								const isSelected = maScoringMode === option.value;
+								const isSelected = effectiveMaScoring === option.value;
 								const isSiteDefault = option.value === siteDefaultMaScoring;
 								return (
 									<Card
@@ -561,7 +585,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 											backgroundColor: isSelected ? '#e6f7ff' : '#fff',
 											cursor: 'pointer',
 										}}
-										onClick={() => form.setFieldsValue({ ma_scoring_mode: option.value })}
+										onClick={() => form.setFieldsValue({ ma_scoring_mode: toMaScoringValue(option.value) })}
 									>
 										<Row gutter={12} align="top" wrap={false} style={{ width: '100%' }}>
 											<Col flex="none" style={{ paddingTop: 2 }}>
@@ -984,15 +1008,22 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 
 				<Divider />
 
-				{/* Question Pool */}
-				<Text strong>{__('Question Pool', 'pressprimer-quiz')}</Text>
-				<Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 12 }}>
-					{__('Randomly select a subset of questions for each attempt', 'pressprimer-quiz')}
-				</Text>
+				{/* Question Pool (wp-admin only) */}
+				{isAdminSurface && (
+					<>
+						<Text strong>{__('Question Pool', 'pressprimer-quiz')}</Text>
+						<Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 12 }}>
+							{__('Randomly select a subset of questions for each attempt', 'pressprimer-quiz')}
+						</Text>
+					</>
+				)}
 
 				<Row gutter={24}>
+					{/* On the dashboard this column has only Prefer Unseen
+					    Questions, for a dynamic quiz. */}
+					{(isAdminSurface || generationMode === 'dynamic') && (
 					<Col xs={24} sm={12}>
-						{(() => {
+						{isAdminSurface && (() => {
 							const poolSize = Number(quizData.pool_size) || 0;
 
 							if (poolSize === 0 && !quizData.id) {
@@ -1067,7 +1098,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 													{poolSize > 0
 														? sprintf(
 															/* translators: %d: total number of questions in pool */
-															__('From a pool of %d available questions', 'pressprimer-quiz'),
+															_n('From a pool of %d available question', 'From a pool of %d available questions', poolSize, 'pressprimer-quiz'),
 															poolSize
 														)
 														: __('Save quiz and add questions to see pool size', 'pressprimer-quiz')}
@@ -1082,13 +1113,24 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 											{maxQuestions && maxQuestions > 0 && maxQuestions <= 100 && passPercent > 0 && (
 												<Alert
 													type="warning"
-													message={sprintf(
-														/* translators: 1: number of questions, 2: pass percentage, 3: number of correct answers needed */
-														__('With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answers to pass.', 'pressprimer-quiz'),
-														maxQuestions,
-														passPercent,
-														Math.ceil((maxQuestions * passPercent) / 100)
-													)}
+													message={1 === Number(maxQuestions)
+														? sprintf(
+															/* translators: 1: pass percentage */
+															__('With 1 question and a %1$d%% pass rate, students need to answer it correctly to pass.', 'pressprimer-quiz'),
+															passPercent
+														)
+														: sprintf(
+															/* translators: 1: number of questions, 2: pass percentage, 3: number of correct answers needed */
+															_n(
+																'With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answer to pass.',
+																'With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answers to pass.',
+																Math.ceil((maxQuestions * passPercent) / 100),
+																'pressprimer-quiz'
+															),
+															maxQuestions,
+															passPercent,
+															Math.ceil((maxQuestions * passPercent) / 100)
+														)}
 													showIcon
 													style={{ marginTop: 12, marginBottom: 0 }}
 												/>
@@ -1124,6 +1166,7 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 							</Form.Item>
 						)}
 					</Col>
+					)}
 					<Col xs={24} sm={12}>
 						<Form.Item
 							label={
@@ -1220,10 +1263,13 @@ const SettingsPanel = ({ form, generationMode, setGenerationMode, quizData = {},
 					}
 					className="ppq-settings-toc-card"
 				>
+					{/* Scroll without writing #section to the address: on the
+					    dashboard the hash is the shell's route. */}
 					<Anchor
 						affix={false}
 						targetOffset={80}
-						items={TOC_SECTIONS.map((s) => ({
+						onClick={(e) => e.preventDefault()}
+						items={tocSections.map((s) => ({
 							key: s.id,
 							href: `#${s.id}`,
 							title: s.label,

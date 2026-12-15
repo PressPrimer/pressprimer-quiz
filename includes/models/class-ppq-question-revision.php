@@ -146,17 +146,38 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 	}
 
 	/**
+	 * Get the timestamp columns, written in local time
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[] Column names.
+	 */
+	protected static function get_timestamp_columns() {
+		return [ 'created_at' ];
+	}
+
+	/**
 	 * Create new revision
 	 *
-	 * Creates a new revision for a question with auto-incremented version number.
+	 * Creates a new revision for a question with auto-incremented version number,
+	 * makes it the question's current revision, and fires
+	 * `pressprimer_quiz_question_revision_created`.
+	 *
+	 * The current revision is written straight to the database, so a question
+	 * object loaded before this call still holds the old current_revision_id.
+	 * Call refresh() on it before any save(): save() writes the old ID back and
+	 * undoes the new revision.
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Added $source; fires pressprimer_quiz_question_revision_created.
 	 *
-	 * @param int   $question_id Question ID.
-	 * @param array $data        Revision data (stem, answers, feedback, settings).
+	 * @param int    $question_id Question ID.
+	 * @param array  $data        Revision data (stem, answers, feedback, settings).
+	 * @param string $source      What wrote the revision: 'rest', 'import', 'ai',
+	 *                            'restore' or 'addon' (the default).
 	 * @return int|WP_Error Revision ID on success, WP_Error on failure.
 	 */
-	public static function create_for_question( $question_id, array $data ) {
+	public static function create_for_question( $question_id, array $data, $source = 'addon' ) {
 		$question_id = absint( $question_id );
 
 		if ( 0 === $question_id ) {
@@ -213,13 +234,52 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 
 		$wpdb->update(
 			$questions_table,
-			[ 'current_revision_id' => $revision_id ],
+			[
+				'current_revision_id' => $revision_id,
+				'updated_at'          => current_time( 'mysql' ),
+			],
 			[ 'id' => $question_id ],
-			[ '%d' ],
+			[ '%d', '%s' ],
 			[ '%d' ]
 		);
 
+		self::fire_created( $question_id, $revision_id, $source );
+
 		return $revision_id;
+	}
+
+	/**
+	 * Fire the revision-created action
+	 *
+	 * For create_for_question() and the REST question routes, which write
+	 * revisions themselves.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int    $question_id Question ID.
+	 * @param int    $revision_id The new current revision's ID.
+	 * @param string $source      'rest', 'import', 'ai', 'restore' or 'addon'.
+	 */
+	public static function fire_created( $question_id, $revision_id, $source ) {
+		$source = sanitize_key( (string) $source );
+		if ( ! in_array( $source, [ 'rest', 'import', 'ai', 'restore', 'addon' ], true ) ) {
+			$source = 'addon';
+		}
+
+		/**
+		 * Fires after a revision becomes a question's current revision.
+		 *
+		 * Fired by create_for_question() and by the REST question create and
+		 * update routes. A question object loaded earlier needs refresh()
+		 * before save() (see create_for_question()).
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param int    $question_id Question ID.
+		 * @param int    $revision_id The new current revision's ID.
+		 * @param string $source      'rest', 'import', 'ai', 'restore' or 'addon'.
+		 */
+		do_action( 'pressprimer_quiz_question_revision_created', absint( $question_id ), absint( $revision_id ), $source );
 	}
 
 	/**
@@ -290,13 +350,18 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 	 * Validate revision data
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Only blank text is empty: a question or answer reading "0" is valid.
 	 *
 	 * @param array $data Revision data to validate.
 	 * @return true|WP_Error True on success, WP_Error on validation failure.
 	 */
 	protected static function validate_data( array $data ) {
+		// Text counts as empty only when it is blank: "0" is text (empty()
+		// would refuse a question or an answer that reads "0").
+		$raw_stem = isset( $data['stem'] ) && is_scalar( $data['stem'] ) ? (string) $data['stem'] : '';
+
 		// Validate stem
-		if ( empty( $data['stem'] ) ) {
+		if ( '' === $raw_stem ) {
 			return new WP_Error(
 				'ppq_missing_stem',
 				__( 'Question stem is required.', 'pressprimer-quiz' )
@@ -304,7 +369,7 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 		}
 
 		// Validate stem length
-		$stem = wp_strip_all_tags( $data['stem'] );
+		$stem = wp_strip_all_tags( $raw_stem );
 		if ( mb_strlen( $stem ) > 10000 ) {
 			return new WP_Error(
 				'ppq_stem_too_long',
@@ -312,7 +377,7 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 			);
 		}
 
-		if ( empty( trim( $stem ) ) ) {
+		if ( '' === trim( $stem ) ) {
 			return new WP_Error(
 				'ppq_empty_stem',
 				__( 'Question stem cannot be empty or only whitespace.', 'pressprimer-quiz' )
@@ -352,8 +417,10 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 		// Validate each answer
 		$has_correct = false;
 		foreach ( $answers as $answer ) {
-			// Check for required text field
-			if ( empty( $answer['text'] ) || empty( trim( wp_strip_all_tags( $answer['text'] ) ) ) ) {
+			$answer_text = isset( $answer['text'] ) && is_scalar( $answer['text'] ) ? wp_strip_all_tags( (string) $answer['text'] ) : '';
+
+			// Check for required text field (blank, not empty(): "0" is an answer).
+			if ( '' === trim( $answer_text ) ) {
 				return new WP_Error(
 					'ppq_empty_answer',
 					__( 'Each answer option must have non-empty text.', 'pressprimer-quiz' )
@@ -364,7 +431,7 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 			// HTML would mean an embedded <img> tag (added in v2.3) ate the
 			// budget; wp_strip_all_tags reduces the value to what the student
 			// actually sees.
-			if ( mb_strlen( wp_strip_all_tags( $answer['text'] ) ) > 2000 ) {
+			if ( mb_strlen( $answer_text ) > 2000 ) {
 				return new WP_Error(
 					'ppq_answer_too_long',
 					__( 'Answer text cannot exceed 2,000 characters.', 'pressprimer-quiz' )
@@ -653,6 +720,9 @@ class PressPrimer_Quiz_Question_Revision extends PressPrimer_Quiz_Model {
 			$this->_answers = null;
 
 			$table = static::get_full_table_name();
+
+			// Local time, not the column default (the database server's clock).
+			$data['created_at'] = current_time( 'mysql' );
 
 			// Insert record
 			$result = $wpdb->insert( $table, $data );

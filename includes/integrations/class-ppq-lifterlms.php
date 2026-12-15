@@ -112,7 +112,8 @@ class PressPrimer_Quiz_LifterLMS {
 	public function register_meta_boxes() {
 		add_meta_box(
 			'ppq_lifterlms_quiz',
-			__( 'PressPrimer Quiz', 'pressprimer-quiz' ),
+			// The plugin's name, or the white-label name.
+			esc_html( apply_filters( 'pressprimer_quiz_plugin_name', __( 'PressPrimer Quiz', 'pressprimer-quiz' ) ) ),
 			[ $this, 'render_meta_box' ],
 			'lesson',
 			'side',
@@ -314,7 +315,7 @@ class PressPrimer_Quiz_LifterLMS {
 								'html += formatQuiz(quiz);' .
 							'});' .
 						'} else {' .
-							'html = \'<div class="ppq-no-results">\' + strings.noQuizzesFound + \'</div>\';' .
+							'html = \'<div class="ppq-no-results">\' + config.strings.noQuizzesFound + \'</div>\';' .
 						'}' .
 						'$results.html(html).show();' .
 					'}' .

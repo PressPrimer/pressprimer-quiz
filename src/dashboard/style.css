@@ -195,6 +195,38 @@
 	/* For larger cards like Recent Activity */
 }
 
+/* The email sign-up card (3.2): its X sits in the corner. */
+.ppq-dashboard-email-card {
+	position: relative;
+}
+
+.ppq-dashboard-email-card .ppq-email-ask__headline {
+	padding-right: 28px;
+}
+
+.ppq-dashboard-email-card__dismiss {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: #8c8f94;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ppq-dashboard-email-card__dismiss:hover,
+.ppq-dashboard-email-card__dismiss:focus-visible {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
 .ppq-dashboard-card-header {
 	display: flex;
 	align-items: center;

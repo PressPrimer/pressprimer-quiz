@@ -157,6 +157,35 @@ class PressPrimer_Quiz_Admin_Questions {
 			);
 		}
 
+		// Bulk status notices
+		if ( isset( $_GET['published'] ) ) {
+			$count = absint( wp_unslash( $_GET['published'] ) );
+			printf(
+				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %d: number of questions published */
+						_n( '%d question published.', '%d questions published.', $count, 'pressprimer-quiz' ),
+						$count
+					)
+				)
+			);
+		}
+
+		if ( isset( $_GET['drafted'] ) ) {
+			$count = absint( wp_unslash( $_GET['drafted'] ) );
+			printf(
+				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %d: number of questions moved to draft */
+						_n( '%d question moved to draft.', '%d questions moved to draft.', $count, 'pressprimer-quiz' ),
+						$count
+					)
+				)
+			);
+		}
+
 		// Deleted notice
 		if ( isset( $_GET['deleted'] ) ) {
 			$count   = absint( wp_unslash( $_GET['deleted'] ) );
@@ -315,11 +344,14 @@ class PressPrimer_Quiz_Admin_Questions {
 			'5.12.0'
 		);
 
-		// Enqueue built React app
+		// Enqueue built React app. TinyMCE (wp.editor) comes from the classic
+		// editor scripts wp_enqueue_editor() adds, not the block editor's
+		// wp-editor package.
 		wp_enqueue_script(
 			'ppq-question-editor',
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/question-editor.js',
-			[ 'wp-element', 'wp-i18n', 'wp-api-fetch', 'wp-editor' ],
+			// ppq-admin first: it prints pressprimerQuizAdmin (adminUrl).
+			[ 'wp-element', 'wp-i18n', 'wp-api-fetch', 'ppq-admin' ],
 			PRESSPRIMER_QUIZ_VERSION,
 			true
 		);
@@ -339,72 +371,9 @@ class PressPrimer_Quiz_Admin_Questions {
 			pressprimer_quiz_enqueue_math_assets();
 		}
 
-		// Prepare question data for React
-		$question_data = [];
-
-		if ( $question_id > 0 ) {
-			$question = PressPrimer_Quiz_Question::get( $question_id );
-			if ( $question ) {
-				$revision   = $question->get_current_revision();
-				$categories = $question->get_categories();
-				$tags       = $question->get_tags();
-
-				// Get bank memberships
-				global $wpdb;
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Question bank membership lookup
-				$bank_ids = $wpdb->get_col(
-					$wpdb->prepare(
-						"SELECT bank_id FROM {$wpdb->prefix}ppq_bank_questions WHERE question_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name safely constructed from $wpdb->prefix
-						$question_id
-					)
-				);
-
-				$answers = $revision ? $revision->get_answers() : [];
-
-				// Convert answer format for React
-				$answer_index  = 0;
-				$react_answers = array_map(
-					function ( $answer ) use ( &$answer_index ) {
-						$answer_index++;
-						return [
-							'id'        => $answer['id'] ?? 'answer_' . $answer_index,
-							'text'      => $answer['text'] ?? '',
-							'isCorrect' => $answer['is_correct'] ?? false,
-							'feedback'  => $answer['feedback'] ?? '',
-							'order'     => $answer['order'] ?? $answer_index,
-						];
-					},
-					$answers
-				);
-
-				$question_data = [
-					'id'                => $question->id,
-					'type'              => $question->type,
-					'difficulty'        => $question->difficulty_author,
-					'timeLimit'         => $question->expected_seconds,
-					'points'            => $question->max_points,
-					'stem'              => $revision ? $revision->stem : '',
-					'answers'           => $react_answers,
-					'feedbackCorrect'   => $revision ? $revision->feedback_correct : '',
-					'feedbackIncorrect' => $revision ? $revision->feedback_incorrect : '',
-					'categories'        => array_map(
-						function ( $cat ) {
-							return $cat->id; },
-						$categories
-					),
-					'tags'              => array_map(
-						function ( $tag ) {
-							return $tag->id; },
-						$tags
-					),
-					'banks'             => array_map( 'absint', $bank_ids ),
-				];
-			}
-		}
-
-		// Expose whether math notation is enabled so the editor can show the
-		// Insert Math control and live preview.
-		$question_data['mathEnabled'] = pressprimer_quiz_math_enabled();
+		// Built by the editor data service, which GET /ppq/v1/editor-data/question
+		// also uses. It includes the addon tabs (addonTabs).
+		$question_data = PressPrimer_Quiz_Editor_Data_Service::question( $question_id, 'admin' );
 
 		// Localize script with data
 		wp_localize_script(
@@ -413,32 +382,8 @@ class PressPrimer_Quiz_Admin_Questions {
 			$question_data
 		);
 
-		// Get question object for filter (only for existing questions).
+		// Question object for the enqueue action (only for existing questions).
 		$question = $question_id > 0 ? PressPrimer_Quiz_Question::get( $question_id ) : null;
-
-		/**
-		 * Filters the addon tabs shown in the question editor.
-		 *
-		 * Allows addons to add their own tabs to the question editor.
-		 * Each tab should be an array with 'key' and 'label' keys.
-		 *
-		 * @since 2.0.0
-		 *
-		 * @param array                        $tabs     Array of addon tabs.
-		 * @param PressPrimer_Quiz_Question|null $question Question object, or null for new questions.
-		 */
-		$addon_tabs = apply_filters( 'pressprimer_quiz_question_editor_tabs', array(), $question );
-
-		// Also pass admin URL and addon tabs
-		wp_localize_script(
-			'ppq-question-editor',
-			'pressprimerQuizAdmin',
-			[
-				'adminUrl'  => admin_url(),
-				'nonce'     => wp_create_nonce( 'wp_rest' ),
-				'addonTabs' => $addon_tabs,
-			]
-		);
 
 		/**
 		 * Fires after question editor scripts are enqueued.
@@ -480,42 +425,13 @@ class PressPrimer_Quiz_Admin_Questions {
 		if ( isset( $_GET['action'] ) && 'delete' === $_GET['action'] && isset( $_GET['questions'] ) ) {
 			$this->handle_bulk_delete();
 		}
+
+		if ( isset( $_GET['action'] ) && in_array( $_GET['action'], [ 'publish', 'draft' ], true ) && isset( $_GET['questions'] ) ) {
+			$this->handle_bulk_status( 'publish' === $_GET['action'] ? 'published' : 'draft' );
+		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 
-
-	/**
-	 * Get the titles of quizzes whose item lists use a question.
-	 *
-	 * Read before `PressPrimer_Quiz_Question::delete()` runs — the delete
-	 * cascade removes the underlying quiz item rows.
-	 *
-	 * @since 3.1.2
-	 *
-	 * @param int $question_id Question ID.
-	 * @return string[] Quiz titles, alphabetical.
-	 */
-	private function get_quiz_titles_using_question( $question_id ) {
-		global $wpdb;
-
-		$items_table   = $wpdb->prefix . 'ppq_quiz_items';
-		$quizzes_table = $wpdb->prefix . 'ppq_quizzes';
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom tables from $wpdb->prefix; pre-delete reference lookup.
-		$titles = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT DISTINCT qz.title
-				FROM {$items_table} qi
-				INNER JOIN {$quizzes_table} qz ON qz.id = qi.quiz_id
-				WHERE qi.question_id = %d
-				ORDER BY qz.title ASC",
-				$question_id
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-		return array_map( 'strval', (array) $titles );
-	}
 
 	/**
 	 * Count a question's quiz item placements.
@@ -576,7 +492,7 @@ class PressPrimer_Quiz_Admin_Questions {
 
 		// Capture the quizzes referencing this question BEFORE the delete
 		// cascade removes those rows — the success notice names them.
-		$quiz_titles = $this->get_quiz_titles_using_question( $question_id );
+		$quiz_titles = PressPrimer_Quiz_Question::get_quiz_titles_using_question( $question_id );
 
 		// Soft delete
 		$result = $question->delete();
@@ -661,9 +577,54 @@ class PressPrimer_Quiz_Admin_Questions {
 	}
 
 	/**
+	 * Handle the bulk Publish and Move to draft actions.
+	 *
+	 * Changes only questions the user wrote, or any question for
+	 * pressprimer_quiz_manage_all, through the model save (which fires
+	 * pressprimer_quiz_question_updated).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string $status 'published' or 'draft'.
+	 */
+	private function handle_bulk_status( $status ) {
+		check_admin_referer( 'bulk-questions' );
+
+		if ( ! current_user_can( 'pressprimer_quiz_manage_own' ) && ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
+			wp_die( esc_html__( 'You do not have permission to change questions.', 'pressprimer-quiz' ) );
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- Validated above via check_admin_referer
+		$question_ids = isset( $_GET['questions'] ) ? array_map( 'absint', wp_unslash( $_GET['questions'] ) ) : [];
+		$changed      = 0;
+
+		foreach ( $question_ids as $question_id ) {
+			$question = PressPrimer_Quiz_Question::get( $question_id );
+
+			if ( ! $question || $question->is_deleted() || $status === $question->status ) {
+				continue;
+			}
+
+			if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) && absint( $question->author_id ) !== get_current_user_id() ) {
+				continue;
+			}
+
+			$question->status = $status;
+
+			if ( true === $question->save() ) {
+				++$changed;
+			}
+		}
+
+		wp_safe_redirect( add_query_arg( 'published' === $status ? 'published' : 'drafted', $changed, admin_url( 'admin.php?page=pressprimer-quiz-questions' ) ) );
+		exit;
+	}
+
+	/**
 	 * Handle question duplicate
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Copies through PressPrimer_Quiz_Question::duplicate().
 	 */
 	private function handle_duplicate() {
 		if ( ! isset( $_GET['question'] ) ) {
@@ -689,188 +650,25 @@ class PressPrimer_Quiz_Admin_Questions {
 			wp_die( esc_html__( 'You do not have permission to duplicate this question.', 'pressprimer-quiz' ) );
 		}
 
-		// Get current revision
-		$revision = $question->get_current_revision();
+		$new_question = $question->duplicate( get_current_user_id() );
 
-		if ( ! $revision ) {
-			wp_die( esc_html__( 'Question revision not found.', 'pressprimer-quiz' ) );
+		if ( is_wp_error( $new_question ) ) {
+			wp_die( esc_html( $new_question->get_error_message() ) );
 		}
 
-		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
-
-		try {
-			// Create new question using static create method
-			$new_question_id = PressPrimer_Quiz_Question::create(
+		// Redirect to edit the new question
+		wp_safe_redirect(
+			add_query_arg(
 				[
-					'uuid'              => wp_generate_uuid4(),
-					'type'              => $question->type,
-					'difficulty_author' => $question->difficulty_author,
-					'expected_seconds'  => $question->expected_seconds,
-					'max_points'        => $question->max_points,
-					'author_id'         => get_current_user_id(), // Current user becomes author of duplicate
-					'status'            => 'draft', // Start as draft
-				]
-			);
-
-			if ( is_wp_error( $new_question_id ) ) {
-				throw new Exception( $new_question_id->get_error_message() );
-			}
-
-			// Load the newly created question
-			$new_question = PressPrimer_Quiz_Question::get( $new_question_id );
-
-			if ( ! $new_question ) {
-				throw new Exception( __( 'Failed to load duplicated question.', 'pressprimer-quiz' ) );
-			}
-
-			// Create new revision with duplicated content
-			$answers = $revision->get_answers();
-
-			// Regenerate answer IDs
-			$new_answers = [];
-			foreach ( $answers as $answer ) {
-				$new_answer       = $answer;
-				$new_answer['id'] = 'a' . wp_rand( 1000, 9999 );
-				$new_answers[]    = $new_answer;
-			}
-
-			// Prepend "Copy of" to stem to indicate it's a duplicate
-			$duplicated_stem = $revision->stem;
-			if ( 0 !== strpos( wp_strip_all_tags( $duplicated_stem ), 'Copy of ' ) ) {
-				// If it's a simple text stem, prepend
-				if ( wp_strip_all_tags( $duplicated_stem ) === $duplicated_stem ) {
-					$duplicated_stem = 'Copy of ' . $duplicated_stem;
-				} else {
-					// If it has HTML, wrap in a paragraph at the start
-					$duplicated_stem = '<p><strong>Copy of:</strong></p>' . $duplicated_stem;
-				}
-			}
-
-			$new_revision                     = new PressPrimer_Quiz_Question_Revision();
-			$new_revision->question_id        = $new_question->id;
-			$new_revision->version            = 1;
-			$new_revision->stem               = $duplicated_stem;
-			$new_revision->answers_json       = wp_json_encode( $new_answers );
-			$new_revision->settings_json      = $revision->settings_json;
-			$new_revision->feedback_correct   = $revision->feedback_correct;
-			$new_revision->feedback_incorrect = $revision->feedback_incorrect;
-			$new_revision->content_hash       = PressPrimer_Quiz_Question_Revision::generate_hash( $new_revision->stem, $new_answers );
-			$new_revision->created_by         = get_current_user_id();
-
-			$result = $new_revision->save();
-
-			if ( is_wp_error( $result ) ) {
-				throw new Exception( $result->get_error_message() );
-			}
-
-			// Update question to point to this revision
-			$new_question->current_revision_id = $new_revision->id;
-			$result                            = $new_question->save();
-
-			if ( is_wp_error( $result ) ) {
-				throw new Exception( $result->get_error_message() );
-			}
-
-			// Register image ownership for the duplicate. Each <img> that the
-			// v2.3 upload modal inserted carries a data-ppq-attachment-id
-			// attribute, so the duplicate becomes a co-owner of the same
-			// attachments via an additional `_ppq_question_id` meta row.
-			// Deleting either the original or the duplicate now leaves the
-			// shared attachment intact for the surviving question.
-			$ownership_html = (string) $new_revision->stem;
-			foreach ( $new_answers as $new_answer ) {
-				if ( ! empty( $new_answer['text'] ) ) {
-					$ownership_html .= ' ' . $new_answer['text'];
-				}
-				if ( ! empty( $new_answer['feedback'] ) ) {
-					$ownership_html .= ' ' . $new_answer['feedback'];
-				}
-			}
-			if ( ! empty( $new_revision->feedback_correct ) ) {
-				$ownership_html .= ' ' . $new_revision->feedback_correct;
-			}
-			if ( ! empty( $new_revision->feedback_incorrect ) ) {
-				$ownership_html .= ' ' . $new_revision->feedback_incorrect;
-			}
-			PressPrimer_Quiz_Question::register_image_ownership( $new_question->id, $ownership_html );
-
-			// Duplicate categories
-			$categories = $question->get_categories();
-			if ( ! empty( $categories ) ) {
-				$category_ids = array_map(
-					function ( $cat ) {
-						return $cat->id;
-					},
-					$categories
-				);
-				$new_question->set_categories( $category_ids );
-			}
-
-			// Duplicate tags
-			$tags = $question->get_tags();
-			if ( ! empty( $tags ) ) {
-				$tag_ids = array_map(
-					function ( $tag ) {
-						return $tag->id;
-					},
-					$tags
-				);
-				$new_question->set_tags( $tag_ids );
-			}
-
-			// Duplicate bank memberships
-			$bank_memberships_table = $wpdb->prefix . 'ppq_bank_questions';
-			$memberships            = $wpdb->get_results(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is safely constructed from $wpdb->prefix
-				$wpdb->prepare(
-					"SELECT bank_id FROM {$bank_memberships_table} WHERE question_id = %d",
-					$question_id
-				)
-			);
-
-			if ( ! empty( $memberships ) ) {
-				foreach ( $memberships as $membership ) {
-					$wpdb->insert(
-						$bank_memberships_table,
-						[
-							'bank_id'     => $membership->bank_id,
-							'question_id' => $new_question->id,
-							'added_at'    => current_time( 'mysql' ),
-						],
-						[ '%d', '%d', '%s' ]
-					);
-
-					// Update bank question count
-					if ( class_exists( 'PressPrimer_Quiz_Bank' ) ) {
-						$bank = PressPrimer_Quiz_Bank::get( $membership->bank_id );
-						if ( $bank ) {
-							$bank->update_question_count();
-						}
-					}
-				}
-			}
-
-			$wpdb->query( 'COMMIT' );
-
-			// Redirect to edit the new question
-			wp_safe_redirect(
-				add_query_arg(
-					[
-						'page'       => 'pressprimer-quiz-questions',
-						'action'     => 'edit',
-						'question'   => $new_question->id,
-						'duplicated' => '1',
-					],
-					admin_url( 'admin.php' )
-				)
-			);
-			exit;
-
-		} catch ( Exception $e ) {
-			$wpdb->query( 'ROLLBACK' );
-			wp_die( esc_html( $e->getMessage() ) );
-		}
+					'page'       => 'pressprimer-quiz-questions',
+					'action'     => 'edit',
+					'question'   => $new_question->id,
+					'duplicated' => '1',
+				],
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
 	}
 }
 
@@ -910,6 +708,7 @@ class PressPrimer_Quiz_Questions_List_Table extends WP_List_Table {
 			'cb'         => '<input type="checkbox" />',
 			'id'         => __( 'ID', 'pressprimer-quiz' ),
 			'question'   => __( 'Question', 'pressprimer-quiz' ),
+			'status'     => __( 'Status', 'pressprimer-quiz' ),
 			'type'       => __( 'Type', 'pressprimer-quiz' ),
 			'difficulty' => __( 'Difficulty', 'pressprimer-quiz' ),
 			'categories' => __( 'Categories', 'pressprimer-quiz' ),
@@ -999,7 +798,9 @@ class PressPrimer_Quiz_Questions_List_Table extends WP_List_Table {
 	 */
 	public function get_bulk_actions() {
 		return [
-			'delete' => __( 'Delete', 'pressprimer-quiz' ),
+			'publish' => __( 'Publish', 'pressprimer-quiz' ),
+			'draft'   => __( 'Move to draft', 'pressprimer-quiz' ),
+			'delete'  => __( 'Delete', 'pressprimer-quiz' ),
 		];
 	}
 
@@ -1021,6 +822,13 @@ class PressPrimer_Quiz_Questions_List_Table extends WP_List_Table {
 		$where_values    = [];
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only filters for list table display
+		// Filter by status
+		$get_status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
+		if ( in_array( $get_status, [ 'published', 'draft' ], true ) ) {
+			$where_clauses[] = 'status = %s';
+			$where_values[]  = $get_status;
+		}
+
 		// Filter by type
 		$get_type = isset( $_GET['type'] ) ? sanitize_key( wp_unslash( $_GET['type'] ) ) : '';
 		if ( '' !== $get_type ) {
@@ -1057,15 +865,16 @@ class PressPrimer_Quiz_Questions_List_Table extends WP_List_Table {
 			$where_values[]  = $get_bank;
 		}
 
-		// Filter by author
+		// Filter by author. Users without manage_all see only their own
+		// questions, whatever ?author= says (it used to replace that limit,
+		// showing other authors' questions). The Author filter is theirs.
 		$get_author = isset( $_GET['author'] ) ? absint( wp_unslash( $_GET['author'] ) ) : 0;
-		if ( $get_author > 0 ) {
-			$where_clauses[] = 'author_id = %d';
-			$where_values[]  = $get_author;
-		} elseif ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			// Non-admins see only their own questions
+		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
 			$where_clauses[] = 'author_id = %d';
 			$where_values[]  = get_current_user_id();
+		} elseif ( $get_author > 0 ) {
+			$where_clauses[] = 'author_id = %d';
+			$where_values[]  = $get_author;
 		}
 
 		// Search
@@ -1168,6 +977,7 @@ class PressPrimer_Quiz_Questions_List_Table extends WP_List_Table {
 
 		?>
 		<div class="alignleft actions">
+			<?php $this->render_status_filter(); ?>
 			<?php $this->render_type_filter(); ?>
 			<?php $this->render_difficulty_filter(); ?>
 			<?php $this->render_category_filter(); ?>
@@ -1189,6 +999,29 @@ class PressPrimer_Quiz_Questions_List_Table extends WP_List_Table {
 			?>
 			<?php submit_button( __( 'Filter', 'pressprimer-quiz' ), '', 'filter_action', false ); ?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Render status filter
+	 *
+	 * @since 3.2.0
+	 */
+	private function render_status_filter() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filter state for selected()
+		$current_status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
+
+		?>
+		<label class="screen-reader-text" for="filter-by-question-status"><?php esc_html_e( 'Filter by status', 'pressprimer-quiz' ); ?></label>
+		<select name="status" id="filter-by-question-status">
+			<option value=""><?php esc_html_e( 'All Statuses', 'pressprimer-quiz' ); ?></option>
+			<option value="published" <?php selected( $current_status, 'published' ); ?>>
+				<?php esc_html_e( 'Published', 'pressprimer-quiz' ); ?>
+			</option>
+			<option value="draft" <?php selected( $current_status, 'draft' ); ?>>
+				<?php esc_html_e( 'Draft', 'pressprimer-quiz' ); ?>
+			</option>
+		</select>
 		<?php
 	}
 
@@ -1436,6 +1269,24 @@ class PressPrimer_Quiz_Questions_List_Table extends WP_List_Table {
 			esc_html( $truncated ),
 			$this->row_actions( $actions )
 		);
+	}
+
+	/**
+	 * Column: Status
+	 *
+	 * Tags drafts; published questions show nothing.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param PressPrimer_Quiz_Question $item Question object.
+	 * @return string Column content.
+	 */
+	public function column_status( $item ) {
+		if ( 'draft' === $item->status ) {
+			return '<span class="ppq-question-status-tag">' . esc_html__( 'Draft', 'pressprimer-quiz' ) . '</span>';
+		}
+
+		return '';
 	}
 
 	/**

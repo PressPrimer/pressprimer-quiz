@@ -18,6 +18,7 @@ import ActivityChart from './ActivityChart';
 import PopularQuizzes from './PopularQuizzes';
 import QuickActions from './QuickActions';
 import RecentActivity from './RecentActivity';
+import EmailCourseCard from './EmailCourseCard';
 
 /**
  * Dashboard Component
@@ -64,31 +65,27 @@ const Dashboard = ({ initialData = {} }) => {
 
 	/**
 	 * Launch the onboarding tour
+	 *
+	 * The tour decides: a tour closed partway continues where it stood,
+	 * otherwise it starts fresh.
 	 */
-	const handleLaunchTour = useCallback(async () => {
-		// Reset onboarding state via AJAX to start from step 1
-		const onboardingData = window.pressprimerQuizOnboardingData || {};
-
-		try {
-			// Call reset action first
-			const formData = new FormData();
-			formData.append('action', 'pressprimer_quiz_onboarding_progress');
-			formData.append('onboarding_action', 'reset');
-			formData.append('nonce', onboardingData.nonce || '');
-
-			await fetch(onboardingData.ajaxUrl || '/wp-admin/admin-ajax.php', {
-				method: 'POST',
-				body: formData,
-				credentials: 'same-origin',
-			});
-		} catch (err) {
-			// Silently fail - reset is best-effort
+	const handleLaunchTour = useCallback(() => {
+		if (typeof window.pressprimerQuizLaunchOnboarding === 'function') {
+			window.pressprimerQuizLaunchOnboarding();
 		}
+	}, []);
 
-		// Launch the onboarding wizard
-		if (typeof window.ppqLaunchOnboarding === 'function') {
-			window.ppqLaunchOnboarding();
-		}
+	// Whether the tour button continues a tour closed partway (its label
+	// says so). Read after mount, when the tour's data is on the page, and
+	// again whenever the tour closes.
+	const [tourResumable, setTourResumable] = useState(false);
+	useEffect(() => {
+		const isResumable = (stepId) => !!stepId && !['welcome', 'complete'].includes(stepId);
+		setTourResumable(isResumable(window.pressprimerQuizOnboardingData?.state?.step_id));
+
+		const onClosed = (event) => setTourResumable(isResumable(event.detail?.step_id));
+		document.addEventListener('ppq-onboarding-closed', onClosed);
+		return () => document.removeEventListener('ppq-onboarding-closed', onClosed);
 	}, []);
 
 	// Get the plugin URL and teacher flag from localized data
@@ -131,7 +128,11 @@ const Dashboard = ({ initialData = {} }) => {
 					{/* Top Row: Stats Cards (2 cols) + Quick Actions (1 col) */}
 					<div className="ppq-dashboard-top-row">
 						<StatsCards stats={stats} loading={loading} isTeacher={isTeacher} />
-						<QuickActions urls={initialData.urls || {}} onLaunchTour={handleLaunchTour} />
+						<QuickActions
+							urls={initialData.urls || {}}
+							onLaunchTour={dashboardData.canUseTour ? handleLaunchTour : null}
+							tourResumable={tourResumable}
+						/>
 					</div>
 
 					{/* Activity Chart */}
@@ -155,6 +156,9 @@ const Dashboard = ({ initialData = {} }) => {
 								quizzes={stats?.popular_quizzes || []}
 								loading={loading}
 							/>
+
+							{/* The email sign-up (admins; one ask at a time) */}
+							<EmailCourseCard optin={dashboardData.emailOptin || {}} />
 						</div>
 					</div>
 				</div>

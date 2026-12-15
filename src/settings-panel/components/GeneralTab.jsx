@@ -21,7 +21,8 @@ import {
 	Alert,
 	message,
 } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { PlayCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import UpsellPrompt from '../../shared/components/UpsellPrompt';
 
 const { Title, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -274,26 +275,21 @@ const GeneralTab = ({ settings, updateSetting, settingsData = {} }) => {
 							)}
 							/>
 						)}
-					</>
-				)}
 
-				{! settingsData.educatorActive && (
-					<Alert
-						type="info"
-						showIcon
-						style={{ maxWidth: 500, marginTop: 16 }}
-						message={__('Email marketing management', 'pressprimer-quiz')}
-						description={createInterpolateElement(
-							__(
-								'This plugin records consent only. Viewing, filtering, and exporting your consented contacts requires the <a>PressPrimer Quiz Educator add-on</a>.',
-								'pressprimer-quiz'
-							),
-							{
-								// eslint-disable-next-line jsx-a11y/anchor-has-content
-								a: <a href="https://pressprimer.com/pressprimer-quiz-educator/" target="_blank" rel="noopener noreferrer" />,
-							}
+						{/* Touchpoint (feature 012): where Educator's Contacts
+						    link appears once Educator is active. */}
+						<UpsellPrompt
+							touchpoint={settingsData.touchpoints?.['guest-consent']}
+							style={{ maxWidth: 500, marginTop: 16 }}
+						/>
+						{settingsData.contactsUrl && (
+							<p style={{ marginTop: 16, marginBottom: 0 }}>
+								<a href={settingsData.contactsUrl}>
+									{__('View contacts', 'pressprimer-quiz')}
+								</a>
+							</p>
 						)}
-					/>
+					</>
 				)}
 			</div>
 
@@ -370,6 +366,24 @@ const GeneralTab = ({ settings, updateSetting, settingsData = {} }) => {
 					</Form.Item>
 				</div>
 
+				<div className="ppq-settings-field">
+					<Form.Item
+						label={__('Dashboard Width', 'pressprimer-quiz')}
+						help={__('How wide the dashboard is on its page. Wide and Full width let it grow past a narrow theme column, so its sidebar fits. A dashboard block with a width of its own (set in the block toolbar) keeps that width.', 'pressprimer-quiz')}
+					>
+						<Radio.Group
+							value={settings.dashboard_width || 'content'}
+							onChange={(e) => updateSetting('dashboard_width', e.target.value)}
+						>
+							<Space direction="vertical">
+								<Radio value="content">{__("Theme's content width", 'pressprimer-quiz')}</Radio>
+								<Radio value="wide">{__('Wide', 'pressprimer-quiz')}</Radio>
+								<Radio value="full">{__('Full width', 'pressprimer-quiz')}</Radio>
+							</Space>
+						</Radio.Group>
+					</Form.Item>
+				</div>
+
 				{dashboardLinks.view && dashboardLinks.forId === dashboardPageId && (
 					<div className="ppq-settings-field">
 						<Space size="middle">
@@ -431,6 +445,24 @@ const GeneralTab = ({ settings, updateSetting, settingsData = {} }) => {
 					</Form.Item>
 				</div>
 			</div>
+
+			{/* Setup Tour Section (site admins who can take the tour) */}
+			{settingsData.setupTourUrl && (
+				<div className="ppq-settings-section">
+					<Title level={4} className="ppq-settings-section-title">
+						{__('Setup Tour', 'pressprimer-quiz')}
+					</Title>
+					<Paragraph className="ppq-settings-section-description">
+						{__('Build a real quiz step by step with the guide, in your own screens. If you closed it partway, it picks up where you left off.', 'pressprimer-quiz')}
+					</Paragraph>
+
+					<div className="ppq-settings-field">
+						<Button icon={<PlayCircleOutlined />} href={settingsData.setupTourUrl}>
+							{__('Open the setup tour', 'pressprimer-quiz')}
+						</Button>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 };

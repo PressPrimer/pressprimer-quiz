@@ -18,6 +18,7 @@ import {
 } from '@ant-design/icons';
 
 import ConsentBadge from '../../utils/ConsentBadge';
+import { parseSiteDateTime, formatSiteDateTime } from '../../utils/siteDates';
 
 /**
  * Format elapsed time
@@ -49,18 +50,13 @@ const formatTime = (ms) => {
 const formatDate = (dateStr) => {
 	if (!dateStr) return '-';
 
-	// MySQL datetime format: "2024-12-02 10:30:00"
-	// WordPress stores dates in the site's local timezone via current_time('mysql'),
-	// so we must NOT append 'Z' (which would mark them as UTC).
-	let normalizedDate = dateStr;
-	if (!dateStr.includes('T')) {
-		normalizedDate = dateStr.replace(' ', 'T');
-	}
-
-	const date = new Date(normalizedDate);
+	// MySQL datetime format: "2024-12-02 10:30:00", stored on the site's
+	// clock (current_time('mysql')): read in the site's time zone, so "ago"
+	// is right whatever the browser's time zone.
+	const date = parseSiteDateTime(dateStr);
 
 	// Check for invalid date
-	if (isNaN(date.getTime())) {
+	if (!date) {
 		return '-';
 	}
 
@@ -83,7 +79,7 @@ const formatDate = (dateStr) => {
 		return `${diffDays}d ${__('ago', 'pressprimer-quiz')}`;
 	}
 
-	return date.toLocaleDateString();
+	return formatSiteDateTime(dateStr, { time: false, empty: '-' });
 };
 
 /**

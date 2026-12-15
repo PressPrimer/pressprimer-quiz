@@ -68,6 +68,42 @@ class PressPrimer_Quiz_REST_Controller {
 					'callback'            => [ $this, 'update_question' ],
 					'permission_callback' => [ $this, 'check_permission' ],
 				],
+				[
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => [ $this, 'delete_question' ],
+					'permission_callback' => [ $this, 'check_permission' ],
+				],
+			]
+		);
+
+		register_rest_route(
+			'ppq/v1',
+			'/questions/(?P<id>\d+)/duplicate',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'duplicate_question' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
+
+		// Editor startup data for the portable editors (v3.2). The same data
+		// wp-admin localizes on the editor pages; id 0 is a new entity.
+		register_rest_route(
+			'ppq/v1',
+			'/editor-data/(?P<type>quiz|question|bank)/(?P<id>\d+)',
+			[
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => [ $this, 'get_editor_data' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+				'args'                => [
+					'surface' => [
+						'description'       => __( 'Where the editor runs: dashboard or admin.', 'pressprimer-quiz' ),
+						'type'              => 'string',
+						'enum'              => PressPrimer_Quiz_Editor_Data_Service::CONTEXTS,
+						'default'           => 'dashboard',
+						'validate_callback' => 'rest_validate_request_arg',
+					],
+				],
 			]
 		);
 
@@ -161,6 +197,27 @@ class PressPrimer_Quiz_REST_Controller {
 			]
 		);
 
+		// Bank membership (v3.2).
+		register_rest_route(
+			'ppq/v1',
+			'/banks/(?P<id>\d+)/questions',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'add_bank_questions' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
+
+		register_rest_route(
+			'ppq/v1',
+			'/banks/(?P<id>\d+)/questions/(?P<question_id>\d+)',
+			[
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => [ $this, 'remove_bank_question' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+			]
+		);
+
 		// Quizzes endpoints
 		register_rest_route(
 			'ppq/v1',
@@ -175,6 +232,43 @@ class PressPrimer_Quiz_REST_Controller {
 							'type'              => 'boolean',
 							'required'          => false,
 							'sanitize_callback' => 'rest_sanitize_boolean',
+						],
+						// Any of these returns the paginated list (v3.2).
+						'page'                   => [
+							'type'              => 'integer',
+							'minimum'           => 1,
+							'validate_callback' => 'rest_validate_request_arg',
+							'sanitize_callback' => 'absint',
+						],
+						'per_page'               => [
+							'type'              => 'integer',
+							'minimum'           => 1,
+							'maximum'           => 100,
+							'validate_callback' => 'rest_validate_request_arg',
+							'sanitize_callback' => 'absint',
+						],
+						'search'                 => [
+							'type'              => 'string',
+							'validate_callback' => 'rest_validate_request_arg',
+							'sanitize_callback' => 'sanitize_text_field',
+						],
+						'status'                 => [
+							'type'              => 'string',
+							'enum'              => [ 'all', 'draft', 'published', 'archived' ],
+							'validate_callback' => 'rest_validate_request_arg',
+							'sanitize_callback' => 'sanitize_key',
+						],
+						'orderby'                => [
+							'type'              => 'string',
+							'enum'              => [ 'title', 'updated_at' ],
+							'validate_callback' => 'rest_validate_request_arg',
+							'sanitize_callback' => 'sanitize_key',
+						],
+						'order'                  => [
+							'type'              => 'string',
+							'enum'              => [ 'asc', 'desc' ],
+							'validate_callback' => 'rest_validate_request_arg',
+							'sanitize_callback' => 'sanitize_key',
 						],
 					],
 				],
@@ -211,6 +305,21 @@ class PressPrimer_Quiz_REST_Controller {
 					'callback'            => [ $this, 'update_quiz' ],
 					'permission_callback' => [ $this, 'check_permission' ],
 				],
+				[
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => [ $this, 'delete_quiz' ],
+					'permission_callback' => [ $this, 'check_permission' ],
+				],
+			]
+		);
+
+		register_rest_route(
+			'ppq/v1',
+			'/quizzes/(?P<id>\d+)/duplicate',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'duplicate_quiz' ],
+				'permission_callback' => [ $this, 'check_permission' ],
 			]
 		);
 
@@ -366,7 +475,8 @@ class PressPrimer_Quiz_REST_Controller {
 			[
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => [ $this, 'get_api_models' ],
-				'permission_callback' => [ $this, 'check_permission' ],
+				// Only Settings uses it; it calls the provider with the site's key.
+				'permission_callback' => [ $this, 'check_settings_permission' ],
 			]
 		);
 
@@ -428,6 +538,17 @@ class PressPrimer_Quiz_REST_Controller {
 			[
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => [ $this, 'get_attempts_stats' ],
+				'permission_callback' => [ $this, 'check_reports_permission' ],
+			]
+		);
+
+		// The attempts list as CSV: the same rows, filters and order (v3.2).
+		register_rest_route(
+			'ppq/v1',
+			'/statistics/attempts/export',
+			[
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => [ $this, 'export_attempts' ],
 				'permission_callback' => [ $this, 'check_reports_permission' ],
 			]
 		);
@@ -737,56 +858,225 @@ class PressPrimer_Quiz_REST_Controller {
 	}
 
 	/**
-	 * Find the questions the current user may not add to a quiz.
+	 * Load a quiz the current user may delete or duplicate.
 	 *
-	 * Applies the question picker's rule (get_questions()): users with
-	 * pressprimer_quiz_manage_all may use any question; everyone else may
-	 * use the questions they wrote plus those in banks the
-	 * pressprimer_quiz_accessible_bank_ids filter grants them (Educator's
-	 * shared banks). Deleted and missing questions are never usable, so a
-	 * request can't leave empty rows in a quiz.
+	 * As get_owned_quiz_or_error(), and School's review containers
+	 * (is_review_quiz) are not found: they hold students' attempts and are
+	 * managed by School.
 	 *
-	 * @since 3.1.4
+	 * @since 3.2.0
 	 *
-	 * @param int[] $question_ids Question IDs to check.
-	 * @return int[] The IDs the user may not use; empty when all are usable.
+	 * @param int $quiz_id Quiz ID.
+	 * @return PressPrimer_Quiz_Quiz|WP_Error Quiz on success, error otherwise.
 	 */
-	private function get_unusable_question_ids( $question_ids ) {
-		global $wpdb;
+	private function get_owned_authoring_quiz_or_error( $quiz_id ) {
+		$quiz = $this->get_owned_quiz_or_error( $quiz_id );
 
-		if ( empty( $question_ids ) ) {
-			return [];
+		if ( ! is_wp_error( $quiz ) && ! empty( $quiz->is_review_quiz ) ) {
+			return new WP_Error( 'not_found', __( 'Quiz not found.', 'pressprimer-quiz' ), [ 'status' => 404 ] );
 		}
 
-		$placeholders = implode( ',', array_fill( 0, count( $question_ids ), '%d' ) );
-		$where        = [ "q.id IN ({$placeholders})", 'q.deleted_at IS NULL' ];
-		$where_values = $question_ids;
+		return $quiz;
+	}
 
-		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			$user_id = get_current_user_id();
+	/**
+	 * Load a question the current user may change.
+	 *
+	 * Deleted questions are not found. Users without
+	 * pressprimer_quiz_manage_all may change only questions they wrote.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $question_id Question ID.
+	 * @return PressPrimer_Quiz_Question|WP_Error Question on success, error otherwise.
+	 */
+	private function get_owned_question_or_error( $question_id ) {
+		$question = PressPrimer_Quiz_Question::get( absint( $question_id ) );
 
-			/** This filter is documented in includes/api/class-ppq-rest-controller.php */
-			$accessible_bank_ids = apply_filters( 'pressprimer_quiz_accessible_bank_ids', [], $user_id );
-			$accessible_bank_ids = array_filter( array_map( 'absint', $accessible_bank_ids ) );
-
-			if ( ! empty( $accessible_bank_ids ) ) {
-				$bank_placeholders = implode( ',', array_fill( 0, count( $accessible_bank_ids ), '%d' ) );
-				$where[]           = "(q.author_id = %d OR q.id IN (SELECT question_id FROM {$wpdb->prefix}ppq_bank_questions WHERE bank_id IN ({$bank_placeholders})))";
-				$where_values[]    = $user_id;
-				$where_values      = array_merge( $where_values, $accessible_bank_ids );
-			} else {
-				$where[]        = 'q.author_id = %d';
-				$where_values[] = $user_id;
-			}
+		if ( ! $question || $question->is_deleted() ) {
+			return new WP_Error( 'not_found', __( 'Question not found.', 'pressprimer-quiz' ), [ 'status' => 404 ] );
 		}
 
-		$where_clause = implode( ' AND ', $where );
-		$query        = "SELECT q.id FROM {$wpdb->prefix}ppq_questions q WHERE {$where_clause}";
+		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) && absint( $question->author_id ) !== get_current_user_id() ) {
+			return new WP_Error( 'forbidden', __( 'You do not have permission.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
+		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Permission check before a write; must not be cached.
-		$usable = array_map( 'absint', $wpdb->get_col( $wpdb->prepare( $query, $where_values ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return $question;
+	}
 
-		return array_values( array_diff( $question_ids, $usable ) );
+	/**
+	 * Load a bank the current user can see: their own, any for
+	 * manage_all users, and banks shared with them (an addon decides).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $bank_id Bank ID.
+	 * @return PressPrimer_Quiz_Bank|WP_Error The bank, or 404/403.
+	 */
+	private function get_accessible_bank_or_error( $bank_id ) {
+		$bank = PressPrimer_Quiz_Bank::get( absint( $bank_id ) );
+
+		if ( ! $bank || ! empty( $bank->deleted_at ) ) {
+			return new WP_Error( 'not_found', __( 'Bank not found.', 'pressprimer-quiz' ), [ 'status' => 404 ] );
+		}
+
+		if ( ! $bank->can_access( get_current_user_id() ) ) {
+			return new WP_Error( 'forbidden', __( 'You do not have permission to access this bank.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
+		}
+
+		return $bank;
+	}
+
+	/**
+	 * Load a bank whose questions the current user may change.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $bank_id Bank ID.
+	 * @return PressPrimer_Quiz_Bank|WP_Error Bank for its owner and manage_all users, error otherwise.
+	 */
+	private function get_editable_bank_or_error( $bank_id ) {
+		$bank = PressPrimer_Quiz_Bank::get( absint( $bank_id ) );
+
+		if ( ! $bank || ! empty( $bank->deleted_at ) ) {
+			return new WP_Error( 'not_found', __( 'Bank not found.', 'pressprimer-quiz' ), [ 'status' => 404 ] );
+		}
+
+		if ( ! PressPrimer_Quiz_Question_Access_Service::can_edit_bank( $bank, get_current_user_id() ) ) {
+			return new WP_Error( 'forbidden', __( 'You do not have permission to edit this bank.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
+		}
+
+		return $bank;
+	}
+
+	/**
+	 * Announce a change to a quiz's fixed items.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int   $quiz_id Quiz ID.
+	 * @param int[] $added   Question IDs added.
+	 * @param int[] $removed Question IDs removed.
+	 * @param int[] $order   The question IDs in their new order when the order
+	 *                       changed; empty otherwise.
+	 */
+	private function fire_quiz_items_changed( $quiz_id, array $added, array $removed, array $order = [] ) {
+		/**
+		 * Fires after questions are added to, removed from or reordered in a
+		 * fixed quiz.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param int   $quiz_id   Quiz ID.
+		 * @param int[] $added     Question IDs added.
+		 * @param int[] $removed   Question IDs removed.
+		 * @param int[] $reordered The quiz's question IDs in their new order when
+		 *                         the order changed; empty otherwise.
+		 * @param int   $user_id   User who made the change.
+		 */
+		do_action( 'pressprimer_quiz_quiz_items_changed', absint( $quiz_id ), array_values( $added ), array_values( $removed ), array_values( $order ), get_current_user_id() );
+	}
+
+	/**
+	 * Build the error returned when a save names a bank the user doesn't own.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return WP_Error 403 bank_not_allowed.
+	 */
+	private function bank_not_allowed_error() {
+		return new WP_Error( 'bank_not_allowed', __( 'You can\'t add questions to one or more of these banks.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
+	}
+
+	/**
+	 * Read the status a question save asks for.
+	 *
+	 * Authors choose Published or Draft. Archiving isn't a feature, so
+	 * `archived` and anything else is refused.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param array  $data    Decoded request body.
+	 * @param string $default Status to use when the body has none.
+	 * @return string|WP_Error 'published' or 'draft', or 400 invalid_status.
+	 */
+	private function get_requested_question_status( $data, $default ) {
+		if ( ! is_array( $data ) || ! isset( $data['status'] ) ) {
+			return $default;
+		}
+
+		$status = is_string( $data['status'] ) ? sanitize_key( $data['status'] ) : '';
+
+		if ( in_array( $status, [ 'published', 'draft' ], true ) ) {
+			return $status;
+		}
+
+		return new WP_Error( 'invalid_status', __( 'A question\'s status must be published or draft.', 'pressprimer-quiz' ), [ 'status' => 400 ] );
+	}
+
+	/**
+	 * Check that the current user may draw a rule's questions from a bank.
+	 *
+	 * The bank must be one the user may use: owned or shared with them, or any
+	 * bank for pressprimer_quiz_manage_all users. Missing and deleted banks are
+	 * refused. A null bank ("any bank") is allowed; matching limits it to the
+	 * quiz owner's usable questions when the quiz runs.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int|null $bank_id Bank ID, or null for any bank.
+	 * @return true|WP_Error True when allowed, 403 bank_not_allowed otherwise.
+	 */
+	private function check_rule_bank( $bank_id ) {
+		if ( empty( $bank_id ) ) {
+			return true;
+		}
+
+		$usable_bank_ids = PressPrimer_Quiz_Question_Access_Service::get_usable_bank_ids( get_current_user_id() );
+
+		if ( in_array( absint( $bank_id ), $usable_bank_ids, true ) ) {
+			return true;
+		}
+
+		return new WP_Error( 'bank_not_allowed', __( 'You can\'t draw questions from this bank.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
+	}
+
+	/**
+	 * Shape a bank for a REST response.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param PressPrimer_Quiz_Bank $bank Bank.
+	 * @return array Bank data, with can_edit for the current user.
+	 */
+	private function prepare_bank_for_response( $bank ) {
+		return [
+			'id'             => $bank->id,
+			'uuid'           => $bank->uuid,
+			'name'           => $bank->name,
+			'description'    => $bank->description,
+			'owner_id'       => $bank->owner_id,
+			'visibility'     => $bank->visibility,
+			'question_count' => $bank->question_count,
+			'created_at'     => $bank->created_at,
+			'updated_at'     => $bank->updated_at,
+			'can_edit'       => PressPrimer_Quiz_Question_Access_Service::can_edit_bank( $bank, get_current_user_id() ),
+			'owner_name'     => $this->get_user_display_name( $bank->owner_id ),
+		];
+	}
+
+	/**
+	 * Get a user's display name for a REST response.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return string Display name, or '' for a missing user.
+	 */
+	private function get_user_display_name( $user_id ) {
+		$user = get_userdata( absint( $user_id ) );
+
+		return $user ? $user->display_name : '';
 	}
 
 	/**
@@ -1029,6 +1319,8 @@ class PressPrimer_Quiz_REST_Controller {
 	 * Get questions
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Rows carry author_id, can_edit, updated_at, banks and
+	 *              quiz_count.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response Response object.
@@ -1036,8 +1328,9 @@ class PressPrimer_Quiz_REST_Controller {
 	public function get_questions( $request ) {
 		global $wpdb;
 
-		$per_page    = absint( $request->get_param( 'per_page' ) ?: 100 );
+		$per_page    = min( 100, absint( $request->get_param( 'per_page' ) ?: 100 ) );
 		$page        = absint( $request->get_param( 'page' ) ?: 1 );
+		$scope       = sanitize_key( $request->get_param( 'scope' ) ?: '' );
 		$offset      = ( $page - 1 ) * $per_page;
 		$search      = sanitize_text_field( $request->get_param( 'search' ) ?: '' );
 		$status      = sanitize_key( $request->get_param( 'status' ) ?: '' );
@@ -1046,6 +1339,15 @@ class PressPrimer_Quiz_REST_Controller {
 		$category_id = absint( $request->get_param( 'category_id' ) ?: 0 );
 		$bank_id     = absint( $request->get_param( 'bank_id' ) ?: 0 );
 		$exclude     = $request->get_param( 'exclude' ) ?: '';
+		// Leave out a bank's questions (the bank editor's picker). Only for a
+		// bank the user can see, so it can't reveal another bank's contents.
+		$exclude_bank_id = absint( $request->get_param( 'exclude_bank_id' ) ?: 0 );
+		if ( $exclude_bank_id > 0 ) {
+			$exclude_bank = PressPrimer_Quiz_Bank::get( $exclude_bank_id );
+			if ( ! $exclude_bank || ! $exclude_bank->can_access( get_current_user_id() ) ) {
+				$exclude_bank_id = 0;
+			}
+		}
 
 		$questions_table      = $wpdb->prefix . 'ppq_questions';
 		$revisions_table      = $wpdb->prefix . 'ppq_question_revisions';
@@ -1056,42 +1358,26 @@ class PressPrimer_Quiz_REST_Controller {
 		$where        = [ 'q.deleted_at IS NULL' ];
 		$where_values = [];
 
-		// Filter by owner for users who can only manage their own content.
-		// For quiz building, teachers need to see questions from accessible banks too.
-		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			$user_id = get_current_user_id();
-
-			/**
-			 * Filter additional bank IDs a user can access questions from.
-			 *
-			 * Allows addons (like Educator) to grant access to questions from
-			 * shared banks based on group membership or other criteria.
-			 *
-			 * @since 2.0.0
-			 *
-			 * @param array $accessible_bank_ids Array of bank IDs user can access. Default empty.
-			 * @param int   $user_id             User ID being checked.
-			 */
-			$accessible_bank_ids = apply_filters( 'pressprimer_quiz_accessible_bank_ids', [], $user_id );
-			$accessible_bank_ids = array_filter( array_map( 'absint', $accessible_bank_ids ) );
-
-			if ( ! empty( $accessible_bank_ids ) ) {
-				// User can see their own questions OR questions from accessible banks.
-				$bank_placeholders = implode( ',', array_fill( 0, count( $accessible_bank_ids ), '%d' ) );
-				$where[]           = "(q.author_id = %d OR q.id IN (SELECT question_id FROM {$bank_questions_table} WHERE bank_id IN ({$bank_placeholders})))";
-				$where_values[]    = $user_id;
-				$where_values      = array_merge( $where_values, $accessible_bank_ids );
-			} else {
-				// Default: only show questions authored by user.
-				$where[]        = 'q.author_id = %d';
-				$where_values[] = $user_id;
-			}
+		// Only questions the user may use: their own, those in banks they own,
+		// and those in banks shared with them (all of them for manage_all).
+		$usable_clause = PressPrimer_Quiz_Question_Access_Service::usable_questions_clause( get_current_user_id() );
+		if ( '' !== $usable_clause ) {
+			$where[] = $usable_clause;
 		}
 
-		// Filter by status if provided
-		if ( ! empty( $status ) ) {
+		// scope=own: only questions the user wrote, admins included.
+		if ( 'own' === $scope ) {
+			$where[]        = 'q.author_id = %d';
+			$where_values[] = get_current_user_id();
+		}
+
+		// Filter by status if provided. "All" means published and draft:
+		// archived questions aren't served, so they aren't offered.
+		if ( ! empty( $status ) && 'all' !== $status ) {
 			$where[]        = 'q.status = %s';
 			$where_values[] = $status;
+		} else {
+			$where[] = "q.status IN ('published', 'draft')";
 		}
 
 		if ( ! empty( $type ) ) {
@@ -1114,6 +1400,11 @@ class PressPrimer_Quiz_REST_Controller {
 		if ( $bank_id > 0 ) {
 			$where[]        = "q.id IN (SELECT question_id FROM {$bank_questions_table} WHERE bank_id = %d)";
 			$where_values[] = $bank_id;
+		}
+
+		if ( $exclude_bank_id > 0 ) {
+			$where[]        = "q.id NOT IN (SELECT question_id FROM {$bank_questions_table} WHERE bank_id = %d)";
+			$where_values[] = $exclude_bank_id;
 		}
 
 		// Exclude specific question IDs
@@ -1140,8 +1431,15 @@ class PressPrimer_Quiz_REST_Controller {
 			LEFT JOIN {$revisions_table} r ON q.current_revision_id = r.id
 			WHERE {$where_clause}";
 
+		// The usable clause arrives prepared, so with no other filter there is
+		// nothing left to prepare (wpdb::prepare() rejects a query without
+		// placeholders).
+		if ( ! empty( $where_values ) ) {
+			$count_query = $wpdb->prepare( $count_query, $where_values ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- REST API pagination, not suitable for caching
-		$total = $wpdb->get_var( $wpdb->prepare( $count_query, $where_values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$total = $wpdb->get_var( $count_query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above, or built only from prepared parts.
 
 		// Get questions
 		$query = "SELECT DISTINCT q.*, r.stem
@@ -1157,6 +1455,13 @@ class PressPrimer_Quiz_REST_Controller {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- REST API pagination, not suitable for caching
 		$rows = $wpdb->get_results( $wpdb->prepare( $query, $where_values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
+		$user_id    = get_current_user_id();
+		$manage_all = current_user_can( 'pressprimer_quiz_manage_all' );
+
+		$question_ids = array_map( 'absint', wp_list_pluck( $rows, 'id' ) );
+		$banks        = $this->get_list_question_banks( $question_ids, $user_id, $manage_all );
+		$quiz_counts  = $this->get_list_question_quiz_counts( $question_ids );
+
 		$data = [];
 		foreach ( $rows as $row ) {
 			$full_stem  = wp_strip_all_tags( $row->stem );
@@ -1171,6 +1476,15 @@ class PressPrimer_Quiz_REST_Controller {
 				'stem'       => $short_stem,
 				'stem_full'  => $full_stem,
 				'created_at' => $row->created_at,
+				'author_id'  => absint( $row->author_id ),
+				// The user may edit, duplicate and delete it.
+				'can_edit'   => $manage_all || absint( $row->author_id ) === $user_id,
+				// Local time, as stored.
+				'updated_at' => $row->updated_at,
+				// The banks holding it that the user can see, by name.
+				'banks'      => isset( $banks[ absint( $row->id ) ] ) ? $banks[ absint( $row->id ) ] : [],
+				// The quizzes using it, which a delete removes it from.
+				'quiz_count' => isset( $quiz_counts[ absint( $row->id ) ] ) ? $quiz_counts[ absint( $row->id ) ] : 0,
 			];
 		}
 
@@ -1183,6 +1497,97 @@ class PressPrimer_Quiz_REST_Controller {
 			],
 			200
 		);
+	}
+
+	/**
+	 * Get the banks holding each listed question, for the question list.
+	 *
+	 * Only banks the user can see: their own and those shared with them (all
+	 * banks for pressprimer_quiz_manage_all), so the list never shows the
+	 * name of another user's private bank.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int[] $question_ids Question IDs on the page.
+	 * @param int   $user_id      User ID.
+	 * @param bool  $manage_all   Whether the user has pressprimer_quiz_manage_all.
+	 * @return array[] Lists of { id, name } by bank name, keyed by question ID.
+	 */
+	private function get_list_question_banks( array $question_ids, $user_id, $manage_all ) {
+		global $wpdb;
+
+		if ( empty( $question_ids ) ) {
+			return [];
+		}
+
+		$values = $question_ids;
+		$query  = "SELECT bq.question_id, b.id, b.name
+			FROM {$wpdb->prefix}ppq_bank_questions bq
+			INNER JOIN {$wpdb->prefix}ppq_banks b ON b.id = bq.bank_id
+			WHERE bq.question_id IN (" . implode( ',', array_fill( 0, count( $question_ids ), '%d' ) ) . ')
+			AND b.deleted_at IS NULL';
+
+		if ( ! $manage_all ) {
+			$bank_ids = PressPrimer_Quiz_Question_Access_Service::get_usable_bank_ids( $user_id );
+
+			if ( empty( $bank_ids ) ) {
+				return [];
+			}
+
+			$query .= ' AND b.id IN (' . implode( ',', array_fill( 0, count( $bank_ids ), '%d' ) ) . ')';
+			$values = array_merge( $values, $bank_ids );
+		}
+
+		$query .= ' ORDER BY b.name ASC';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One query for the page's rows.
+		$rows = $wpdb->get_results( $wpdb->prepare( $query, $values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table names from $wpdb->prefix; placeholders built above.
+
+		$banks = [];
+		foreach ( $rows as $row ) {
+			$banks[ absint( $row->question_id ) ][] = [
+				'id'   => absint( $row->id ),
+				'name' => $row->name,
+			];
+		}
+
+		return $banks;
+	}
+
+	/**
+	 * Count the quizzes using each listed question, for the question list.
+	 *
+	 * Counts as PressPrimer_Quiz_Question::get_quiz_titles_using_question()
+	 * reads them (the quizzes a delete removes the question from).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int[] $question_ids Question IDs on the page.
+	 * @return int[] Quiz counts keyed by question ID; questions in no quiz are absent.
+	 */
+	private function get_list_question_quiz_counts( array $question_ids ) {
+		global $wpdb;
+
+		if ( empty( $question_ids ) ) {
+			return [];
+		}
+
+		$placeholders = implode( ',', array_fill( 0, count( $question_ids ), '%d' ) );
+		$query        = "SELECT qi.question_id, COUNT( DISTINCT qi.quiz_id ) AS quizzes
+			FROM {$wpdb->prefix}ppq_quiz_items qi
+			INNER JOIN {$wpdb->prefix}ppq_quizzes qz ON qz.id = qi.quiz_id
+			WHERE qi.question_id IN ({$placeholders})
+			GROUP BY qi.question_id";
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- One query for the page's rows.
+		$rows = $wpdb->get_results( $wpdb->prepare( $query, $question_ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table names from $wpdb->prefix; placeholders built above.
+
+		$counts = [];
+		foreach ( $rows as $row ) {
+			$counts[ absint( $row->question_id ) ] = absint( $row->quizzes );
+		}
+
+		return $counts;
 	}
 
 	/**
@@ -1226,6 +1631,7 @@ class PressPrimer_Quiz_REST_Controller {
 			'difficulty'        => $question->difficulty_author,
 			'timeLimit'         => $question->expected_seconds,
 			'points'            => $question->max_points,
+			'status'            => $question->status,
 			'stem'              => $revision ? $revision->stem : '',
 			'answers'           => $revision ? $revision->get_answers() : [],
 			'feedbackCorrect'   => $revision ? $revision->feedback_correct : '',
@@ -1241,6 +1647,8 @@ class PressPrimer_Quiz_REST_Controller {
 				$tags
 			),
 			'banks'             => array_map( 'absint', $bank_ids ),
+			// Banks the user can't edit render read-only, by name.
+			'bank_memberships'  => PressPrimer_Quiz_Question_Access_Service::get_bank_memberships( $question_id, get_current_user_id() ),
 		];
 
 		return new WP_REST_Response( $data, 200 );
@@ -1250,6 +1658,8 @@ class PressPrimer_Quiz_REST_Controller {
 	 * Create question
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Accepts status (published or draft; default published).
+	 * @since 3.2.0 Trailing empty paragraphs are trimmed from the stem.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response Response object.
@@ -1257,158 +1667,101 @@ class PressPrimer_Quiz_REST_Controller {
 	public function create_question( $request ) {
 		$data = $request->get_json_params();
 
-		// Convert answer format from React (isCorrect) to database (is_correct) for validation
-		$answers_for_validation = array_map(
+		$status = $this->get_requested_question_status( $data, 'published' );
+		if ( is_wp_error( $status ) ) {
+			return $status;
+		}
+
+		// Questions are saved only into banks the user owns; banks shared
+		// with them are read-only.
+		$bank_ids = array_map( 'absint', (array) ( $data['banks'] ?? [] ) );
+		if ( ! empty( PressPrimer_Quiz_Question_Access_Service::get_unowned_bank_ids( $bank_ids, get_current_user_id() ) ) ) {
+			return $this->bank_not_allowed_error();
+		}
+
+		// Convert answer format from React (isCorrect) to database (is_correct)
+		$answers = array_map(
 			function ( $answer ) {
 				return [
-					'text'       => $answer['text'] ?? '',
+					'id'         => $answer['id'] ?? '',
+					'text'       => $this->trim_trailing_empty_html( wp_kses_post( $answer['text'] ?? '' ) ),
 					'is_correct' => $answer['isCorrect'] ?? false,
+					'feedback'   => $this->trim_trailing_empty_html( wp_kses_post( $answer['feedback'] ?? '' ) ),
+					'order'      => $answer['order'] ?? 1,
 				];
 			},
-			$data['answers'] ?? []
+			(array) ( $data['answers'] ?? [] )
 		);
 
-		// Validate question content before creating
-		$content_validation = PressPrimer_Quiz_Question::validate_content(
-			$data['stem'] ?? '',
-			$answers_for_validation,
-			sanitize_key( $data['type'] ?? 'mc' )
-		);
-
-		if ( is_wp_error( $content_validation ) ) {
-			return new WP_REST_Response(
-				[
-					'success' => false,
-					'message' => $content_validation->get_error_message(),
-				],
-				400
-			);
-		}
-
-		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
-
-		try {
-			// Create question using static create method
-			$question_id = PressPrimer_Quiz_Question::create(
-				[
-					'uuid'              => wp_generate_uuid4(),
-					'type'              => sanitize_key( $data['type'] ),
-					'difficulty_author' => sanitize_key( $data['difficulty'] ?? '' ),
-					'expected_seconds'  => absint( $data['timeLimit'] ?? 0 ),
-					'max_points'        => floatval( $data['points'] ?? 1 ),
-					'author_id'         => get_current_user_id(),
-					'status'            => 'published',
-				]
-			);
-
-			if ( is_wp_error( $question_id ) ) {
-				throw new Exception( $question_id->get_error_message() );
-			}
-
-			// Load the newly created question
-			$question = PressPrimer_Quiz_Question::get( $question_id );
-
-			if ( ! $question ) {
-				throw new Exception( __( 'Failed to load created question.', 'pressprimer-quiz' ) );
-			}
-
-			// Convert answer format from React (isCorrect) to database (is_correct)
-			$answers = array_map(
-				function ( $answer ) {
-					return [
-						'id'         => $answer['id'] ?? '',
-						'text'       => $this->trim_trailing_empty_html( wp_kses_post( $answer['text'] ?? '' ) ),
-						'is_correct' => $answer['isCorrect'] ?? false,
-						'feedback'   => $this->trim_trailing_empty_html( wp_kses_post( $answer['feedback'] ?? '' ) ),
-						'order'      => $answer['order'] ?? 1,
-					];
+		// The shared create path (the AI save uses it too).
+		$question = PressPrimer_Quiz_Question::create_with_content(
+			[
+				'type'               => sanitize_key( $data['type'] ?? 'mc' ),
+				'difficulty_author'  => sanitize_key( $data['difficulty'] ?? '' ),
+				'expected_seconds'   => absint( $data['timeLimit'] ?? 0 ),
+				'max_points'         => floatval( $data['points'] ?? 1 ),
+				'status'             => $status,
+				'author_id'          => get_current_user_id(),
+				'source'             => 'editor',
+				// Sanitized, without the trailing empty paragraphs pasted text
+				// brings (as answers already are).
+				'stem'               => $this->trim_trailing_empty_html( wp_kses_post( $data['stem'] ?? '' ) ),
+				'answers'            => $answers,
+				'feedback_correct'   => wp_kses_post( $data['feedbackCorrect'] ?? '' ),
+				'feedback_incorrect' => wp_kses_post( $data['feedbackIncorrect'] ?? '' ),
+				'category_ids'       => (array) ( $data['categories'] ?? [] ),
+				'tag_ids'            => (array) ( $data['tags'] ?? [] ),
+				'bank_ids'           => $bank_ids,
+			],
+			[
+				'revision_source' => 'rest',
+				'before_commit'   => static function ( $question ) use ( $data ) {
+					/**
+					 * Fires after a question is saved via the REST API
+					 *
+					 * On create and update, after the question's content, taxonomies
+					 * and banks are written and before the transaction commits (like
+					 * pressprimer_quiz_rest_quiz_saved). Addons save their own
+					 * per-question fields from $data here.
+					 *
+					 * @since 3.2.0
+					 *
+					 * @param PressPrimer_Quiz_Question $question The saved question.
+					 * @param array                     $data     The request's JSON body.
+					 */
+					do_action( 'pressprimer_quiz_rest_question_saved', $question, $data );
 				},
-				$data['answers'] ?? []
-			);
+			]
+		);
 
-			// Create revision
-			$revision                     = new PressPrimer_Quiz_Question_Revision();
-			$revision->question_id        = $question->id;
-			$revision->version            = 1;
-			$revision->stem               = wp_kses_post( $data['stem'] ?? '' );
-			$revision->answers_json       = wp_json_encode( $answers );
-			$revision->settings_json      = wp_json_encode( [] );
-			$revision->feedback_correct   = wp_kses_post( $data['feedbackCorrect'] ?? '' );
-			$revision->feedback_incorrect = wp_kses_post( $data['feedbackIncorrect'] ?? '' );
-			$revision->content_hash       = PressPrimer_Quiz_Question_Revision::generate_hash( $revision->stem, $answers );
-			$revision->created_by         = get_current_user_id();
+		if ( is_wp_error( $question ) ) {
+			$error_data = $question->get_error_data();
 
-			$result = $revision->save();
-
-			if ( is_wp_error( $result ) ) {
-				throw new Exception( $result->get_error_message() );
+			// Content errors keep this route's 400 response.
+			if ( is_array( $error_data ) && 400 === ( $error_data['status'] ?? 0 ) ) {
+				return new WP_REST_Response(
+					[
+						'success' => false,
+						'message' => $question->get_error_message(),
+					],
+					400
+				);
 			}
 
-			// Update question with revision ID
-			$question->current_revision_id = $revision->id;
-			$question->save();
-
-			// Register image ownership for any `data-ppq-attachment-id`
-			// markers in the saved content. With the 2.3 decoupled upload
-			// endpoint, the /upload-image route creates attachments without
-			// binding them — this is where they get attached to the saved
-			// question. The helper is idempotent (skips attachment IDs that
-			// already own this question), so it's safe even when no new
-			// attachments were added.
-			$ownership_html = implode(
-				"\n",
-				array_merge(
-					array( $revision->stem ),
-					array_map(
-						static function ( $answer ) {
-							return isset( $answer['text'] ) ? (string) $answer['text'] : '';
-						},
-						$answers
-					),
-					array( $revision->feedback_correct, $revision->feedback_incorrect )
-				)
-			);
-			PressPrimer_Quiz_Question::register_image_ownership( $question->id, $ownership_html );
-
-			// Set taxonomies
-			if ( ! empty( $data['categories'] ) ) {
-				$question->set_categories( array_map( 'absint', $data['categories'] ) );
-			}
-
-			if ( ! empty( $data['tags'] ) ) {
-				$question->set_tags( array_map( 'absint', $data['tags'] ) );
-			}
-
-			// Set banks
-			if ( ! empty( $data['banks'] ) ) {
-				foreach ( $data['banks'] as $bank_id ) {
-					$bank = PressPrimer_Quiz_Bank::get( absint( $bank_id ) );
-					if ( $bank ) {
-						$bank->add_question( $question->id );
-					}
-				}
-			}
-
-			$wpdb->query( 'COMMIT' );
-
-			// Clear dashboard stats cache for fresh counts
-			if ( class_exists( 'PressPrimer_Quiz_Statistics_Service' ) ) {
-				PressPrimer_Quiz_Statistics_Service::clear_dashboard_cache();
-			}
-
-			return new WP_REST_Response( [ 'id' => $question->id ], 201 );
-
-		} catch ( Exception $e ) {
-			$wpdb->query( 'ROLLBACK' );
-			return new WP_Error( 'create_failed', $e->getMessage(), [ 'status' => 500 ] );
+			return $question;
 		}
+
+		return new WP_REST_Response( [ 'id' => $question->id ], 201 );
 	}
 
 	/**
 	 * Update question
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Accepts status (published or draft); a body without one keeps the current status.
+	 * @since 3.2.0 Fields missing from the request keep their stored values;
+	 *              missing content comes from the current revision.
+	 * @since 3.2.0 Trailing empty paragraphs are trimmed from the stem.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response Response object.
@@ -1417,9 +1770,15 @@ class PressPrimer_Quiz_REST_Controller {
 		$question_id = absint( $request['id'] );
 		$data        = $request->get_json_params();
 
+		if ( ! is_array( $data ) ) {
+			$data = [];
+		}
+
 		$question = PressPrimer_Quiz_Question::get( $question_id );
 
-		if ( ! $question ) {
+		// A deleted question can't be edited (saving would re-create its bank
+		// rows); restoring it is a separate action.
+		if ( ! $question || $question->is_deleted() ) {
 			return new WP_Error( 'not_found', __( 'Question not found.', 'pressprimer-quiz' ), [ 'status' => 404 ] );
 		}
 
@@ -1428,43 +1787,107 @@ class PressPrimer_Quiz_REST_Controller {
 			return new WP_Error( 'forbidden', __( 'You do not have permission.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
 		}
 
-		// Convert answer format from React (isCorrect) to database (is_correct) for validation
-		$answers_for_validation = array_map(
-			function ( $answer ) {
-				return [
-					'text'       => $answer['text'] ?? '',
-					'is_correct' => $answer['isCorrect'] ?? false,
-				];
-			},
-			$data['answers'] ?? []
-		);
+		// Only the fields in the request change. Content the request leaves
+		// out comes from the current revision, so a partial update is
+		// validated as the question will be saved.
+		$current_revision = $question->get_current_revision();
+		$sent             = static function ( $key ) use ( $data ) {
+			return array_key_exists( $key, $data );
+		};
+		$content_sent     = $sent( 'stem' ) || $sent( 'answers' ) || $sent( 'feedbackCorrect' ) || $sent( 'feedbackIncorrect' );
+		$type             = $sent( 'type' ) ? sanitize_key( (string) $data['type'] ) : (string) $question->type;
+		$current_stem     = $current_revision ? (string) $current_revision->stem : '';
 
-		// Validate question content before updating
-		$content_validation = PressPrimer_Quiz_Question::validate_content(
-			$data['stem'] ?? '',
-			$answers_for_validation,
-			sanitize_key( $data['type'] ?? 'mc' )
-		);
+		// The stem as it will be stored: sanitized and without trailing empty
+		// paragraphs, so re-saving an unchanged stem writes no revision.
+		$new_stem = $sent( 'stem' )
+			? $this->trim_trailing_empty_html( wp_kses_post( (string) ( $data['stem'] ?? '' ) ) )
+			: $current_stem;
 
-		if ( is_wp_error( $content_validation ) ) {
-			return new WP_REST_Response(
-				[
-					'success' => false,
-					'message' => $content_validation->get_error_message(),
-				],
-				400
+		if ( $sent( 'stem' ) || $sent( 'answers' ) || $sent( 'type' ) ) {
+			// Convert answer format from React (isCorrect) to database (is_correct) for validation
+			$answers_for_validation = $sent( 'answers' )
+				? array_map(
+					function ( $answer ) {
+						return [
+							'text'       => $answer['text'] ?? '',
+							'is_correct' => $answer['isCorrect'] ?? false,
+						];
+					},
+					(array) $data['answers']
+				)
+				: ( $current_revision ? $current_revision->get_answers() : [] );
+
+			// Validate question content before updating
+			$content_validation = PressPrimer_Quiz_Question::validate_content(
+				$new_stem,
+				$answers_for_validation,
+				'' !== $type ? $type : 'mc'
 			);
+
+			if ( is_wp_error( $content_validation ) ) {
+				return new WP_REST_Response(
+					[
+						'success' => false,
+						'message' => $content_validation->get_error_message(),
+					],
+					400
+				);
+			}
+		}
+
+		// A body without a status keeps the current one.
+		$status = $this->get_requested_question_status( $data, $question->status );
+		if ( is_wp_error( $status ) ) {
+			return $status;
 		}
 
 		global $wpdb;
+
+		// Bank membership changes. Only banks being added are checked, so an
+		// editor echoing back a membership someone else made still saves.
+		// Memberships in banks the user doesn't own are kept: those banks are
+		// managed by their owners.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bank membership lookup for comparison
+		$current_banks = array_map(
+			'absint',
+			$wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT bank_id FROM {$wpdb->prefix}ppq_bank_questions WHERE question_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name safely constructed from $wpdb->prefix
+					$question_id
+				)
+			)
+		);
+
+		// A request without banks leaves memberships as they are.
+		$user_id   = get_current_user_id();
+		$new_banks = $sent( 'banks' ) ? array_map( 'absint', (array) $data['banks'] ) : $current_banks;
+		$to_add    = array_unique( array_diff( $new_banks, $current_banks ) );
+		$to_remove = array_diff( $current_banks, $new_banks );
+
+		if ( ! empty( PressPrimer_Quiz_Question_Access_Service::get_unowned_bank_ids( $to_add, $user_id ) ) ) {
+			return $this->bank_not_allowed_error();
+		}
+
+		$to_remove = array_diff( $to_remove, PressPrimer_Quiz_Question_Access_Service::get_unowned_bank_ids( $to_remove, $user_id ) );
+
 		$wpdb->query( 'START TRANSACTION' );
 
 		try {
 			// Update question metadata
-			$question->type              = sanitize_key( $data['type'] ?? '' );
-			$question->difficulty_author = sanitize_key( $data['difficulty'] ?? '' );
-			$question->expected_seconds  = absint( $data['timeLimit'] ?? 0 );
-			$question->max_points        = floatval( $data['points'] ?? 1 );
+			if ( $sent( 'type' ) ) {
+				$question->type = $type;
+			}
+			if ( $sent( 'difficulty' ) ) {
+				$question->difficulty_author = sanitize_key( (string) $data['difficulty'] );
+			}
+			if ( $sent( 'timeLimit' ) ) {
+				$question->expected_seconds = absint( $data['timeLimit'] );
+			}
+			if ( $sent( 'points' ) ) {
+				$question->max_points = floatval( $data['points'] ?? 1 );
+			}
+			$question->status = $status;
 
 			$result = $question->save();
 
@@ -1472,110 +1895,110 @@ class PressPrimer_Quiz_REST_Controller {
 				throw new Exception( $result->get_error_message() );
 			}
 
-			// Convert answer format from React (isCorrect) to database (is_correct)
-			$answers = array_map(
-				function ( $answer ) {
-					return [
-						'id'         => $answer['id'] ?? '',
-						'text'       => $this->trim_trailing_empty_html( wp_kses_post( $answer['text'] ?? '' ) ),
-						'is_correct' => $answer['isCorrect'] ?? false,
-						'feedback'   => $this->trim_trailing_empty_html( wp_kses_post( $answer['feedback'] ?? '' ) ),
-						'order'      => $answer['order'] ?? 1,
-					];
-				},
-				$data['answers'] ?? []
-			);
-
-			// Check if content changed (create new revision if it did)
-			$current_revision       = $question->get_current_revision();
-			$new_hash               = PressPrimer_Quiz_Question_Revision::generate_hash( $data['stem'], $answers );
-			$new_feedback_correct   = wp_kses_post( $data['feedbackCorrect'] ?? '' );
-			$new_feedback_incorrect = wp_kses_post( $data['feedbackIncorrect'] ?? '' );
-
-			// Check if feedback changed (feedback is also part of revision content).
-			$feedback_changed = false;
-			if ( $current_revision ) {
-				$feedback_changed = ( (string) $current_revision->feedback_correct !== $new_feedback_correct )
-					|| ( (string) $current_revision->feedback_incorrect !== $new_feedback_incorrect );
-			}
-
-			// The content hash normalizes for DEDUPE semantics — it strips
-			// tags, lowercases, and reduces answers to text + correctness.
-			// That made three kinds of edits invisible to the gate, so no
-			// revision was written and the submitted content was silently
-			// DISCARDED while the save reported success: per-answer feedback
-			// edits (not hashed at all), formatting-only stem/answer edits
-			// (bolding, links, images, markup cleanup — strip_tags erases
-			// them), and case-only text edits (lowercased away).
-			// Compare the sanitized stored values directly; the hash stays
-			// untouched so its dedupe meaning elsewhere is unchanged.
-			$new_stem_kses       = wp_kses_post( $data['stem'] ?? '' );
-			$raw_content_changed = false;
-			if ( $current_revision ) {
-				$raw_content_changed = ( (string) $current_revision->stem !== $new_stem_kses )
-					|| ( (string) $current_revision->answers_json !== wp_json_encode( $answers ) );
-			}
-
-			if ( ! $current_revision || $current_revision->content_hash !== $new_hash || $feedback_changed || $raw_content_changed ) {
-				// Create new revision
-				$revision                     = new PressPrimer_Quiz_Question_Revision();
-				$revision->question_id        = $question->id;
-				$revision->version            = $current_revision ? $current_revision->version + 1 : 1;
-				$revision->stem               = $new_stem_kses;
-				$revision->answers_json       = wp_json_encode( $answers );
-				$revision->settings_json      = wp_json_encode( [] );
-				$revision->feedback_correct   = $new_feedback_correct;
-				$revision->feedback_incorrect = $new_feedback_incorrect;
-				$revision->content_hash       = $new_hash;
-				$revision->created_by         = get_current_user_id();
-
-				$result = $revision->save();
-
-				if ( is_wp_error( $result ) ) {
-					throw new Exception( $result->get_error_message() );
+			// Revision content changes only when content is in the request.
+			if ( $content_sent ) {
+				// Content the request leaves out comes from the current revision.
+				// Convert answer format from React (isCorrect) to database (is_correct)
+				if ( $sent( 'answers' ) || ! $current_revision ) {
+					$answers      = array_map(
+						function ( $answer ) {
+							return [
+								'id'         => $answer['id'] ?? '',
+								'text'       => $this->trim_trailing_empty_html( wp_kses_post( $answer['text'] ?? '' ) ),
+								'is_correct' => $answer['isCorrect'] ?? false,
+								'feedback'   => $this->trim_trailing_empty_html( wp_kses_post( $answer['feedback'] ?? '' ) ),
+								'order'      => $answer['order'] ?? 1,
+							];
+						},
+						(array) ( $data['answers'] ?? [] )
+					);
+					$answers_json = wp_json_encode( $answers );
+				} else {
+					$answers      = $current_revision->get_answers();
+					$answers_json = (string) $current_revision->answers_json;
 				}
 
-				// Update question with new revision ID
-				$question->current_revision_id = $revision->id;
-				$question->save();
+				$new_hash               = PressPrimer_Quiz_Question_Revision::generate_hash( $new_stem, $answers );
+				$new_feedback_correct   = $sent( 'feedbackCorrect' ) ? wp_kses_post( $data['feedbackCorrect'] ?? '' ) : ( $current_revision ? (string) $current_revision->feedback_correct : '' );
+				$new_feedback_incorrect = $sent( 'feedbackIncorrect' ) ? wp_kses_post( $data['feedbackIncorrect'] ?? '' ) : ( $current_revision ? (string) $current_revision->feedback_incorrect : '' );
 
-				// Register image ownership for any `data-ppq-attachment-id`
-				// markers in the new revision (free 2.3 decoupled-upload
-				// flow). Same idempotent helper as create_question; only
-				// runs when a new revision was actually saved.
-				$ownership_html = implode(
-					"\n",
-					array_merge(
-						array( $revision->stem ),
-						array_map(
-							static function ( $answer ) {
-								return isset( $answer['text'] ) ? (string) $answer['text'] : '';
-							},
-							$answers
-						),
-						array( $revision->feedback_correct, $revision->feedback_incorrect )
-					)
-				);
-				PressPrimer_Quiz_Question::register_image_ownership( $question->id, $ownership_html );
+				// Check if feedback changed (feedback is also part of revision content).
+				$feedback_changed = false;
+				if ( $current_revision ) {
+					$feedback_changed = ( (string) $current_revision->feedback_correct !== $new_feedback_correct )
+						|| ( (string) $current_revision->feedback_incorrect !== $new_feedback_incorrect );
+				}
+
+				// The content hash normalizes for DEDUPE semantics — it strips
+				// tags, lowercases, and reduces answers to text + correctness.
+				// That made three kinds of edits invisible to the gate, so no
+				// revision was written and the submitted content was silently
+				// DISCARDED while the save reported success: per-answer feedback
+				// edits (not hashed at all), formatting-only stem/answer edits
+				// (bolding, links, images, markup cleanup — strip_tags erases
+				// them), and case-only text edits (lowercased away).
+				// Compare the sanitized stored values directly; the hash stays
+				// untouched so its dedupe meaning elsewhere is unchanged.
+				$raw_content_changed = false;
+				if ( $current_revision ) {
+					$raw_content_changed = ( $current_stem !== $new_stem )
+						|| ( (string) $current_revision->answers_json !== $answers_json );
+				}
+
+				if ( ! $current_revision || $current_revision->content_hash !== $new_hash || $feedback_changed || $raw_content_changed ) {
+					// Create new revision
+					$revision                     = new PressPrimer_Quiz_Question_Revision();
+					$revision->question_id        = $question->id;
+					$revision->version            = $current_revision ? $current_revision->version + 1 : 1;
+					$revision->stem               = $new_stem;
+					$revision->answers_json       = $answers_json;
+					$revision->settings_json      = wp_json_encode( [] );
+					$revision->feedback_correct   = $new_feedback_correct;
+					$revision->feedback_incorrect = $new_feedback_incorrect;
+					$revision->content_hash       = $new_hash;
+					$revision->created_by         = get_current_user_id();
+
+					$result = $revision->save();
+
+					if ( is_wp_error( $result ) ) {
+						throw new Exception( $result->get_error_message() );
+					}
+
+					// Update question with new revision ID
+					$question->current_revision_id = $revision->id;
+					$question->save();
+					PressPrimer_Quiz_Question_Revision::fire_created( $question->id, $revision->id, 'rest' );
+
+					// Register image ownership for any `data-ppq-attachment-id`
+					// markers in the new revision (free 2.3 decoupled-upload
+					// flow). Same idempotent helper as create_question; only
+					// runs when a new revision was actually saved.
+					$ownership_html = implode(
+						"\n",
+						array_merge(
+							array( $revision->stem ),
+							array_map(
+								static function ( $answer ) {
+									return isset( $answer['text'] ) ? (string) $answer['text'] : '';
+								},
+								$answers
+							),
+							array( $revision->feedback_correct, $revision->feedback_incorrect )
+						)
+					);
+					PressPrimer_Quiz_Question::register_image_ownership( $question->id, $ownership_html );
+				}
 			}
 
 			// Update taxonomies
-			$question->set_categories( array_map( 'absint', $data['categories'] ?? [] ) );
-			$question->set_tags( array_map( 'absint', $data['tags'] ?? [] ) );
+			if ( $sent( 'categories' ) ) {
+				$question->set_categories( array_map( 'absint', (array) $data['categories'] ) );
+			}
+			if ( $sent( 'tags' ) ) {
+				$question->set_tags( array_map( 'absint', (array) $data['tags'] ) );
+			}
 
-			// Update banks (this requires more complex logic to handle adds/removes)
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bank membership lookup for comparison
-			$current_banks = $wpdb->get_col(
-				$wpdb->prepare(
-					"SELECT bank_id FROM {$wpdb->prefix}ppq_bank_questions WHERE question_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name safely constructed from $wpdb->prefix
-					$question_id
-				)
-			);
-
-			$new_banks = array_map( 'absint', $data['banks'] ?? [] );
-			$to_add    = array_diff( $new_banks, $current_banks );
-			$to_remove = array_diff( $current_banks, $new_banks );
-
+			// Update banks (worked out and checked before the transaction).
 			foreach ( $to_add as $bank_id ) {
 				$bank = PressPrimer_Quiz_Bank::get( $bank_id );
 				if ( $bank ) {
@@ -1590,6 +2013,9 @@ class PressPrimer_Quiz_REST_Controller {
 				}
 			}
 
+			/** This action is documented in includes/api/class-ppq-rest-controller.php */
+			do_action( 'pressprimer_quiz_rest_question_saved', $question, $data );
+
 			$wpdb->query( 'COMMIT' );
 
 			return new WP_REST_Response( [ 'id' => $question->id ], 200 );
@@ -1598,6 +2024,127 @@ class PressPrimer_Quiz_REST_Controller {
 			$wpdb->query( 'ROLLBACK' );
 			return new WP_Error( 'update_failed', $e->getMessage(), [ 'status' => 500 ] );
 		}
+	}
+
+	/**
+	 * Delete question
+	 *
+	 * Soft-deletes the question and removes it from every quiz and bank, as
+	 * the wp-admin delete does. Returns the titles of the quizzes it was
+	 * removed from.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error Response or error.
+	 */
+	public function delete_question( $request ) {
+		$question = $this->get_owned_question_or_error( $request['id'] );
+		if ( is_wp_error( $question ) ) {
+			return $question;
+		}
+
+		// Read before the delete cascade removes the quiz items.
+		$quiz_titles = PressPrimer_Quiz_Question::get_quiz_titles_using_question( $question->id );
+
+		$result = $question->delete();
+
+		if ( true !== $result ) {
+			return new WP_Error( 'delete_failed', is_wp_error( $result ) ? $result->get_error_message() : __( 'Failed to delete question.', 'pressprimer-quiz' ), [ 'status' => 500 ] );
+		}
+
+		if ( class_exists( 'PressPrimer_Quiz_Statistics_Service' ) ) {
+			PressPrimer_Quiz_Statistics_Service::clear_dashboard_cache();
+		}
+
+		return new WP_REST_Response(
+			[
+				'deleted'              => true,
+				'id'                   => absint( $question->id ),
+				'removed_from_quizzes' => $quiz_titles,
+			],
+			200
+		);
+	}
+
+	/**
+	 * Get the data an editor starts with.
+	 *
+	 * Applies the editor pages' checks: the user owns the quiz, question or
+	 * bank (or has pressprimer_quiz_manage_all). A bank shared with the user
+	 * is served too, read-only (its canEdit is false). A deleted question or
+	 * bank, and School's review containers, are 404.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error Editor data or error.
+	 */
+	public function get_editor_data( $request ) {
+		$type    = $request['type'];
+		$id      = absint( $request['id'] );
+		$surface = $request->get_param( 'surface' );
+
+		if ( $id > 0 ) {
+			if ( 'quiz' === $type ) {
+				$entity = $this->get_owned_authoring_quiz_or_error( $id );
+			} elseif ( 'question' === $type ) {
+				$entity = $this->get_owned_question_or_error( $id );
+			} else {
+				// A bank shared with the user opens read-only (canEdit false).
+				$entity = $this->get_accessible_bank_or_error( $id );
+			}
+
+			if ( is_wp_error( $entity ) ) {
+				return $entity;
+			}
+		}
+
+		if ( 'quiz' === $type ) {
+			$data = PressPrimer_Quiz_Editor_Data_Service::quiz( $id, $surface );
+		} elseif ( 'question' === $type ) {
+			$data = PressPrimer_Quiz_Editor_Data_Service::question( $id, $surface );
+		} else {
+			$data = PressPrimer_Quiz_Editor_Data_Service::bank( $id, $surface );
+		}
+
+		return new WP_REST_Response( $data, 200 );
+	}
+
+	/**
+	 * Duplicate question
+	 *
+	 * The copy is a draft the current user authors, in the source's banks
+	 * the user owns (as the wp-admin duplicate).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error 201 with the copy's id and status, or error.
+	 */
+	public function duplicate_question( $request ) {
+		$question = $this->get_owned_question_or_error( $request['id'] );
+		if ( is_wp_error( $question ) ) {
+			return $question;
+		}
+
+		$new_question = $question->duplicate( get_current_user_id() );
+
+		if ( is_wp_error( $new_question ) ) {
+			return new WP_Error( 'duplicate_failed', $new_question->get_error_message(), [ 'status' => 500 ] );
+		}
+
+		if ( class_exists( 'PressPrimer_Quiz_Statistics_Service' ) ) {
+			PressPrimer_Quiz_Statistics_Service::clear_dashboard_cache();
+		}
+
+		return new WP_REST_Response(
+			[
+				'id'     => absint( $new_question->id ),
+				'status' => $new_question->status,
+			],
+			201
+		);
 	}
 
 	/**
@@ -1761,6 +2308,10 @@ class PressPrimer_Quiz_REST_Controller {
 		$attachment_metadata = wp_generate_attachment_metadata( $attachment_id, $upload['file'] );
 		wp_update_attachment_metadata( $attachment_id, $attachment_metadata );
 
+		// The plugin uploaded it (FR-010): only such images can be owned by
+		// questions and deleted with them.
+		PressPrimer_Quiz_Question::mark_uploaded_image( $attachment_id, get_current_user_id() );
+
 		// Tag for refcount cleanup. Use add_post_meta (not update_post_meta)
 		// so duplicating a question can add a SECOND row referencing the
 		// same attachment without overwriting the original ownership.
@@ -1908,6 +2459,10 @@ class PressPrimer_Quiz_REST_Controller {
 		$attachment_metadata = wp_generate_attachment_metadata( $attachment_id, $upload['file'] );
 		wp_update_attachment_metadata( $attachment_id, $attachment_metadata );
 
+		// The plugin uploaded it (FR-010): only such images, and only the
+		// uploader's own, can become owned by a question.
+		PressPrimer_Quiz_Question::mark_uploaded_image( $attachment_id, get_current_user_id() );
+
 		// No _ppq_question_id tagging here — ownership is registered at
 		// question save time by the create_question / update_question
 		// handlers calling register_image_ownership.
@@ -1955,17 +2510,34 @@ class PressPrimer_Quiz_REST_Controller {
 	 * Create taxonomy
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Returns the existing term (200) for a name it already has.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response Response object.
 	 */
 	public function create_taxonomy( $request ) {
-		$data = $request->get_json_params();
+		$data     = $request->get_json_params();
+		$name     = isset( $data['name'] ) ? sanitize_text_field( $data['name'] ) : '';
+		$taxonomy = isset( $data['taxonomy'] ) ? sanitize_key( $data['taxonomy'] ) : '';
+
+		// A name that exists already is that term, not a second one with the
+		// same name (and a "-2" slug).
+		$existing = PressPrimer_Quiz_Category::get_by_slug( sanitize_title( $name ), $taxonomy );
+		if ( $existing && 0 === strcasecmp( trim( $existing->name ), trim( $name ) ) ) {
+			return new WP_REST_Response(
+				[
+					'id'   => $existing->id,
+					'name' => $existing->name,
+					'slug' => $existing->slug,
+				],
+				200
+			);
+		}
 
 		$result = PressPrimer_Quiz_Category::create(
 			[
-				'name'     => sanitize_text_field( $data['name'] ),
-				'taxonomy' => sanitize_key( $data['taxonomy'] ),
+				'name'     => $name,
+				'taxonomy' => $taxonomy,
 			]
 		);
 
@@ -2002,9 +2574,11 @@ class PressPrimer_Quiz_REST_Controller {
 		} else {
 			$banks = PressPrimer_Quiz_Bank::get_for_user( $user_id );
 
-			// Allow addons to add additional accessible banks (e.g., shared banks).
-			$additional_bank_ids = apply_filters( 'pressprimer_quiz_accessible_bank_ids', array(), $user_id );
-			$additional_bank_ids = array_filter( array_map( 'absint', $additional_bank_ids ) );
+			// Add the banks addons share with the user (Educator's shared banks).
+			$additional_bank_ids = array_diff(
+				PressPrimer_Quiz_Question_Access_Service::get_usable_bank_ids( $user_id ),
+				PressPrimer_Quiz_Question_Access_Service::get_owned_bank_ids( $user_id )
+			);
 
 			if ( ! empty( $additional_bank_ids ) ) {
 				// Get IDs of banks we already have.
@@ -2035,22 +2609,7 @@ class PressPrimer_Quiz_REST_Controller {
 			}
 		);
 
-		$data = array_map(
-			function ( $bank ) {
-				return [
-					'id'             => $bank->id,
-					'uuid'           => $bank->uuid,
-					'name'           => $bank->name,
-					'description'    => $bank->description,
-					'owner_id'       => $bank->owner_id,
-					'visibility'     => $bank->visibility,
-					'question_count' => $bank->question_count,
-					'created_at'     => $bank->created_at,
-					'updated_at'     => $bank->updated_at,
-				];
-			},
-			$banks
-		);
+		$data = array_map( [ $this, 'prepare_bank_for_response' ], $banks );
 
 		return new WP_REST_Response( $data, 200 );
 	}
@@ -2077,17 +2636,7 @@ class PressPrimer_Quiz_REST_Controller {
 		}
 
 		return new WP_REST_Response(
-			[
-				'id'             => $bank->id,
-				'uuid'           => $bank->uuid,
-				'name'           => $bank->name,
-				'description'    => $bank->description,
-				'owner_id'       => $bank->owner_id,
-				'visibility'     => $bank->visibility,
-				'question_count' => $bank->question_count,
-				'created_at'     => $bank->created_at,
-				'updated_at'     => $bank->updated_at,
-			],
+			$this->prepare_bank_for_response( $bank ),
 			200
 		);
 	}
@@ -2135,17 +2684,7 @@ class PressPrimer_Quiz_REST_Controller {
 		}
 
 		return new WP_REST_Response(
-			[
-				'id'             => $bank->id,
-				'uuid'           => $bank->uuid,
-				'name'           => $bank->name,
-				'description'    => $bank->description,
-				'owner_id'       => $bank->owner_id,
-				'visibility'     => $bank->visibility,
-				'question_count' => $bank->question_count,
-				'created_at'     => $bank->created_at,
-				'updated_at'     => $bank->updated_at,
-			],
+			$this->prepare_bank_for_response( $bank ),
 			201
 		);
 	}
@@ -2154,6 +2693,7 @@ class PressPrimer_Quiz_REST_Controller {
 	 * Update bank
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 A description sent as null clears it.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response|WP_Error Response or error.
@@ -2161,6 +2701,10 @@ class PressPrimer_Quiz_REST_Controller {
 	public function update_bank( $request ) {
 		$bank_id = absint( $request['id'] );
 		$params  = $request->get_json_params();
+
+		if ( ! is_array( $params ) ) {
+			$params = [];
+		}
 
 		$bank = PressPrimer_Quiz_Bank::get( $bank_id );
 
@@ -2174,13 +2718,14 @@ class PressPrimer_Quiz_REST_Controller {
 			return new WP_Error( 'forbidden', __( 'You do not have permission to edit this bank.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
 		}
 
-		// Update fields
+		// Only the fields in the request change; a description sent empty
+		// (or null) clears it.
 		if ( isset( $params['name'] ) ) {
 			$bank->name = sanitize_text_field( $params['name'] );
 		}
 
-		if ( isset( $params['description'] ) ) {
-			$bank->description = sanitize_textarea_field( $params['description'] );
+		if ( array_key_exists( 'description', $params ) ) {
+			$bank->description = sanitize_textarea_field( (string) $params['description'] );
 		}
 
 		if ( isset( $params['visibility'] ) && in_array( $params['visibility'], [ 'private', 'shared' ] ) ) {
@@ -2198,17 +2743,7 @@ class PressPrimer_Quiz_REST_Controller {
 		$bank->refresh();
 
 		return new WP_REST_Response(
-			[
-				'id'             => $bank->id,
-				'uuid'           => $bank->uuid,
-				'name'           => $bank->name,
-				'description'    => $bank->description,
-				'owner_id'       => $bank->owner_id,
-				'visibility'     => $bank->visibility,
-				'question_count' => $bank->question_count,
-				'created_at'     => $bank->created_at,
-				'updated_at'     => $bank->updated_at,
-			],
+			$this->prepare_bank_for_response( $bank ),
 			200
 		);
 	}
@@ -2257,19 +2792,110 @@ class PressPrimer_Quiz_REST_Controller {
 	}
 
 	/**
+	 * Add questions to a bank
+	 *
+	 * Body: { question_ids: [] }. For the bank's owner and manage_all users.
+	 * Every question must be one the user may use. Questions already in the
+	 * bank are skipped.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error The bank's question_count and the IDs added, or error.
+	 */
+	public function add_bank_questions( $request ) {
+		$bank = $this->get_editable_bank_or_error( $request['id'] );
+		if ( is_wp_error( $bank ) ) {
+			return $bank;
+		}
+
+		$data         = $request->get_json_params();
+		$question_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $data['question_ids'] ?? [] ) ) ) ) );
+
+		if ( empty( $question_ids ) ) {
+			return new WP_Error( 'no_questions', __( 'No questions provided.', 'pressprimer-quiz' ), [ 'status' => 400 ] );
+		}
+
+		if ( ! empty( PressPrimer_Quiz_Question_Access_Service::get_unusable_question_ids( $question_ids, get_current_user_id() ) ) ) {
+			return new WP_Error( 'question_not_allowed', __( 'You can\'t add one or more of these questions to this bank.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
+		}
+
+		$added = $bank->add_questions( $question_ids );
+
+		return new WP_REST_Response(
+			[
+				'question_count' => absint( $bank->question_count ),
+				'added'          => $added,
+			],
+			200
+		);
+	}
+
+	/**
+	 * Remove a question from a bank
+	 *
+	 * For the bank's owner and manage_all users. The question itself is kept.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error The bank's question_count, or error.
+	 */
+	public function remove_bank_question( $request ) {
+		$bank = $this->get_editable_bank_or_error( $request['id'] );
+		if ( is_wp_error( $bank ) ) {
+			return $bank;
+		}
+
+		$question_id = absint( $request['question_id'] );
+
+		if ( ! $bank->has_question( $question_id ) ) {
+			return new WP_Error( 'not_found', __( 'This question isn\'t in this bank.', 'pressprimer-quiz' ), [ 'status' => 404 ] );
+		}
+
+		$result = $bank->remove_question( $question_id );
+
+		if ( is_wp_error( $result ) ) {
+			return new WP_Error( 'remove_failed', $result->get_error_message(), [ 'status' => 500 ] );
+		}
+
+		return new WP_REST_Response(
+			[
+				'question_count' => absint( $bank->question_count ),
+				'removed'        => [ $question_id ],
+			],
+			200
+		);
+	}
+
+	/**
 	 * Get quizzes
 	 *
-	 * Returns quizzes the current user can access. Administrators see all quizzes,
-	 * while teachers see only their own quizzes.
+	 * Returns quizzes the current user can access. Users with
+	 * pressprimer_quiz_manage_all see all quizzes, everyone else only their
+	 * own. School's review containers are left out unless
+	 * include_review_quizzes is set.
+	 *
+	 * With none of page, per_page, search, status, orderby and order, returns
+	 * the legacy list: id and title, by title, at most 100. With any of them,
+	 * returns a page of fuller rows with X-WP-Total and X-WP-TotalPages.
 	 *
 	 * @since 1.0.0
 	 * @since 2.0.0 Implemented with owner filtering.
+	 * @since 3.2.0 See-all follows pressprimer_quiz_manage_all; added the
+	 *              paginated form.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response Response object.
 	 */
 	public function get_quizzes( $request ) {
 		$user_id = get_current_user_id();
+
+		foreach ( [ 'page', 'per_page', 'search', 'status', 'orderby', 'order' ] as $param ) {
+			if ( null !== $request->get_param( $param ) ) {
+				return $this->get_quizzes_page( $request );
+			}
+		}
 
 		// Build query args.
 		$args = array(
@@ -2281,7 +2907,7 @@ class PressPrimer_Quiz_REST_Controller {
 		$where = array();
 
 		// Non-admins only see their own quizzes.
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
 			$where['owner_id'] = $user_id;
 		}
 
@@ -2308,6 +2934,108 @@ class PressPrimer_Quiz_REST_Controller {
 		}
 
 		return new WP_REST_Response( $items, 200 );
+	}
+
+	/**
+	 * Get one page of the quiz list.
+	 *
+	 * Rows: id, title, status, generation_mode, question_count (fixed: its
+	 * items; dynamic: the sum of its rules' counts), owner_id, owner_name and
+	 * updated_at (local time, as stored). Defaults: page 1, 20 per page,
+	 * newest update first.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response Rows, with X-WP-Total and X-WP-TotalPages.
+	 */
+	private function get_quizzes_page( $request ) {
+		global $wpdb;
+
+		$page     = max( 1, absint( $request->get_param( 'page' ) ) );
+		$per_page = absint( $request->get_param( 'per_page' ) );
+		$per_page = $per_page ? min( 100, $per_page ) : 20;
+		$search   = (string) $request->get_param( 'search' );
+		$status   = (string) $request->get_param( 'status' );
+		$orderby  = 'title' === $request->get_param( 'orderby' ) ? 'title' : 'updated_at';
+		$order    = $request->get_param( 'order' );
+		$is_asc   = null === $order ? 'title' === $orderby : 'asc' === $order;
+
+		$where        = [];
+		$where_values = [];
+
+		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
+			$where[]        = 'owner_id = %d';
+			$where_values[] = get_current_user_id();
+		}
+
+		// School's review containers stay out, as in the legacy list.
+		if ( ! rest_sanitize_boolean( $request->get_param( 'include_review_quizzes' ) ) ) {
+			$where[]        = 'is_review_quiz = %d';
+			$where_values[] = 0;
+		}
+
+		if ( '' !== $status && 'all' !== $status ) {
+			$where[]        = 'status = %s';
+			$where_values[] = $status;
+		}
+
+		if ( '' !== $search ) {
+			$where[]        = 'title LIKE %s';
+			$where_values[] = '%' . $wpdb->esc_like( $search ) . '%';
+		}
+
+		$quizzes_table = $wpdb->prefix . 'ppq_quizzes';
+		$items_table   = $wpdb->prefix . 'ppq_quiz_items';
+		$rules_table   = $wpdb->prefix . 'ppq_quiz_rules';
+		$where_sql     = empty( $where ) ? '' : 'WHERE ' . implode( ' AND ', $where );
+
+		$count_query = "SELECT COUNT(*) FROM {$quizzes_table} {$where_sql}";
+		if ( ! empty( $where_values ) ) {
+			$count_query = $wpdb->prepare( $count_query, $where_values ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Clauses built with placeholders above.
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- REST API pagination, not suitable for caching
+		$total = absint( $wpdb->get_var( $count_query ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above, or no values to prepare.
+
+		$select = "SELECT id, title, status, generation_mode, owner_id, updated_at,
+				CASE WHEN generation_mode = 'fixed'
+					THEN ( SELECT COUNT(*) FROM {$items_table} qi WHERE qi.quiz_id = {$quizzes_table}.id )
+					ELSE ( SELECT COALESCE( SUM( qr.question_count ), 0 ) FROM {$rules_table} qr WHERE qr.quiz_id = {$quizzes_table}.id )
+				END AS question_count
+			FROM {$quizzes_table} {$where_sql}";
+
+		$query_values = array_merge( $where_values, [ $orderby, $per_page, ( $page - 1 ) * $per_page ] );
+
+		// The direction is written out in each branch, never interpolated.
+		if ( $is_asc ) {
+			$query = "{$select} ORDER BY %i ASC, id ASC LIMIT %d OFFSET %d";
+		} else {
+			$query = "{$select} ORDER BY %i DESC, id DESC LIMIT %d OFFSET %d";
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- REST API pagination, not suitable for caching
+		$rows = $wpdb->get_results( $wpdb->prepare( $query, $query_values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table names from $wpdb->prefix; clauses built with placeholders above.
+
+		$data = [];
+		foreach ( $rows as $row ) {
+			$data[] = [
+				'id'              => absint( $row->id ),
+				'title'           => $row->title,
+				'status'          => $row->status,
+				'generation_mode' => $row->generation_mode,
+				'question_count'  => absint( $row->question_count ),
+				'owner_id'        => absint( $row->owner_id ),
+				'owner_name'      => $this->get_user_display_name( $row->owner_id ),
+				'updated_at'      => $row->updated_at,
+			];
+		}
+
+		$response = new WP_REST_Response( $data, 200 );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / $per_page ) );
+
+		return $response;
 	}
 
 	/**
@@ -2794,7 +3522,12 @@ class PressPrimer_Quiz_REST_Controller {
 	/**
 	 * Update quiz
 	 *
+	 * Only the fields present in the request change. The editor sends only
+	 * the fields it renders (an unopened tab, a hidden field), so a missing
+	 * key keeps its stored value; a key sent empty still resets it.
+	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Fields missing from the request keep their stored values.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response|WP_Error Response object or error.
@@ -2802,6 +3535,10 @@ class PressPrimer_Quiz_REST_Controller {
 	public function update_quiz( $request ) {
 		$quiz_id = absint( $request['id'] );
 		$data    = $request->get_json_params();
+
+		if ( ! is_array( $data ) ) {
+			$data = [];
+		}
 
 		$quiz = PressPrimer_Quiz_Quiz::get( $quiz_id );
 
@@ -2837,46 +3574,95 @@ class PressPrimer_Quiz_REST_Controller {
 			return $max_answers_per_question;
 		}
 
+		$bool = static function ( $value ) {
+			return ! empty( $value );
+		};
+
+		$nullable_int = static function ( $value ) {
+			return ! empty( $value ) ? absint( $value ) : null;
+		};
+
+		// How each field is read when it's in the request.
+		$fields = [
+			'title'                    => static function ( $value ) {
+				return sanitize_text_field( (string) $value );
+			},
+			'description'              => static function ( $value ) {
+				return wp_kses_post( (string) $value );
+			},
+			'featured_image_id'        => 'absint',
+			'status'                   => static function ( $value ) {
+				return sanitize_key( $value ?? 'draft' );
+			},
+			'mode'                     => static function ( $value ) {
+				return sanitize_key( $value ?? 'tutorial' );
+			},
+			'time_limit_seconds'       => $nullable_int,
+			'pass_percent'             => static function ( $value ) {
+				return floatval( $value ?? 70 );
+			},
+			'allow_skip'               => $bool,
+			'allow_backward'           => $bool,
+			'allow_resume'             => $bool,
+			'max_attempts'             => $nullable_int,
+			'attempt_delay_minutes'    => 'absint',
+			'randomize_questions'      => $bool,
+			'randomize_answers'        => $bool,
+			'page_mode'                => static function ( $value ) {
+				return sanitize_key( $value ?? 'single' );
+			},
+			'questions_per_page'       => static function ( $value ) {
+				return absint( $value ?? 1 );
+			},
+			'show_answers'             => static function ( $value ) {
+				return sanitize_key( $value ?? 'after_submit' );
+			},
+			'enable_confidence'        => $bool,
+			'show_points'              => $bool,
+			'theme'                    => static function ( $value ) {
+				return sanitize_key( $value ?? 'default' );
+			},
+			'display_density'          => static function ( $value ) {
+				return sanitize_key( $value ?? 'default' );
+			},
+			'theme_settings_json'      => null,
+			'band_feedback_json'       => null,
+			'generation_mode'          => static function ( $value ) {
+				return sanitize_key( $value ?? 'fixed' );
+			},
+			'access_mode'              => static function ( $value ) {
+				return sanitize_key( $value ?? 'default' );
+			},
+			'login_message'            => static function ( $value ) {
+				return wp_kses_post( (string) $value );
+			},
+			'pool_enabled'             => $bool,
+			'max_questions'            => static function ( $value ) {
+				return ( '' !== $value && null !== $value ) ? absint( $value ) : null;
+			},
+			'enable_sr'                => $bool,
+			'use_measured_difficulty'  => $bool,
+			'is_review_quiz'           => $bool,
+			'is_practice'              => $bool,
+			'exposure_control'         => $bool,
+			'ma_scoring_mode'          => static function () use ( $ma_scoring_mode ) {
+				return $ma_scoring_mode;
+			},
+			'max_answers_per_question' => static function () use ( $max_answers_per_question ) {
+				return $max_answers_per_question;
+			},
+		];
+
 		global $wpdb;
 		$wpdb->query( 'START TRANSACTION' );
 
 		try {
-			// Update quiz fields
-			$quiz->title                    = sanitize_text_field( $data['title'] );
-			$quiz->description              = wp_kses_post( $data['description'] ?? '' );
-			$quiz->featured_image_id        = absint( $data['featured_image_id'] ?? 0 );
-			$quiz->status                   = sanitize_key( $data['status'] ?? 'draft' );
-			$quiz->mode                     = sanitize_key( $data['mode'] ?? 'tutorial' );
-			$quiz->time_limit_seconds       = ! empty( $data['time_limit_seconds'] ) ? absint( $data['time_limit_seconds'] ) : null;
-			$quiz->pass_percent             = floatval( $data['pass_percent'] ?? 70 );
-			$quiz->allow_skip               = ! empty( $data['allow_skip'] );
-			$quiz->allow_backward           = ! empty( $data['allow_backward'] );
-			$quiz->allow_resume             = ! empty( $data['allow_resume'] );
-			$quiz->max_attempts             = ! empty( $data['max_attempts'] ) ? absint( $data['max_attempts'] ) : null;
-			$quiz->attempt_delay_minutes    = absint( $data['attempt_delay_minutes'] ?? 0 );
-			$quiz->randomize_questions      = ! empty( $data['randomize_questions'] );
-			$quiz->randomize_answers        = ! empty( $data['randomize_answers'] );
-			$quiz->page_mode                = sanitize_key( $data['page_mode'] ?? 'single' );
-			$quiz->questions_per_page       = absint( $data['questions_per_page'] ?? 1 );
-			$quiz->show_answers             = sanitize_key( $data['show_answers'] ?? 'after_submit' );
-			$quiz->enable_confidence        = ! empty( $data['enable_confidence'] );
-			$quiz->show_points              = ! empty( $data['show_points'] );
-			$quiz->theme                    = sanitize_key( $data['theme'] ?? 'default' );
-			$quiz->display_density          = sanitize_key( $data['display_density'] ?? 'default' );
-			$quiz->theme_settings_json      = $data['theme_settings_json'] ?? null;
-			$quiz->band_feedback_json       = $data['band_feedback_json'] ?? null;
-			$quiz->generation_mode          = sanitize_key( $data['generation_mode'] ?? 'fixed' );
-			$quiz->access_mode              = sanitize_key( $data['access_mode'] ?? 'default' );
-			$quiz->login_message            = wp_kses_post( $data['login_message'] ?? '' );
-			$quiz->pool_enabled             = ! empty( $data['pool_enabled'] );
-			$quiz->max_questions            = isset( $data['max_questions'] ) && '' !== $data['max_questions'] && null !== $data['max_questions'] ? absint( $data['max_questions'] ) : null;
-			$quiz->enable_sr                = ! empty( $data['enable_sr'] );
-			$quiz->use_measured_difficulty  = ! empty( $data['use_measured_difficulty'] );
-			$quiz->is_review_quiz           = ! empty( $data['is_review_quiz'] );
-			$quiz->is_practice              = ! empty( $data['is_practice'] );
-			$quiz->exposure_control         = ! empty( $data['exposure_control'] );
-			$quiz->ma_scoring_mode          = $ma_scoring_mode;
-			$quiz->max_answers_per_question = $max_answers_per_question;
+			// Only the fields in the request change (null reader = stored as sent).
+			foreach ( $fields as $key => $read ) {
+				if ( array_key_exists( $key, $data ) ) {
+					$quiz->$key = null === $read ? $data[ $key ] : $read( $data[ $key ] );
+				}
+			}
 
 			// Apply display_settings via the model setter using the
 			// pre-validated payload from sanitize_display_settings() above.
@@ -2934,6 +3720,94 @@ class PressPrimer_Quiz_REST_Controller {
 			$wpdb->query( 'ROLLBACK' );
 			return new WP_Error( 'update_failed', $e->getMessage(), [ 'status' => 500 ] );
 		}
+	}
+
+	/**
+	 * Get a quiz's fixed-item question IDs in order.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $quiz_id Quiz ID.
+	 * @return int[] Question IDs.
+	 */
+	private function get_item_question_order( $quiz_id ) {
+		return array_map( 'absint', wp_list_pluck( PressPrimer_Quiz_Quiz_Item::get_for_quiz( absint( $quiz_id ) ), 'question_id' ) );
+	}
+
+	/**
+	 * Delete quiz
+	 *
+	 * Deletes the quiz row, as the wp-admin delete does. School's review
+	 * containers are not found.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error Response or error.
+	 */
+	public function delete_quiz( $request ) {
+		$quiz = $this->get_owned_authoring_quiz_or_error( $request['id'] );
+		if ( is_wp_error( $quiz ) ) {
+			return $quiz;
+		}
+
+		$quiz_id = absint( $quiz->id );
+		$result  = $quiz->delete();
+
+		if ( true !== $result ) {
+			return new WP_Error( 'delete_failed', is_wp_error( $result ) ? $result->get_error_message() : __( 'Failed to delete quiz.', 'pressprimer-quiz' ), [ 'status' => 500 ] );
+		}
+
+		if ( class_exists( 'PressPrimer_Quiz_Statistics_Service' ) ) {
+			PressPrimer_Quiz_Statistics_Service::clear_dashboard_cache();
+		}
+
+		return new WP_REST_Response(
+			[
+				'deleted' => true,
+				'id'      => $quiz_id,
+			],
+			200
+		);
+	}
+
+	/**
+	 * Duplicate quiz
+	 *
+	 * The copy is a draft the current user owns. Fixed items whose questions
+	 * the user may not use are left out and counted in skipped_items.
+	 * School's review containers are not found.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error 201 with id, title, status and skipped_items, or error.
+	 */
+	public function duplicate_quiz( $request ) {
+		$quiz = $this->get_owned_authoring_quiz_or_error( $request['id'] );
+		if ( is_wp_error( $quiz ) ) {
+			return $quiz;
+		}
+
+		$new_quiz = $quiz->duplicate( get_current_user_id() );
+
+		if ( is_wp_error( $new_quiz ) ) {
+			return new WP_Error( 'duplicate_failed', $new_quiz->get_error_message(), [ 'status' => 500 ] );
+		}
+
+		if ( class_exists( 'PressPrimer_Quiz_Statistics_Service' ) ) {
+			PressPrimer_Quiz_Statistics_Service::clear_dashboard_cache();
+		}
+
+		return new WP_REST_Response(
+			[
+				'id'            => absint( $new_quiz->id ),
+				'title'         => $new_quiz->title,
+				'status'        => $new_quiz->status,
+				'skipped_items' => $new_quiz->get_duplicate_skipped_items(),
+			],
+			201
+		);
 	}
 
 	/**
@@ -3007,7 +3881,7 @@ class PressPrimer_Quiz_REST_Controller {
 		// offers nothing else, so this stops crafted requests from adding
 		// another teacher's questions (or deleted ones) to a quiz.
 		$question_ids = array_map( 'absint', (array) $question_ids );
-		if ( ! empty( $this->get_unusable_question_ids( array_values( array_unique( $question_ids ) ) ) ) ) {
+		if ( ! empty( PressPrimer_Quiz_Question_Access_Service::get_unusable_question_ids( $question_ids, get_current_user_id() ) ) ) {
 			return new WP_Error( 'question_not_allowed', __( 'You can\'t add one or more of these questions to this quiz.', 'pressprimer-quiz' ), [ 'status' => 403 ] );
 		}
 
@@ -3016,9 +3890,10 @@ class PressPrimer_Quiz_REST_Controller {
 
 		try {
 			$next_order = PressPrimer_Quiz_Quiz_Item::get_next_order_index( $quiz_id );
+			$added      = [];
 
 			foreach ( $question_ids as $question_id ) {
-				PressPrimer_Quiz_Quiz_Item::create(
+				$item_id = PressPrimer_Quiz_Quiz_Item::create(
 					[
 						'quiz_id'     => $quiz_id,
 						'question_id' => absint( $question_id ),
@@ -3026,9 +3901,18 @@ class PressPrimer_Quiz_REST_Controller {
 						'weight'      => 1.0,
 					]
 				);
+
+				// Questions already in the quiz are skipped.
+				if ( ! is_wp_error( $item_id ) ) {
+					$added[] = absint( $question_id );
+				}
 			}
 
 			$wpdb->query( 'COMMIT' );
+
+			if ( ! empty( $added ) ) {
+				$this->fire_quiz_items_changed( $quiz_id, $added, [] );
+			}
 
 			return new WP_REST_Response( [ 'success' => true ], 200 );
 
@@ -3079,8 +3963,14 @@ class PressPrimer_Quiz_REST_Controller {
 
 		// Update order index if provided
 		if ( isset( $data['order_index'] ) ) {
+			$before            = $this->get_item_question_order( $quiz->id );
 			$item->order_index = absint( $data['order_index'] );
 			$item->save();
+			$after = $this->get_item_question_order( $quiz->id );
+
+			if ( $after !== $before ) {
+				$this->fire_quiz_items_changed( $quiz->id, [], [], $after );
+			}
 		}
 
 		return new WP_REST_Response( [ 'success' => true ], 200 );
@@ -3109,7 +3999,9 @@ class PressPrimer_Quiz_REST_Controller {
 			return new WP_Error( 'not_found', __( 'Quiz item not found.', 'pressprimer-quiz' ), [ 'status' => 404 ] );
 		}
 
-		$item->delete();
+		if ( true === $item->delete() ) {
+			$this->fire_quiz_items_changed( $quiz->id, [], [ absint( $item->question_id ) ] );
+		}
 
 		return new WP_REST_Response( [ 'success' => true ], 200 );
 	}
@@ -3152,10 +4044,16 @@ class PressPrimer_Quiz_REST_Controller {
 			$order_map[ absint( $item_id ) ] = $index;
 		}
 
+		$before = $this->get_item_question_order( $quiz->id );
 		$result = PressPrimer_Quiz_Quiz_Item::reorder( $order_map );
 
 		if ( is_wp_error( $result ) ) {
 			return new WP_Error( 'reorder_failed', $result->get_error_message(), [ 'status' => 500 ] );
+		}
+
+		$after = $this->get_item_question_order( $quiz->id );
+		if ( $after !== $before ) {
+			$this->fire_quiz_items_changed( $quiz->id, [], [], $after );
 		}
 
 		return new WP_REST_Response( [ 'success' => true ], 200 );
@@ -3217,10 +4115,17 @@ class PressPrimer_Quiz_REST_Controller {
 			return $quiz;
 		}
 
+		$bank_id = ! empty( $data['bank_id'] ) ? absint( $data['bank_id'] ) : null;
+
+		$bank_check = $this->check_rule_bank( $bank_id );
+		if ( is_wp_error( $bank_check ) ) {
+			return $bank_check;
+		}
+
 		$rule_id = PressPrimer_Quiz_Quiz_Rule::create(
 			[
 				'quiz_id'        => $quiz_id,
-				'bank_id'        => ! empty( $data['bank_id'] ) ? absint( $data['bank_id'] ) : null,
+				'bank_id'        => $bank_id,
 				'category_ids'   => $data['category_ids'] ?? [],
 				'tag_ids'        => $data['tag_ids'] ?? [],
 				'difficulties'   => $data['difficulties'] ?? [],
@@ -3248,6 +4153,10 @@ class PressPrimer_Quiz_REST_Controller {
 		$rule_id = absint( $request['rule_id'] );
 		$data    = $request->get_json_params();
 
+		if ( ! is_array( $data ) ) {
+			$data = [];
+		}
+
 		$quiz = $this->get_owned_quiz_or_error( $quiz_id );
 		if ( is_wp_error( $quiz ) ) {
 			return $quiz;
@@ -3259,9 +4168,19 @@ class PressPrimer_Quiz_REST_Controller {
 			return new WP_Error( 'not_found', __( 'Quiz rule not found.', 'pressprimer-quiz' ), [ 'status' => 404 ] );
 		}
 
-		// Update fields
-		if ( isset( $data['bank_id'] ) ) {
-			$rule->bank_id = ! empty( $data['bank_id'] ) ? absint( $data['bank_id'] ) : null;
+		// Update fields. A null bank_id clears the bank ("any bank"); only a
+		// changed bank is checked, so a rule saved before 3.2 still saves.
+		if ( array_key_exists( 'bank_id', $data ) ) {
+			$bank_id = ! empty( $data['bank_id'] ) ? absint( $data['bank_id'] ) : null;
+
+			if ( absint( $bank_id ) !== absint( $rule->bank_id ) ) {
+				$bank_check = $this->check_rule_bank( $bank_id );
+				if ( is_wp_error( $bank_check ) ) {
+					return $bank_check;
+				}
+			}
+
+			$rule->bank_id = $bank_id;
 		}
 		if ( isset( $data['category_ids'] ) ) {
 			$rule->category_ids_json = wp_json_encode( array_map( 'absint', $data['category_ids'] ) );
@@ -3377,6 +4296,7 @@ class PressPrimer_Quiz_REST_Controller {
 		// Designated front-end dashboard page (v3.0) is its own option; expose it
 		// in the same bundle so the General tab can select it like any field.
 		$settings['dashboard_page_id'] = (int) get_option( 'pressprimer_quiz_dashboard_page_id', 0 );
+		$settings['dashboard_width']   = PressPrimer_Quiz_Shell::get_width_setting();
 
 		// Guest marketing-consent settings are standalone options (read on the
 		// quiz-taking path without loading the settings bundle). Expose them
@@ -3642,6 +4562,23 @@ class PressPrimer_Quiz_REST_Controller {
 			}
 		}
 
+		// Dashboard width (3.2): the theme's content width, wide or full.
+		if ( isset( $data['dashboard_width'] ) ) {
+			$submitted_width = sanitize_key( $data['dashboard_width'] );
+
+			if ( in_array( $submitted_width, PressPrimer_Quiz_Shell::WIDTHS, true ) ) {
+				$old_width = PressPrimer_Quiz_Shell::get_width_setting();
+				if ( $old_width !== $submitted_width ) {
+					update_option( PressPrimer_Quiz_Shell::WIDTH_OPTION, $submitted_width );
+					$extra_changes[] = array(
+						'field'  => 'dashboard_width',
+						'before' => $old_width,
+						'after'  => $submitted_width,
+					);
+				}
+			}
+		}
+
 		// Guest marketing-consent settings are standalone options.
 		if ( isset( $data['guest_consent_enabled'] ) ) {
 			$new_consent_enabled = rest_sanitize_boolean( $data['guest_consent_enabled'] );
@@ -3671,6 +4608,15 @@ class PressPrimer_Quiz_REST_Controller {
 					'after'  => $new_consent_label,
 				);
 			}
+		}
+
+		// Per-teacher monthly AI limit (3.2).
+		if ( isset( $data['ai_user_limit_enabled'] ) ) {
+			$sanitized['ai_user_limit_enabled'] = rest_sanitize_boolean( $data['ai_user_limit_enabled'] );
+		}
+
+		if ( isset( $data['ai_user_limit'] ) ) {
+			$sanitized['ai_user_limit'] = PressPrimer_Quiz_AI_Usage_Service::clamp_limit( $data['ai_user_limit'] );
 		}
 
 		/**
@@ -4122,19 +5068,10 @@ class PressPrimer_Quiz_REST_Controller {
 	public function get_attempts_stats( $request ) {
 		$service = new PressPrimer_Quiz_Statistics_Service();
 
-		$args = [
-			'quiz_id'   => $request->get_param( 'quiz_id' ) ? absint( $request->get_param( 'quiz_id' ) ) : null,
-			'passed'    => $request->get_param( 'passed' ) !== null ? absint( $request->get_param( 'passed' ) ) : null,
-			'practice'  => 'hide' === $request->get_param( 'practice' ) ? 'hide' : null,
-			'date_from' => $request->get_param( 'date_from' ),
-			'date_to'   => $request->get_param( 'date_to' ),
-			'search'    => $request->get_param( 'search' ) ?? '',
-			'orderby'   => $request->get_param( 'orderby' ) ?? 'finished_at',
-			'order'     => $request->get_param( 'order' ) ?? 'DESC',
-			'per_page'  => $request->get_param( 'per_page' ) ? absint( $request->get_param( 'per_page' ) ) : 20,
-			'page'      => $request->get_param( 'page' ) ? absint( $request->get_param( 'page' ) ) : 1,
-			'owner_id'  => $this->get_owner_id_for_reports(),
-		];
+		$args = $this->get_attempts_filter_args( $request );
+
+		$args['per_page'] = $request->get_param( 'per_page' ) ? absint( $request->get_param( 'per_page' ) ) : 20;
+		$args['page']     = $request->get_param( 'page' ) ? absint( $request->get_param( 'page' ) ) : 1;
 
 		$data = $service->get_recent_attempts( $args );
 
@@ -4145,6 +5082,53 @@ class PressPrimer_Quiz_REST_Controller {
 			],
 			200
 		);
+	}
+
+	/**
+	 * The attempts list's filters from a request (the list and its export)
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return array Arguments for get_recent_attempts() / export_attempts_csv().
+	 */
+	private function get_attempts_filter_args( $request ) {
+		$date_from = $request->get_param( 'date_from' );
+		$date_to   = $request->get_param( 'date_to' );
+
+		return [
+			'quiz_id'   => $request->get_param( 'quiz_id' ) ? absint( $request->get_param( 'quiz_id' ) ) : null,
+			'passed'    => $request->get_param( 'passed' ) !== null ? absint( $request->get_param( 'passed' ) ) : null,
+			'practice'  => 'hide' === $request->get_param( 'practice' ) ? 'hide' : null,
+			'date_from' => is_string( $date_from ) && '' !== $date_from ? sanitize_text_field( $date_from ) : null,
+			'date_to'   => is_string( $date_to ) && '' !== $date_to ? sanitize_text_field( $date_to ) : null,
+			'search'    => sanitize_text_field( (string) ( $request->get_param( 'search' ) ?? '' ) ),
+			'orderby'   => sanitize_key( (string) ( $request->get_param( 'orderby' ) ?? 'finished_at' ) ),
+			'order'     => 'ASC' === strtoupper( (string) $request->get_param( 'order' ) ) ? 'ASC' : 'DESC',
+			'owner_id'  => $this->get_owner_id_for_reports(),
+		];
+	}
+
+	/**
+	 * Export the attempts list as CSV
+	 *
+	 * GET /statistics/attempts/export: the list's filters without paging.
+	 * Returns { filename, content, type } for the export button to download.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error The download, or too_many_rows (413).
+	 */
+	public function export_attempts( $request ) {
+		$service = new PressPrimer_Quiz_Statistics_Service();
+		$result  = $service->export_attempts_csv( $this->get_attempts_filter_args( $request ) );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return new WP_REST_Response( $result, 200 );
 	}
 
 	/**
@@ -4356,7 +5340,8 @@ class PressPrimer_Quiz_REST_Controller {
 			[
 				'post_title'   => $title,
 				'post_name'    => sanitize_title( $slug ),
-				'post_content' => '<!-- wp:pressprimer-quiz/dashboard /-->',
+				// Wide, so narrow theme columns still fit the sidebar layout.
+				'post_content' => '<!-- wp:pressprimer-quiz/dashboard {"align":"wide"} /-->',
 				'post_status'  => 'publish',
 				'post_type'    => 'page',
 			],
@@ -4848,7 +5833,13 @@ class PressPrimer_Quiz_REST_Controller {
 	 * through the canonical Quiz sanitizers so a bad filter registration cannot
 	 * inject invalid values into the apply flow.
 	 *
+	 * A preset may name a `capability`: the list leaves it out for users
+	 * without it. Only the list does: PressPrimer_Quiz_Default_Template still
+	 * finds the preset for everyone, so a site default set to it keeps
+	 * applying to every new quiz.
+	 *
 	 * @since 3.0.0
+	 * @since 3.2.0 Honours a preset's optional `capability`.
 	 *
 	 * @return array[] Normalized preset entries (source = 'preset').
 	 */
@@ -4857,11 +5848,14 @@ class PressPrimer_Quiz_REST_Controller {
 		 * Filters the built-in quiz settings template presets.
 		 *
 		 * Each entry is keyed by a preset id and is an array with: label,
-		 * description, settings (a map of quiz settings keys), and optional
-		 * reminders (strings shown after apply). Built-in presets are registered
-		 * in feature 003, Prompt 3.3; addons may add their own.
+		 * description, settings (a map of quiz settings keys), optional
+		 * reminders (strings shown after apply), and an optional capability
+		 * (since 3.2.0: the Apply template list shows the preset only to users
+		 * who have it). Built-in presets are registered in feature 003,
+		 * Prompt 3.3; addons may add their own.
 		 *
 		 * @since 3.0.0
+		 * @since 3.2.0 The optional `capability` key.
 		 *
 		 * @param array $presets Map of preset id => preset definition.
 		 */
@@ -4875,6 +5869,11 @@ class PressPrimer_Quiz_REST_Controller {
 
 		foreach ( $presets as $key => $preset ) {
 			if ( ! is_string( $key ) || '' === $key || ! is_array( $preset ) ) {
+				continue;
+			}
+
+			// A preset only some users may apply (an add-on's proctoring, say).
+			if ( ! empty( $preset['capability'] ) && is_string( $preset['capability'] ) && ! current_user_can( $preset['capability'] ) ) {
 				continue;
 			}
 

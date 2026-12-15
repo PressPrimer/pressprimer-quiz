@@ -8,6 +8,9 @@
  *
  * @package PressPrimer_Quiz
  * @since 3.0.0
+ * @since 3.2.0 The narrow layout also follows the shell's own width. A
+ *              narrower sidebar that collapses to icons, tighter spacing, and
+ *              table scroll bars that stay in view.
  */
 
 .ppq-shell {
@@ -30,6 +33,7 @@
 	--ppq-text-inverse: #fff;
 	--ppq-border: #c3c4c7;
 	--ppq-border-light: #dcdcde;
+	--ppq-edge-shadow: rgba(0, 0, 0, 0.18);
 
 	/* Radii */
 	--ppq-radius-sm: 4px;
@@ -50,6 +54,10 @@
 	   the --ppq-font-family token the shell emits when an admin customizes it. */
 	font-family: var(--ppq-font-family, inherit);
 	box-sizing: border-box;
+
+	/* Fill the parent even where it sizes to its content: the app below is a
+	   size container, which has no content width of its own. */
+	width: 100%;
 }
 
 .ppq-shell *,
@@ -60,11 +68,20 @@
 
 /* App layout ----------------------------------------------------------- */
 
+/* The shell's own width picks the narrow layout (Responsive, below), so a
+   theme's narrow content column gets it too, not only a narrow window. */
+.ppq-shell-app {
+	container-type: inline-size;
+	container-name: ppq-shell;
+}
+
+/* Spacing is kept tight: a theme's content column is often narrow already,
+   and the screens' tables need the width. */
 .ppq-shell-body {
 	display: flex;
 	align-items: flex-start;
-	gap: var(--ppq-space-lg);
-	padding: var(--ppq-space-lg);
+	gap: var(--ppq-space-md);
+	padding: var(--ppq-space-md);
 }
 
 .ppq-shell-main {
@@ -73,7 +90,7 @@
 	background: var(--ppq-bg);
 	border: 1px solid var(--ppq-border-light);
 	border-radius: var(--ppq-radius-lg);
-	padding: var(--ppq-space-xl);
+	padding: var(--ppq-space-lg);
 }
 
 .ppq-shell-screen-title {
@@ -93,11 +110,11 @@
 /* Navigation ----------------------------------------------------------- */
 
 .ppq-shell-nav {
-	flex: 0 0 240px;
+	flex: 0 0 200px;
 	background: var(--ppq-bg);
 	border: 1px solid var(--ppq-border-light);
 	border-radius: var(--ppq-radius-lg);
-	padding: var(--ppq-space-md);
+	padding: var(--ppq-space-md) var(--ppq-space-sm);
 }
 
 .ppq-shell-brand {
@@ -130,8 +147,15 @@
 	color: var(--ppq-text-secondary);
 }
 
-.ppq-shell-nav-list {
+/* Scoped so a theme's content-list indent (`.entry-content ul`) can't push
+   the items right of their group titles. */
+.ppq-shell .ppq-shell-nav-list {
 	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ppq-shell .ppq-shell-nav-list > li {
 	margin: 0;
 	padding: 0;
 }
@@ -182,8 +206,31 @@
 	flex: 1 1 auto;
 }
 
+/* Collapse toggle: shown only in the sidebar layout (Responsive, below). */
+.ppq-shell-nav-footer {
+	display: none;
+	margin-top: var(--ppq-space-md);
+	padding-top: var(--ppq-space-sm);
+	border-top: 1px solid var(--ppq-border-light);
+}
+
+.ppq-shell-nav-item.ppq-shell-nav-collapse {
+	color: var(--ppq-text-secondary);
+}
+
+.ppq-shell-nav-item.ppq-shell-nav-collapse:hover,
+.ppq-shell-nav-item.ppq-shell-nav-collapse:focus,
+.ppq-shell-nav-item.ppq-shell-nav-collapse:active {
+	color: var(--ppq-text);
+}
+
 .ppq-shell-icon {
 	flex: 0 0 auto;
+}
+
+/* The arrows point the way the sidebar folds, mirrored right to left. */
+.ppq-shell-nav-collapse .ppq-shell-icon:dir(rtl) {
+	transform: scaleX(-1);
 }
 
 /* Top bar (mobile) ----------------------------------------------------- */
@@ -497,6 +544,74 @@
 	color: #fff;
 }
 
+/* Text fields and tables. Themes style bare fields with attribute selectors
+   that out-rank Ant Design's zero-specificity rules (Astra:
+   input[type="text"] { height: 40px; padding: 12px 16px; font-size: 16px;
+   line-height: 24px; box-shadow: ... }) and give every table a bottom
+   margin. On the dashboard that pushed search text below the middle of its
+   box, made text fields taller than the rest, and opened a gap under sticky
+   table headings. These rules restore Ant Design's own field metrics. They
+   aren't scoped to .ppq-shell, because modals, drawers and dropdowns render
+   outside it; this stylesheet loads only on the dashboard page. */
+
+/* A field Ant Design draws itself: its size's padding and type. */
+body input.ant-input {
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 4px 11px;
+	font-size: 14px;
+	line-height: 1.5714285714285714;
+	color: var(--ppq-text, rgba(0, 0, 0, 0.88));
+	border-radius: var(--ppq-radius-md, 6px);
+	box-shadow: none;
+}
+
+body input.ant-input.ant-input-lg {
+	padding: 7px 11px;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+body input.ant-input.ant-input-sm {
+	padding: 0 7px;
+}
+
+/* A field inside an Ant Design box (search, clear button, date, select,
+   number): the box draws the border, so the field adds nothing. Ant Design
+   sets the padding and the select's height itself. */
+body .ant-input-affix-wrapper > input.ant-input,
+body .ant-picker .ant-picker-input > input,
+body .ant-select .ant-select-selection-search-input,
+body .ant-input-number .ant-input-number-input {
+	min-height: 0;
+	margin: 0;
+	box-shadow: none;
+	border-radius: 0;
+}
+
+body .ant-input-affix-wrapper > input.ant-input,
+body .ant-picker .ant-picker-input > input {
+	height: auto;
+	padding: 0;
+	font-size: inherit;
+	line-height: inherit;
+	color: inherit;
+}
+
+/* Tables: no theme margin or border between a sticky heading and its rows,
+   and no theme column lines (Astra's td, th border) unless the table is a
+   bordered one. */
+body .ant-table-wrapper table {
+	margin: 0;
+	border-width: 0;
+}
+
+body .ant-table-wrapper .ant-table:not(.ant-table-bordered) :is(th, td) {
+	border-inline-start-width: 0;
+	border-inline-end-width: 0;
+}
+
 /* Default-variant anchor buttons: theme link colors would out-rank antd's
    states; restore antd's behavior on the shell tokens (white-label safe). */
 .ppq-shell a.ant-btn.ant-btn-default,
@@ -628,9 +743,161 @@
 	cursor: default;
 }
 
+/* Tables --------------------------------------------------------------- */
+
+/* A table wider than its screen scrolls sideways in place. Its scroll bar
+   stays in view (macOS hides scroll bars until you scroll, which left the
+   columns on the right looking unreachable), and the edge with more columns
+   behind it gets a clearer shadow. Ant Design's scroll bar colors would turn
+   the styled bar off in Chrome, so they're reset first. Firefox keeps its own
+   scroll bars. */
+.ppq-shell .ant-table-content,
+.ppq-shell .ant-table-body {
+	scrollbar-color: auto;
+}
+
+.ppq-shell .ant-table-content::-webkit-scrollbar,
+.ppq-shell .ant-table-body::-webkit-scrollbar {
+	width: 12px;
+	height: 12px;
+}
+
+.ppq-shell .ant-table-content::-webkit-scrollbar-track,
+.ppq-shell .ant-table-body::-webkit-scrollbar-track {
+	background: var(--ppq-bg-alt);
+	border-radius: 6px;
+}
+
+.ppq-shell .ant-table-content::-webkit-scrollbar-thumb,
+.ppq-shell .ant-table-body::-webkit-scrollbar-thumb {
+	background: var(--ppq-border);
+	border: 3px solid var(--ppq-bg-alt);
+	border-radius: 6px;
+}
+
+.ppq-shell .ant-table-content::-webkit-scrollbar-thumb:hover,
+.ppq-shell .ant-table-body::-webkit-scrollbar-thumb:hover {
+	background: var(--ppq-text-secondary);
+}
+
+/* Ant Design's floating scroll bar (a table's `sticky` option), which stays
+   at the bottom of the window while the table runs past it: as easy to see
+   as the bar above. */
+.ppq-shell .ant-table-wrapper .ant-table-sticky-scroll {
+	height: 12px !important;
+	background: var(--ppq-bg-alt);
+	border-top: 1px solid var(--ppq-border-light);
+	opacity: 1;
+}
+
+.ppq-shell .ant-table-wrapper .ant-table-sticky-scroll-bar {
+	bottom: 2px;
+	height: 8px;
+	background: var(--ppq-border);
+	border-radius: 4px;
+}
+
+.ppq-shell .ant-table-wrapper .ant-table-sticky-scroll-bar:hover,
+.ppq-shell .ant-table-wrapper .ant-table-sticky-scroll-bar-active {
+	background: var(--ppq-text-secondary);
+}
+
+.ppq-shell .ant-table-wrapper .ant-table-ping-right:not(.ant-table-has-fix-right) .ant-table-container::after,
+.ppq-shell .ant-table-wrapper .ant-table-ping-right .ant-table-cell-fix-right-first::after {
+	box-shadow: inset -12px 0 10px -8px var(--ppq-edge-shadow);
+}
+
+.ppq-shell .ant-table-wrapper .ant-table-ping-left:not(.ant-table-has-fix-left) .ant-table-container::before,
+.ppq-shell .ant-table-wrapper .ant-table-ping-left .ant-table-cell-fix-left-last::after {
+	box-shadow: inset 12px 0 10px -8px var(--ppq-edge-shadow);
+}
+
 /* Responsive ----------------------------------------------------------- */
 
 @media ( max-width: 782px ) {
+
+	.ppq-shell-topbar {
+		display: flex;
+	}
+
+	.ppq-shell-body {
+		flex-direction: column;
+		padding: var(--ppq-space-md);
+	}
+
+	.ppq-shell-nav {
+		flex-basis: auto;
+		width: 100%;
+		display: none;
+	}
+
+	.ppq-shell-nav.is-open {
+		display: block;
+	}
+
+	.ppq-shell-main {
+		width: 100%;
+		padding: var(--ppq-space-lg);
+	}
+}
+
+/* The sidebar layout: the sidebar collapses to its icons, as wp-admin's menu
+   does. The labels stay for screen readers and show on hover. Browsers without
+   container queries keep the full sidebar. */
+@container ppq-shell ( min-width: 821px ) {
+
+	.ppq-shell-nav-footer {
+		display: block;
+	}
+
+	.is-nav-collapsed .ppq-shell-nav {
+		flex-basis: 56px;
+	}
+
+	.is-nav-collapsed .ppq-shell-brand {
+		display: none;
+	}
+
+	.is-nav-collapsed .ppq-shell-nav-group + .ppq-shell-nav-group {
+		padding-top: var(--ppq-space-sm);
+		border-top: 1px solid var(--ppq-border-light);
+	}
+
+	.is-nav-collapsed .ppq-shell-nav-group-title,
+	.is-nav-collapsed .ppq-shell-nav-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.is-nav-collapsed .ppq-shell-nav-item {
+		justify-content: center;
+	}
+
+	/* The lock glyph after a locked item's label. */
+	.is-nav-collapsed .ppq-shell-nav-label + .ppq-shell-icon {
+		display: none;
+	}
+
+	.is-nav-collapsed .ppq-shell-nav-collapse .ppq-shell-icon {
+		transform: scaleX(-1);
+	}
+
+	.is-nav-collapsed .ppq-shell-nav-collapse .ppq-shell-icon:dir(rtl) {
+		transform: none;
+	}
+}
+
+/* The same layout when the shell itself is narrow, at any window width (a
+   theme's content column, say). The media query above stays for browsers
+   without container queries. */
+@container ppq-shell ( max-width: 820px ) {
 
 	.ppq-shell-topbar {
 		display: flex;

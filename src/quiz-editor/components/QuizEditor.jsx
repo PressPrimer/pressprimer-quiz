@@ -29,22 +29,60 @@ import {
 
 import SettingsPanel from './SettingsPanel';
 import { buildTemplateSettings } from '../templates/templateFields';
-import PremiumSettingsPanel from './PremiumSettingsPanel';
+import PremiumSettingsPanel, { getPremiumCards } from './PremiumSettingsPanel';
 import QuestionsPanel from './QuestionsPanel';
 import RulesPanel from './RulesPanel';
 import FeedbackPanel from './FeedbackPanel';
+import { EditorProvider, getSiteFlags } from '../../editors/EditorContext';
+import { emitEditorEvent, emitSaved, toId } from '../../editors/events';
+import {
+	useSlotRegistry,
+	useSlotHost,
+	useSlotEnvironment,
+	getVisibleSlots,
+	hasSlotKey,
+	SlotOutlet,
+} from '../../editors/slots';
+import { useDirtyTracker } from '../../editors/dirty';
+import RulesSummary from './RulesSummary';
 
 const { Content } = Layout;
 const { Title, Paragraph } = Typography;
 
 /**
+ * Multiple-answer scoring value for the form.
+ *
+ * The form holds null while the quiz uses the site default, so a save never
+ * pins the quiz to today's default. The default itself can't be picked as a
+ * fixed mode (choosing it means "use the site default"), so a stored value
+ * equal to it is read as null too.
+ *
+ * @param {string|null} value    Stored or template value.
+ * @param {Object}      quizData Editor boot data (default_ma_scoring).
+ * @return {string|null} A mode other than the site default, or null.
+ */
+const toFormMaScoring = (value, quizData) => {
+	const siteDefault = quizData.default_ma_scoring || 'right_minus_wrong';
+	return value && value !== siteDefault ? value : null;
+};
+
+/**
  * Main Quiz Editor Component
  *
- * @param {Object} props Component props
- * @param {Object} props.quizData Initial quiz data
+ * @param {Object}   props               Component props
+ * @param {Object}   props.data          Editor data (editor-data service payload)
+ * @param {string}   props.surface       Where the editor runs: 'admin' or 'dashboard'
+ * @param {Object}   props.nav           Navigation adapter (list, edit, afterCreate, editUrl, back)
+ * @param {Object}   props.slots         Host slot definitions by slot id, added to the registered ones
+ * @param {Function} props.onSaved       Called after a successful save, before navigating
+ * @param {Object}   props.initial       Preset values for a new quiz: templateId (a preset key or saved template ID)
+ * @param {Function} props.onDirtyChange Called with true or false when unsaved changes appear or go
  */
-const QuizEditor = ({ quizData = {} }) => {
+const QuizEditor = ({ data = {}, surface = 'admin', nav, slots = {}, onSaved, initial = {}, onDirtyChange }) => {
+	const quizData = data;
 	const [form] = Form.useForm();
+	const watchedTitle = Form.useWatch('title', form);
+	const watchedStatus = Form.useWatch('status', form);
 	const [loading, setLoading] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [generationMode, setGenerationMode] = useState(quizData.generation_mode || 'fixed');
@@ -57,6 +95,38 @@ const QuizEditor = ({ quizData = {} }) => {
 	const [defaultsFromName, setDefaultsFromName] = useState('');
 
 	const isNew = !currentQuizId;
+
+	// Unsaved changes, for the host's navigation guard.
+	const dirty = useDirtyTracker(onDirtyChange);
+
+	// Addon slots (quiz.tab, quiz.premium.card).
+	useSlotRegistry();
+	const slotHost = useSlotHost(form);
+	const slotEnv = useSlotEnvironment(surface);
+	const site = getSiteFlags(quizData);
+	const slotContext = {
+		surface,
+		site,
+		hostSlots: slots,
+		entityId: toId(currentQuizId) || 0,
+		generationMode,
+	};
+	const tabSlots = getVisibleSlots('quiz.tab', slotContext);
+	const cardSlots = getVisibleSlots('quiz.premium.card', slotContext);
+	const slotProps = {
+		entityId: toId(currentQuizId) || 0,
+		surface,
+		nav,
+		getValues: () => form.getFieldsValue(true),
+		setFieldValue: (name, value) => {
+			slotHost.setFieldValue(name, value);
+			dirty.markDirty();
+		},
+		registerValidator: slotHost.registerValidator,
+		registerAfterSave: slotHost.registerAfterSave,
+		getPopupContainer: slotEnv.getPopupContainer,
+		theme: slotEnv.theme,
+	};
 
 	// Initialise the addon validator registry.
 	// Addons (e.g. Enterprise branching) can push async validator functions
@@ -100,7 +170,7 @@ const QuizEditor = ({ quizData = {} }) => {
 				generation_mode: quizData.generation_mode || 'fixed',
 				access_mode: quizData.access_mode || 'default',
 				login_message: quizData.login_message || '',
-				ma_scoring_mode: quizData.ma_scoring_mode || quizData.default_ma_scoring || 'right_minus_wrong',
+				ma_scoring_mode: toFormMaScoring(quizData.ma_scoring_mode, quizData),
 				display_settings: quizData.display_settings && typeof quizData.display_settings === 'object' && ! Array.isArray(quizData.display_settings)
 					? { ...quizData.display_settings }
 					: {},
@@ -199,18 +269,24 @@ const QuizEditor = ({ quizData = {} }) => {
 			// Use currentQuizId (which may have been set by auto-save) or fall back to quizData.id
 			const quizId = currentQuizId || quizData.id;
 
-			// Run addon validators before saving.
-			if (quizId) {
-				const addonErrors = await runAddonValidators(quizId, values);
-				if (addonErrors.length > 0) {
-					addonErrors.forEach((err) => message.error(err));
-					setSaving(false);
-					return;
-				}
+			// Run addon validators before saving: the legacy
+			// ppqQuizEditorValidators for a saved quiz (as before), and the
+			// slots' validators on every save.
+			const addonErrors = [
+				...(quizId ? await runAddonValidators(quizId, values) : []),
+				...(await slotHost.runValidators({ entityId: toId(quizId) || 0, quizId: toId(quizId) || 0, values })),
+			];
+			if (addonErrors.length > 0) {
+				addonErrors.forEach((err) => message.error(err));
+				setSaving(false);
+				return;
 			}
 
-			// Prepare data for submission
+			// Prepare data for submission. Values slots or templates set are
+			// sent too, even when their fields aren't on screen (only when
+			// they set them, so a partial update stays partial).
 			const quizPayload = {
+				...slotHost.setValues(),
 				...values,
 				id: quizId || null,
 				band_feedback_json: JSON.stringify(feedbackBands),
@@ -236,9 +312,20 @@ const QuizEditor = ({ quizData = {} }) => {
 			// can render them inline.
 			setMaxAnswersWarnings(Array.isArray(response.warnings) ? response.warnings : []);
 
-			// Update URL to edit page if this was a new quiz
+			dirty.markClean();
+			emitSaved('ppq-quiz-saved', {
+				quizId: toId(response.id || quizId),
+				isNew: !quizId,
+				status: values.status,
+				generationMode: values.generation_mode || generationMode,
+				surface,
+			}, onSaved);
+			await slotHost.runAfterSave({ entityId: toId(response.id || quizId), isNew: !quizId, values: quizPayload, response });
+
+			// After the first save the editor stays open on the new quiz: the
+			// host swaps the address in place and must not remount.
 			if (!quizId && response.id) {
-				window.history.replaceState({}, '', `${window.pressprimerQuizAdmin.adminUrl}admin.php?page=pressprimer-quiz-quizzes&action=edit&quiz=${response.id}`);
+				nav.edit('quiz', response.id, { replace: true });
 				setCurrentQuizId(response.id);
 			}
 
@@ -315,6 +402,10 @@ const QuizEditor = ({ quizData = {} }) => {
 				patch[key] = !! Number(value);
 				return;
 			}
+			if (key === 'ma_scoring_mode') {
+				patch[key] = toFormMaScoring(value, quizData);
+				return;
+			}
 			patch[key] = value;
 		});
 
@@ -325,25 +416,95 @@ const QuizEditor = ({ quizData = {} }) => {
 			form.setFields([{ name: 'display_settings', value: nextDisplaySettings }]);
 		}
 
+		// Send what the template set with the next save, including fields on
+		// a tab the author hasn't opened (e.g. Premium Settings' spaced
+		// repetition).
+		slotHost.markSet([
+			...Object.keys(patch),
+			...(nextDisplaySettings !== undefined ? ['display_settings'] : []),
+		]);
+
 		if (Array.isArray(nextBands)) {
 			setFeedbackBands(nextBands);
 		}
 	};
 
-	const applyTemplate = (settings = {}, reminders = []) => {
+	/**
+	 * Apply a template the author picked (Apply template).
+	 *
+	 * @param {Object} settings  Sanitized settings map from the template.
+	 * @param {Array}  reminders Reminders to show as warnings.
+	 * @param {Object} template  The template entry ({ id, source }).
+	 */
+	const applyTemplate = (settings = {}, reminders = [], template = {}) => {
 		applyTemplateToForm(settings);
+		dirty.markDirty();
 		reminders.forEach((reminder) => message.warning(reminder));
 		message.success(__('Template applied. Review the settings and save the quiz to keep them.', 'pressprimer-quiz'));
+
+		emitEditorEvent('ppq-quiz-template-applied', {
+			quizId: toId(currentQuizId),
+			templateId: template.id ?? null,
+			source: 'preset' === template.source ? 'preset' : 'saved',
+		});
 	};
 
-	// Pre-fill a brand-new quiz from the site default template once on mount
-	// (feature 003, FR-006). Existing quizzes load their own saved values.
+	// Pre-fill a brand-new quiz once on mount: from the template the host
+	// asked for (mount()'s initial.templateId), else from the site default
+	// template (feature 003, FR-006). Existing quizzes load their own saved
+	// values.
 	useEffect(() => {
-		if (!quizData.id && quizData.defaultTemplate && quizData.defaultTemplate.settings) {
-			applyTemplateToForm(quizData.defaultTemplate.settings);
-			setDefaultsFromName(quizData.defaultTemplate.name || '');
+		if (quizData.id) {
+			return undefined;
 		}
-		// Intentionally mount-only: apply the default once before the author edits.
+
+		const applyDefault = () => {
+			if (quizData.defaultTemplate && quizData.defaultTemplate.settings) {
+				applyTemplateToForm(quizData.defaultTemplate.settings);
+				setDefaultsFromName(quizData.defaultTemplate.name || '');
+			}
+		};
+
+		const templateId = initial && initial.templateId;
+		if (templateId === undefined || templateId === null || templateId === '') {
+			applyDefault();
+			return undefined;
+		}
+
+		// A numeric ID is a saved template; anything else is a preset key.
+		const source = /^\d+$/.test(String(templateId)) ? 'template' : 'preset';
+		let active = true;
+		setLoading(true);
+		apiFetch({ path: '/ppq/v1/quiz-templates' })
+			.then((res) => {
+				if (!active) {
+					return;
+				}
+				const items = Array.isArray(res?.items) ? res.items : [];
+				const template = items.find((item) => item.source === source && String(item.id) === String(templateId));
+				if (template && template.settings) {
+					applyTemplateToForm(template.settings);
+					setDefaultsFromName(template.name || '');
+				} else {
+					applyDefault();
+				}
+			})
+			.catch((error) => {
+				debugError('Failed to load the quiz template:', error);
+				if (active) {
+					applyDefault();
+				}
+			})
+			.finally(() => {
+				if (active) {
+					setLoading(false);
+				}
+			});
+
+		return () => {
+			active = false;
+		};
+		// Intentionally mount-only: pre-fill once before the author edits.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
@@ -362,7 +523,8 @@ const QuizEditor = ({ quizData = {} }) => {
 	 */
 	const handleCancel = () => {
 		if (window.confirm(__('Are you sure you want to cancel? Any unsaved changes will be lost.', 'pressprimer-quiz'))) {
-			window.location.href = `${window.pressprimerQuizAdmin.adminUrl}admin.php?page=pressprimer-quiz-quizzes`;
+			dirty.markClean();
+			nav.list('quiz');
 		}
 	};
 
@@ -376,8 +538,15 @@ const QuizEditor = ({ quizData = {} }) => {
 			// Validate form
 			const values = await form.validateFields();
 
-			// Prepare data for submission
+			const slotErrors = await slotHost.runValidators({ entityId: toId(currentQuizId) || 0, quizId: toId(currentQuizId) || 0, values });
+			if (slotErrors.length > 0) {
+				slotErrors.forEach((err) => message.error(err));
+				return false;
+			}
+
+			// Prepare data for submission (with what slots or templates set).
 			const quizPayload = {
+				...slotHost.setValues(),
 				...values,
 				id: currentQuizId || null,
 				band_feedback_json: JSON.stringify(feedbackBands),
@@ -396,15 +565,21 @@ const QuizEditor = ({ quizData = {} }) => {
 				data: quizPayload,
 			});
 
-			// Update current quiz ID if this was a new quiz
+			dirty.markClean();
+			emitSaved('ppq-quiz-saved', {
+				quizId: toId(response.id || currentQuizId),
+				isNew: !currentQuizId,
+				status: values.status,
+				generationMode: values.generation_mode || generationMode,
+				surface,
+			}, onSaved);
+			await slotHost.runAfterSave({ entityId: toId(response.id || currentQuizId), isNew: !currentQuizId, values: quizPayload, response });
+
+			// Update current quiz ID if this was a new quiz (first save: the
+			// address is swapped in place, no remount).
 			if (!currentQuizId && response.id) {
 				setCurrentQuizId(response.id);
-				// Update URL without reload
-				window.history.replaceState(
-					{},
-					'',
-					`${window.pressprimerQuizAdmin.adminUrl}admin.php?page=pressprimer-quiz-quizzes&action=edit&quiz=${response.id}`
-				);
+				nav.edit('quiz', response.id, { replace: true });
 			}
 
 			// Capture inline save warnings (e.g., random distractor cap edge cases).
@@ -451,15 +626,36 @@ const QuizEditor = ({ quizData = {} }) => {
 
 	const hasPremiumAddons = quizData.educatorActive || quizData.enterpriseActive || quizData.schoolActive;
 
-	// Always surface the Premium Settings tab so free-site admins can discover
-	// what premium quiz options exist. On a free site it is admin-only: a teacher
-	// can neither upgrade nor use these options, so they never see the upsell.
-	// When any add-on is active the tab shows the real settings to everyone who
-	// can edit the quiz.
-	const showPremiumTab = hasPremiumAddons || !!quizData.isAdmin;
+	// Which of the Premium tab's built-in cards show here (per-card flags,
+	// and an addon's own slot replacing its built-in card).
+	const premiumCards = getPremiumCards(quizData, surface, {
+		educatorPrepostSlot: hasSlotKey('quiz.premium.card', 'educator-prepost', surface, slots),
+		enterpriseProctoringSlot: hasSlotKey('quiz.premium.card', 'enterprise-proctoring', surface, slots),
+	});
 
-	// Branching tab is available only for fixed-mode quizzes when Enterprise addon provides branching.
-	const showBranchingTab = quizData.branchingActive && generationMode === 'fixed' && currentQuizId;
+	// wp-admin: when any add-on is active the tab shows the real settings to
+	// everyone who can edit the quiz; it also shows when there are locked
+	// options of the tiers that aren't active (quizOptions: admins only, while
+	// upsells are on), so admins can discover them.
+	// Dashboard: only when it has cards to show; never the upsell (R14).
+	const hasLockedOptions = Array.isArray(quizData.quizOptions) && quizData.quizOptions.length > 0;
+	const showPremiumTab = 'dashboard' === surface
+		? cardSlots.length > 0 || Object.values(premiumCards).some(Boolean)
+		: hasPremiumAddons || hasLockedOptions || cardSlots.length > 0;
+
+	// Branching tab is available only for fixed-mode quizzes when Enterprise
+	// addon provides branching, and only in wp-admin (its legacy mount).
+	const showBranchingTab = 'admin' === surface && quizData.branchingActive && generationMode === 'fixed' && currentQuizId;
+
+	// A dynamic quiz on the dashboard shows its rules read-only.
+	let questionsPane;
+	if (generationMode === 'fixed') {
+		questionsPane = <QuestionsPanel quizId={currentQuizId} generationMode={generationMode} />;
+	} else if ('dashboard' === surface) {
+		questionsPane = <RulesSummary quizId={currentQuizId} ruleScope={quizData.ruleScope} />;
+	} else {
+		questionsPane = <RulesPanel quizId={currentQuizId} generationMode={generationMode} ruleScope={quizData.ruleScope} />;
+	}
 
 	const tabItems = [
 		{
@@ -470,14 +666,22 @@ const QuizEditor = ({ quizData = {} }) => {
 		showPremiumTab && {
 			key: 'premium',
 			label: __('Premium Settings', 'pressprimer-quiz'),
-			children: <PremiumSettingsPanel form={form} quizData={quizData} generationMode={generationMode} />,
+			children: (
+				<PremiumSettingsPanel
+					form={form}
+					quizData={quizData}
+					generationMode={generationMode}
+					surface={surface}
+					cards={premiumCards}
+					cardSlots={cardSlots}
+					slotProps={slotProps}
+				/>
+			),
 		},
 		{
 			key: 'questions',
 			label: generationMode === 'fixed' ? __('Questions', 'pressprimer-quiz') : __('Rules', 'pressprimer-quiz'),
-			children: generationMode === 'fixed'
-				? <QuestionsPanel quizId={currentQuizId} generationMode={generationMode} />
-				: <RulesPanel quizId={currentQuizId} generationMode={generationMode} />,
+			children: questionsPane,
 		},
 		showBranchingTab && {
 			key: 'branching',
@@ -487,17 +691,50 @@ const QuizEditor = ({ quizData = {} }) => {
 		{
 			key: 'feedback',
 			label: __('Feedback', 'pressprimer-quiz'),
-			children: <FeedbackPanel value={feedbackBands} onChange={setFeedbackBands} />,
+			children: (
+				<FeedbackPanel
+					value={feedbackBands}
+					onChange={(bands) => {
+						setFeedbackBands(bands);
+						dirty.markDirty();
+					}}
+				/>
+			),
 		},
+		// quiz.tab slots mount with the editor (not when first opened), so
+		// their validators and after-save hooks are always registered.
+		...tabSlots.map((def) => ({
+			key: `slot:${def.key}`,
+			label: def.label || def.key,
+			forceRender: true,
+			children: <SlotOutlet def={def} slotProps={slotProps} />,
+		})),
 	].filter(Boolean);
 
+	// A tab that stops showing (e.g. a slot whose isVisible turns false)
+	// falls back to Settings.
+	const tabKeys = tabItems.map((item) => item.key).join('|');
+	useEffect(() => {
+		if (!tabKeys.split('|').includes(activeTab)) {
+			setActiveTab('settings');
+		}
+	}, [tabKeys, activeTab]);
+
 	return (
-		<div className="ppq-quiz-editor-container">
+		<EditorProvider value={{ surface, nav, site, slots }}>
+		<div
+			className="ppq-quiz-editor-container"
+			ref={slotEnv.rootRef}
+			// Read by the setup tour's checklist.
+			data-title-filled={String(watchedTitle || '').trim() ? '1' : '0'}
+			data-status={watchedStatus || ''}
+		>
 			<Spin spinning={loading || saving} tip={saving ? __('Saving quiz...', 'pressprimer-quiz') : __('Loading quiz...', 'pressprimer-quiz')}>
 				<Form
 					form={form}
 					layout="vertical"
 					onFinish={handleSubmit}
+					onValuesChange={dirty.markDirty}
 					initialValues={{
 						title: '',
 						description: '',
@@ -522,7 +759,7 @@ const QuizEditor = ({ quizData = {} }) => {
 						attempt_delay_minutes: 0,
 						access_mode: 'default',
 						login_message: '',
-						ma_scoring_mode: quizData.ma_scoring_mode || quizData.default_ma_scoring || 'right_minus_wrong',
+						ma_scoring_mode: toFormMaScoring(quizData.ma_scoring_mode, quizData),
 						display_settings: quizData.display_settings && typeof quizData.display_settings === 'object' && ! Array.isArray(quizData.display_settings)
 							? { ...quizData.display_settings }
 							: {},
@@ -532,7 +769,7 @@ const QuizEditor = ({ quizData = {} }) => {
 					{/* Header */}
 					<div className="ppq-editor-header">
 						<Space direction="vertical" style={{ width: '100%' }}>
-							<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+							<div className="ppq-editor-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 								<Title level={2} style={{ margin: 0 }}>
 									{isNew
 										? __('Create New Quiz', 'pressprimer-quiz')
@@ -552,6 +789,7 @@ const QuizEditor = ({ quizData = {} }) => {
 										htmlType="submit"
 										loading={saving}
 										size="large"
+										className="ppq-quiz-save-button"
 									>
 										{__('Save Quiz', 'pressprimer-quiz')}
 									</Button>
@@ -562,12 +800,15 @@ const QuizEditor = ({ quizData = {} }) => {
 								message={__('Quiz Editor Guide', 'pressprimer-quiz')}
 								description={
 									<>
-										<Paragraph style={{ marginBottom: 8 }}>
+										<Paragraph style={{ marginBottom: 'admin' === surface ? 8 : 0 }}>
 											{__('Create engaging quizzes for your students. Configure settings, add questions or rules, and customize the experience.', 'pressprimer-quiz')}
 										</Paragraph>
-										<Paragraph style={{ marginBottom: 0 }}>
-											<strong>{__('Pro Tip:', 'pressprimer-quiz')}</strong> {__('Use Fixed mode to select specific questions (same for everyone), or Dynamic mode with rules to randomly select from question banks (different for each student).', 'pressprimer-quiz')}
-										</Paragraph>
+										{/* Dynamic mode is set in wp-admin only. */}
+										{'admin' === surface && (
+											<Paragraph style={{ marginBottom: 0 }}>
+												<strong>{__('Pro Tip:', 'pressprimer-quiz')}</strong> {__('Use Fixed mode to select specific questions (same for everyone), or Dynamic mode with rules to randomly select from question banks (different for each student).', 'pressprimer-quiz')}
+											</Paragraph>
+										)}
 									</>
 								}
 								type="info"
@@ -612,6 +853,7 @@ const QuizEditor = ({ quizData = {} }) => {
 							htmlType="submit"
 							loading={saving}
 							size="large"
+							className="ppq-quiz-save-button"
 						>
 							{__('Save Quiz', 'pressprimer-quiz')}
 						</Button>
@@ -619,6 +861,7 @@ const QuizEditor = ({ quizData = {} }) => {
 				</Form>
 			</Spin>
 		</div>
+		</EditorProvider>
 	);
 };
 

@@ -50,11 +50,6 @@ class PressPrimer_Quiz_Admin_Quizzes {
 
 		// Save screen options
 		add_filter( 'set_screen_option_pressprimer_quiz_quizzes_per_page', [ $this, 'set_screen_option' ], 10, 3 );
-
-		// Register AJAX handlers
-		add_action( 'wp_ajax_pressprimer_quiz_get_available_questions', [ $this, 'ajax_get_available_questions' ] );
-		add_action( 'wp_ajax_pressprimer_quiz_add_quiz_questions', [ $this, 'ajax_add_quiz_questions' ] );
-		add_action( 'wp_ajax_pressprimer_quiz_remove_quiz_question', [ $this, 'ajax_remove_quiz_question' ] );
 	}
 
 	/**
@@ -140,12 +135,6 @@ class PressPrimer_Quiz_Admin_Quizzes {
 	 * @since 1.0.0
 	 */
 	public function handle_actions() {
-		// Check for POST actions (save) - nonce verified in handle_save()
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verification delegated to handle_save()
-		if ( isset( $_POST['pressprimer_quiz_save_quiz'] ) ) {
-			$this->handle_save();
-		}
-
 		// Check for actions
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce verified in individual handlers
 		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
@@ -187,14 +176,6 @@ class PressPrimer_Quiz_Admin_Quizzes {
 		}
 
 		// Success messages
-		if ( isset( $_GET['saved'] ) && '1' === $_GET['saved'] ) {
-			?>
-			<div class="notice notice-success is-dismissible">
-				<p><?php esc_html_e( 'Quiz saved successfully.', 'pressprimer-quiz' ); ?></p>
-			</div>
-			<?php
-		}
-
 		if ( isset( $_GET['deleted'] ) && absint( wp_unslash( $_GET['deleted'] ) ) > 0 ) {
 			$count = absint( wp_unslash( $_GET['deleted'] ) );
 			?>
@@ -213,9 +194,23 @@ class PressPrimer_Quiz_Admin_Quizzes {
 		}
 
 		if ( isset( $_GET['duplicated'] ) && '1' === $_GET['duplicated'] ) {
+			$skipped = isset( $_GET['skipped'] ) ? absint( wp_unslash( $_GET['skipped'] ) ) : 0;
 			?>
 			<div class="notice notice-success is-dismissible">
-				<p><?php esc_html_e( 'Quiz duplicated successfully.', 'pressprimer-quiz' ); ?></p>
+				<p>
+					<?php
+					esc_html_e( 'Quiz duplicated successfully.', 'pressprimer-quiz' );
+
+					if ( $skipped > 0 ) {
+						echo ' ';
+						printf(
+							/* translators: %d: number of questions left out of the copy */
+							esc_html( _n( '%d question you can\'t use was left out.', '%d questions you can\'t use were left out.', $skipped, 'pressprimer-quiz' ) ),
+							(int) $skipped
+						);
+					}
+					?>
+				</p>
 			</div>
 			<?php
 		}
@@ -509,11 +504,16 @@ class PressPrimer_Quiz_Admin_Quizzes {
 							</span>
 							<span class="ppq-question-points">
 								<?php
-								printf(
-									/* translators: %s: point value */
-									esc_html__( '%s points', 'pressprimer-quiz' ),
-									esc_html( $question->max_points )
-								);
+								if ( 1.0 === (float) $question->max_points ) {
+									echo esc_html__( '1 point', 'pressprimer-quiz' );
+								} else {
+									$decimals = ( (float) $question->max_points === floor( (float) $question->max_points ) ) ? 0 : 1;
+									printf(
+										/* translators: %s: points value */
+										esc_html__( '%s points', 'pressprimer-quiz' ),
+										esc_html( number_format_i18n( $question->max_points, $decimals ) )
+									);
+								}
 								?>
 							</span>
 						</div>
@@ -587,7 +587,8 @@ class PressPrimer_Quiz_Admin_Quizzes {
 		wp_enqueue_script(
 			'ppq-quiz-editor',
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/quiz-editor.js',
-			[ 'wp-element', 'wp-i18n', 'wp-api-fetch' ],
+			// ppq-admin first: it prints pressprimerQuizAdmin (adminUrl).
+			[ 'wp-element', 'wp-i18n', 'wp-api-fetch', 'ppq-admin' ],
 			PRESSPRIMER_QUIZ_VERSION,
 			true
 		);
@@ -601,118 +602,9 @@ class PressPrimer_Quiz_Admin_Quizzes {
 			PRESSPRIMER_QUIZ_VERSION
 		);
 
-		// Prepare quiz data for JavaScript
-		$quiz_data = [];
-
-		if ( $quiz_id > 0 ) {
-			$quiz = PressPrimer_Quiz_Quiz::get( $quiz_id );
-
-			if ( $quiz ) {
-				$quiz_data = [
-					'id'                       => $quiz->id,
-					'title'                    => $quiz->title,
-					'description'              => $quiz->description,
-					'featured_image_id'        => $quiz->featured_image_id,
-					'status'                   => $quiz->status,
-					'mode'                     => $quiz->mode,
-					'time_limit_seconds'       => $quiz->time_limit_seconds,
-					'pass_percent'             => $quiz->pass_percent,
-					'allow_skip'               => (bool) $quiz->allow_skip,
-					'allow_backward'           => (bool) $quiz->allow_backward,
-					'allow_resume'             => (bool) $quiz->allow_resume,
-					'randomize_questions'      => (bool) $quiz->randomize_questions,
-					'randomize_answers'        => (bool) $quiz->randomize_answers,
-					'page_mode'                => $quiz->page_mode,
-					'questions_per_page'       => $quiz->questions_per_page,
-					'show_answers'             => $quiz->show_answers,
-					'enable_confidence'        => (bool) $quiz->enable_confidence,
-					'theme'                    => $quiz->theme,
-					'max_attempts'             => $quiz->max_attempts,
-					'attempt_delay_minutes'    => $quiz->attempt_delay_minutes,
-					'generation_mode'          => $quiz->generation_mode,
-					'band_feedback_json'       => $quiz->band_feedback_json,
-					'access_mode'              => $quiz->access_mode,
-					'login_message'            => $quiz->login_message,
-					'display_density'          => $quiz->display_density,
-					'pool_enabled'             => (bool) $quiz->pool_enabled,
-					'max_questions'            => $quiz->max_questions,
-					'pool_size'                => $quiz->get_pool_size()['count'],
-					'enable_sr'                => (bool) $quiz->enable_sr,
-					'show_points'              => (bool) $quiz->show_points,
-					'is_practice'              => (bool) $quiz->is_practice,
-					'exposure_control'         => (bool) $quiz->exposure_control,
-					'use_measured_difficulty'  => (bool) $quiz->use_measured_difficulty,
-					'ma_scoring_mode'          => $quiz->ma_scoring_mode,
-					// Cast to object so empty {} round-trips through wp_localize_script
-					// instead of being serialized as a JSON array [].
-					'display_settings'         => (object) $quiz->get_display_settings(),
-					'max_answers_per_question' => $quiz->max_answers_per_question ? (int) $quiz->max_answers_per_question : null,
-				];
-			}
-		} else {
-			// For new quizzes, load defaults from settings
-			$settings  = get_option( 'pressprimer_quiz_settings', [] );
-			$quiz_data = [
-				'mode'                     => isset( $settings['default_quiz_mode'] ) ? $settings['default_quiz_mode'] : 'tutorial',
-				'pass_percent'             => isset( $settings['default_passing_score'] ) ? (float) $settings['default_passing_score'] : 70,
-				'ma_scoring_mode'          => null,
-				'display_settings'         => (object) array(),
-				'max_answers_per_question' => null,
-			];
-
-			// Pre-fill a fresh quiz from the site default settings template, before
-			// the builder first renders (feature 003, FR-006). The editor applies
-			// these client-side and shows a "Defaults from" badge; nothing is
-			// persisted until the author saves.
-			if ( class_exists( 'PressPrimer_Quiz_Default_Template' ) ) {
-				$default_template = PressPrimer_Quiz_Default_Template::resolve();
-
-				if ( is_array( $default_template ) ) {
-					$quiz_data['defaultTemplate'] = [
-						'name'     => $default_template['name'],
-						'settings' => (object) $default_template['settings'],
-					];
-				}
-			}
-		}
-
-		// Site-wide MA scoring default — used by the editor to render the
-		// "Use site default (currently: ...)" label without re-fetching.
-		$quiz_data['default_ma_scoring'] = get_option(
-			'pressprimer_quiz_default_ma_scoring',
-			'right_minus_wrong'
-		);
-
-		// Whether the current user may manage site settings. Gates the builder's
-		// "Save as template" action — templates are a site-wide policy object, so
-		// only settings-capable users can create them. Applying remains available
-		// to any quiz editor.
-		$quiz_data['canManageSettings'] = current_user_can( 'pressprimer_quiz_manage_settings' );
-
-		// Whether the current user is a site administrator. Gates the Premium
-		// Settings tab's upsell preview on a free site — a teacher can neither
-		// upgrade nor use premium options, so the tab stays hidden from them until
-		// an add-on is active (admins-only upsells).
-		$quiz_data['isAdmin'] = current_user_can( 'manage_options' );
-
-		// Multiple-answer scoring copy (labels, descriptions, worked examples) for
-		// the builder's scoring cards. Sourced from the shared copy provider so the
-		// builder and the results renderer cannot drift (feature 005, TR-003).
-		if ( class_exists( 'PressPrimer_Quiz_Scoring_Copy' ) ) {
-			$quiz_data['maScoringModes'] = PressPrimer_Quiz_Scoring_Copy::get_modes_for_js();
-		}
-
-		/**
-		 * Filter quiz editor data before passing to React
-		 *
-		 * Allows addons to inject additional data into the quiz editor.
-		 *
-		 * @since 2.1.0
-		 *
-		 * @param array $quiz_data Quiz data array.
-		 * @param int   $quiz_id   Quiz ID (0 for new quiz).
-		 */
-		$quiz_data = apply_filters( 'pressprimer_quiz_quiz_editor_data', $quiz_data, $quiz_id );
+		// Built by the editor data service, which GET /ppq/v1/editor-data/quiz
+		// also uses.
+		$quiz_data = PressPrimer_Quiz_Editor_Data_Service::quiz( $quiz_id, 'admin' );
 
 		// Localize script with data
 		wp_localize_script(
@@ -720,167 +612,6 @@ class PressPrimer_Quiz_Admin_Quizzes {
 			'pressprimerQuizQuizData',
 			$quiz_data
 		);
-
-		// Also pass admin URL
-		wp_localize_script(
-			'ppq-quiz-editor',
-			'pressprimerQuizAdmin',
-			[
-				'adminUrl' => admin_url(),
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
-			]
-		);
-	}
-
-	/**
-	 * Handle quiz save
-	 *
-	 * @since 1.0.0
-	 */
-	private function handle_save() {
-		// Verify nonce
-		if ( ! isset( $_POST['pressprimer_quiz_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['pressprimer_quiz_nonce'] ) ), 'pressprimer_quiz_save_quiz' ) ) {
-			wp_die( esc_html__( 'Security check failed.', 'pressprimer-quiz' ) );
-		}
-
-		// Check permissions
-		if ( ! current_user_can( 'pressprimer_quiz_manage_own' ) && ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			wp_die( esc_html__( 'You do not have permission to save quizzes.', 'pressprimer-quiz' ) );
-		}
-
-		$quiz_id = isset( $_POST['quiz_id'] ) ? absint( wp_unslash( $_POST['quiz_id'] ) ) : 0;
-
-		// Prepare data
-		$data = [
-			'title'                 => isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '',
-			'description'           => isset( $_POST['description'] ) ? wp_kses_post( wp_unslash( $_POST['description'] ) ) : '',
-			'featured_image_id'     => isset( $_POST['featured_image_id'] ) ? absint( wp_unslash( $_POST['featured_image_id'] ) ) : 0,
-			'status'                => isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : 'draft',
-			'mode'                  => isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'tutorial',
-			'pass_percent'          => isset( $_POST['pass_percent'] ) ? floatval( wp_unslash( $_POST['pass_percent'] ) ) : 70,
-			'allow_skip'            => isset( $_POST['allow_skip'] ) ? 1 : 0,
-			'allow_backward'        => isset( $_POST['allow_backward'] ) ? 1 : 0,
-			'allow_resume'          => isset( $_POST['allow_resume'] ) ? 1 : 0,
-			'randomize_questions'   => isset( $_POST['randomize_questions'] ) ? 1 : 0,
-			'randomize_answers'     => isset( $_POST['randomize_answers'] ) ? 1 : 0,
-			'page_mode'             => isset( $_POST['page_mode'] ) ? sanitize_key( wp_unslash( $_POST['page_mode'] ) ) : 'single',
-			'questions_per_page'    => isset( $_POST['questions_per_page'] ) ? absint( wp_unslash( $_POST['questions_per_page'] ) ) : 1,
-			'show_answers'          => isset( $_POST['show_answers'] ) ? sanitize_key( wp_unslash( $_POST['show_answers'] ) ) : 'after_submit',
-			'enable_confidence'     => isset( $_POST['enable_confidence'] ) ? 1 : 0,
-			'theme'                 => isset( $_POST['theme'] ) ? sanitize_key( wp_unslash( $_POST['theme'] ) ) : 'default',
-			'generation_mode'       => isset( $_POST['generation_mode'] ) ? sanitize_key( wp_unslash( $_POST['generation_mode'] ) ) : 'fixed',
-			'attempt_delay_minutes' => isset( $_POST['attempt_delay_minutes'] ) ? absint( wp_unslash( $_POST['attempt_delay_minutes'] ) ) : 0,
-		];
-
-		// Handle time limit (convert minutes to seconds, or NULL if not enabled)
-		if ( isset( $_POST['time_limit_minutes'] ) && '' !== $_POST['time_limit_minutes'] ) {
-			$data['time_limit_seconds'] = absint( wp_unslash( $_POST['time_limit_minutes'] ) ) * 60;
-		} else {
-			$data['time_limit_seconds'] = null;
-		}
-
-		// Handle max attempts (or NULL if not enabled)
-		if ( isset( $_POST['max_attempts'] ) && '' !== $_POST['max_attempts'] ) {
-			$data['max_attempts'] = absint( wp_unslash( $_POST['max_attempts'] ) );
-		} else {
-			$data['max_attempts'] = null;
-		}
-
-		// Update or create
-		if ( $quiz_id ) {
-			// Update existing quiz
-			$quiz = PressPrimer_Quiz_Quiz::get( $quiz_id );
-
-			if ( ! $quiz ) {
-				wp_die( esc_html__( 'Quiz not found.', 'pressprimer-quiz' ) );
-			}
-
-			// Check permission
-			if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) && absint( $quiz->owner_id ) !== get_current_user_id() ) {
-				wp_die( esc_html__( 'You do not have permission to edit this quiz.', 'pressprimer-quiz' ) );
-			}
-
-			// Update properties
-			foreach ( $data as $key => $value ) {
-				$quiz->$key = $value;
-			}
-
-			$result = $quiz->save();
-
-			if ( is_wp_error( $result ) ) {
-				wp_die( esc_html( $result->get_error_message() ) );
-			}
-
-			// Update item weights for fixed quizzes
-			if ( 'fixed' === $quiz->generation_mode && isset( $_POST['item_weights'] ) && is_array( $_POST['item_weights'] ) ) {
-				global $wpdb;
-				$items_table = $wpdb->prefix . 'ppq_quiz_items';
-
-				// Sanitize the entire item_weights array upfront
-				$item_weights_sanitized = array_map( 'sanitize_text_field', wp_unslash( $_POST['item_weights'] ) );
-
-				foreach ( $item_weights_sanitized as $item_id => $weight ) {
-					// Validate and sanitize item_id as integer
-					$item_id = absint( $item_id );
-					if ( ! $item_id ) {
-						continue;
-					}
-
-					// Convert sanitized weight to float
-					$weight = floatval( $weight );
-
-					// Validate weight range (0-100)
-					if ( $weight < 0 || $weight > 100 ) {
-						continue;
-					}
-
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct update for performance, values sanitized above
-					$wpdb->update(
-						$items_table,
-						[ 'weight' => $weight ],
-						[ 'id' => $item_id ],
-						[ '%f' ],
-						[ '%d' ]
-					);
-				}
-			}
-
-			// Redirect back to edit page with success message
-			wp_safe_redirect(
-				add_query_arg(
-					[
-						'page'   => 'pressprimer-quiz-quizzes',
-						'action' => 'edit',
-						'quiz'   => $quiz->id,
-						'saved'  => '1',
-					],
-					admin_url( 'admin.php' )
-				)
-			);
-			exit;
-
-		} else {
-			// Create new quiz
-			$quiz_id = PressPrimer_Quiz_Quiz::create( $data );
-
-			if ( is_wp_error( $quiz_id ) ) {
-				wp_die( esc_html( $quiz_id->get_error_message() ) );
-			}
-
-			// Redirect to edit page with success message
-			wp_safe_redirect(
-				add_query_arg(
-					[
-						'page'   => 'pressprimer-quiz-quizzes',
-						'action' => 'edit',
-						'quiz'   => $quiz_id,
-						'saved'  => '1',
-					],
-					admin_url( 'admin.php' )
-				)
-			);
-			exit;
-		}
 	}
 
 	/**
@@ -1030,23 +761,25 @@ class PressPrimer_Quiz_Admin_Quizzes {
 		}
 
 		// Duplicate quiz (uses Quiz model's duplicate method)
-		$new_quiz = $quiz->duplicate();
+		$new_quiz = $quiz->duplicate( get_current_user_id() );
 
 		if ( is_wp_error( $new_quiz ) ) {
 			wp_die( esc_html( $new_quiz->get_error_message() ) );
 		}
 
+		$args = [
+			'action'     => 'edit',
+			'quiz'       => $new_quiz->id,
+			'duplicated' => '1',
+		];
+
+		// Fixed items whose questions this user can't use were left out.
+		if ( $new_quiz->get_duplicate_skipped_items() > 0 ) {
+			$args['skipped'] = $new_quiz->get_duplicate_skipped_items();
+		}
+
 		// Redirect to edit the new quiz
-		wp_safe_redirect(
-			add_query_arg(
-				[
-					'action'     => 'edit',
-					'quiz'       => $new_quiz->id,
-					'duplicated' => '1',
-				],
-				admin_url( 'admin.php?page=pressprimer-quiz-quizzes' )
-			)
-		);
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=pressprimer-quiz-quizzes' ) ) );
 		exit;
 	}
 
@@ -1130,174 +863,6 @@ class PressPrimer_Quiz_Admin_Quizzes {
 
 		wp_safe_redirect( add_query_arg( 'drafted', $drafted, admin_url( 'admin.php?page=pressprimer-quiz-quizzes' ) ) );
 		exit;
-	}
-
-	/**
-	 * AJAX handler: Get available questions
-	 *
-	 * @since 1.0.0
-	 */
-	public function ajax_get_available_questions() {
-		// Verify nonce
-		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'pressprimer_quiz_get_questions' ) ) {
-			wp_send_json_error( __( 'Security check failed.', 'pressprimer-quiz' ) );
-		}
-
-		// Check permissions
-		if ( ! current_user_can( 'pressprimer_quiz_manage_own' ) && ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			wp_send_json_error( __( 'You do not have permission to view questions.', 'pressprimer-quiz' ) );
-		}
-
-		$quiz_id = isset( $_POST['quiz_id'] ) ? absint( wp_unslash( $_POST['quiz_id'] ) ) : 0;
-
-		global $wpdb;
-		$questions_table = $wpdb->prefix . 'ppq_questions';
-		$revisions_table = $wpdb->prefix . 'ppq_question_revisions';
-
-		// Get all published questions that are not already in this quiz
-		$query = "SELECT q.id, q.question_type, r.stem
-				  FROM {$questions_table} q
-				  INNER JOIN {$revisions_table} r ON q.current_revision_id = r.id
-				  WHERE q.status = 'published'
-				  AND q.deleted_at IS NULL";
-
-		// Exclude questions already in quiz
-		if ( $quiz_id ) {
-			$query .= $wpdb->prepare(
-				' AND q.id NOT IN (SELECT question_id FROM %i WHERE quiz_id = %d)',
-				$wpdb->prefix . 'ppq_quiz_items',
-				$quiz_id
-			);
-		}
-
-		$query .= ' ORDER BY q.id DESC LIMIT 100';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- AJAX search results, not suitable for caching
-		$results = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-
-		$questions = [];
-		foreach ( $results as $row ) {
-			$questions[] = [
-				'id'   => absint( $row->id ),
-				'type' => $row->question_type,
-				'stem' => wp_strip_all_tags( $row->stem ),
-			];
-		}
-
-		wp_send_json_success( $questions );
-	}
-
-	/**
-	 * AJAX handler: Add questions to quiz
-	 *
-	 * @since 1.0.0
-	 */
-	public function ajax_add_quiz_questions() {
-		// Verify nonce
-		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'pressprimer_quiz_add_questions' ) ) {
-			wp_send_json_error( __( 'Security check failed.', 'pressprimer-quiz' ) );
-		}
-
-		// Check permissions
-		if ( ! current_user_can( 'pressprimer_quiz_manage_own' ) && ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			wp_send_json_error( __( 'You do not have permission to edit quizzes.', 'pressprimer-quiz' ) );
-		}
-
-		$quiz_id = isset( $_POST['quiz_id'] ) ? absint( wp_unslash( $_POST['quiz_id'] ) ) : 0;
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Values sanitized with absint via array_map
-		$question_ids = isset( $_POST['question_ids'] ) ? array_map( 'absint', wp_unslash( $_POST['question_ids'] ) ) : [];
-
-		if ( ! $quiz_id || empty( $question_ids ) ) {
-			wp_send_json_error( __( 'Invalid data provided.', 'pressprimer-quiz' ) );
-		}
-
-		// Verify quiz exists and user has permission
-		$quiz = PressPrimer_Quiz_Quiz::get( $quiz_id );
-		if ( ! $quiz ) {
-			wp_send_json_error( __( 'Quiz not found.', 'pressprimer-quiz' ) );
-		}
-
-		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) && absint( $quiz->owner_id ) !== get_current_user_id() ) {
-			wp_send_json_error( __( 'You do not have permission to edit this quiz.', 'pressprimer-quiz' ) );
-		}
-
-		// Add each question
-		$added = 0;
-		foreach ( $question_ids as $question_id ) {
-			$result = PressPrimer_Quiz_Quiz_Item::create(
-				[
-					'quiz_id'     => $quiz_id,
-					'question_id' => $question_id,
-					'weight'      => 1.00,
-				]
-			);
-
-			if ( ! is_wp_error( $result ) ) {
-				++$added;
-			}
-		}
-
-		wp_send_json_success(
-			[
-				'added'   => $added,
-				'message' => sprintf(
-					/* translators: %d: number of questions added */
-					_n( '%d question added.', '%d questions added.', $added, 'pressprimer-quiz' ),
-					$added
-				),
-			]
-		);
-	}
-
-	/**
-	 * AJAX handler: Remove question from quiz
-	 *
-	 * @since 1.0.0
-	 */
-	public function ajax_remove_quiz_question() {
-		// Verify nonce
-		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'pressprimer_quiz_remove_question' ) ) {
-			wp_send_json_error( __( 'Security check failed.', 'pressprimer-quiz' ) );
-		}
-
-		// Check permissions
-		if ( ! current_user_can( 'pressprimer_quiz_manage_own' ) && ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			wp_send_json_error( __( 'You do not have permission to edit quizzes.', 'pressprimer-quiz' ) );
-		}
-
-		$item_id = isset( $_POST['item_id'] ) ? absint( wp_unslash( $_POST['item_id'] ) ) : 0;
-
-		if ( ! $item_id ) {
-			wp_send_json_error( __( 'Invalid item ID.', 'pressprimer-quiz' ) );
-		}
-
-		// Get item
-		$item = PressPrimer_Quiz_Quiz_Item::get( $item_id );
-		if ( ! $item ) {
-			wp_send_json_error( __( 'Quiz item not found.', 'pressprimer-quiz' ) );
-		}
-
-		// Verify quiz exists and user has permission
-		$quiz = PressPrimer_Quiz_Quiz::get( $item->quiz_id );
-		if ( ! $quiz ) {
-			wp_send_json_error( __( 'Quiz not found.', 'pressprimer-quiz' ) );
-		}
-
-		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) && absint( $quiz->owner_id ) !== get_current_user_id() ) {
-			wp_send_json_error( __( 'You do not have permission to edit this quiz.', 'pressprimer-quiz' ) );
-		}
-
-		// Delete item
-		$result = $item->delete();
-
-		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( $result->get_error_message() );
-		}
-
-		wp_send_json_success(
-			[
-				'message' => __( 'Question removed from quiz.', 'pressprimer-quiz' ),
-			]
-		);
 	}
 }
 

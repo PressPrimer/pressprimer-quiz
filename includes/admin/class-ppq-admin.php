@@ -24,6 +24,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PressPrimer_Quiz_Admin {
 
 	/**
+	 * The free plugin's WordPress.org support forum.
+	 *
+	 * Free-plugin questions go here; premium add-on questions go to
+	 * CONTACT_URL, as the forum rules require.
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const SUPPORT_FORUM_URL = 'https://wordpress.org/support/plugin/pressprimer-quiz/';
+
+	/**
+	 * PressPrimer's contact page, for premium add-on owners.
+	 *
+	 * @since 3.2.0
+	 * @var string
+	 */
+	const CONTACT_URL = 'https://pressprimer.com/contact/';
+
+	/**
 	 * Initialize admin functionality
 	 *
 	 * Hooks into WordPress admin to add menus and enqueue assets.
@@ -36,6 +55,7 @@ class PressPrimer_Quiz_Admin {
 		add_action( 'wp_ajax_pressprimer_quiz_search_questions', [ $this, 'ajax_search_questions' ] );
 		add_action( 'wp_ajax_pressprimer_quiz_get_recent_questions', [ $this, 'ajax_get_recent_questions' ] );
 		add_action( 'wp_ajax_pressprimer_quiz_remove_question_from_bank', [ $this, 'ajax_remove_question_from_bank' ] );
+		add_filter( 'plugin_row_meta', [ $this, 'plugin_row_meta' ], 10, 2 );
 
 		// Initialize settings
 		if ( class_exists( 'PressPrimer_Quiz_Admin_Settings' ) ) {
@@ -65,12 +85,6 @@ class PressPrimer_Quiz_Admin {
 		if ( class_exists( 'PressPrimer_Quiz_Admin_Quizzes' ) ) {
 			$quizzes = new PressPrimer_Quiz_Admin_Quizzes();
 			$quizzes->init();
-		}
-
-		// Initialize AI generation admin
-		if ( class_exists( 'PressPrimer_Quiz_Admin_AI_Generation' ) ) {
-			$ai_generation = new PressPrimer_Quiz_Admin_AI_Generation();
-			$ai_generation->init();
 		}
 	}
 
@@ -279,15 +293,18 @@ class PressPrimer_Quiz_Admin {
 		// Enqueue Onboarding React app on all PPQ pages
 		$this->enqueue_onboarding_assets();
 
-		// Localize script with data
+		// Localize script with data. The one pressprimerQuizAdmin object for
+		// every plugin page: the editors and Settings read adminUrl from it
+		// (their scripts depend on ppq-admin, so it prints first).
 		wp_localize_script(
 			'ppq-admin',
 			'pressprimerQuizAdmin',
 			[
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'pressprimer_quiz_admin_nonce' ),
-				'debug'   => defined( 'WP_DEBUG' ) && WP_DEBUG,
-				'strings' => [
+				'adminUrl' => admin_url(),
+				'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( 'pressprimer_quiz_admin_nonce' ),
+				'debug'    => defined( 'WP_DEBUG' ) && WP_DEBUG,
+				'strings'  => [
 					'confirmDelete'         => __( 'Are you sure you want to delete this item?', 'pressprimer-quiz' ),
 					'confirmDeleteTitle'    => __( 'Delete Item', 'pressprimer-quiz' ),
 					'confirmRemoveFromBank' => __( 'Remove this question from the bank?', 'pressprimer-quiz' ),
@@ -338,6 +355,17 @@ class PressPrimer_Quiz_Admin {
 			[],
 			$asset['version']
 		);
+
+		// wp-scripts puts styles imported from outside the entry (the shared
+		// email sign-up's) in a second file per entry.
+		if ( file_exists( PRESSPRIMER_QUIZ_PLUGIN_PATH . 'build/dashboard.css' ) ) {
+			wp_enqueue_style(
+				'ppq-dashboard-shared',
+				PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/dashboard.css',
+				[ 'ppq-dashboard' ],
+				$asset['version']
+			);
+		}
 
 		// Determine if user is a teacher (has group management but not full admin).
 		$is_teacher = current_user_can( 'pressprimer_quiz_educator_manage_own_groups' )
@@ -392,6 +420,13 @@ class PressPrimer_Quiz_Admin {
 				'pluginName'    => $plugin_name,
 				'dashboardLogo' => $dashboard_logo,
 				'welcomeText'   => $welcome_text,
+				// Quick Actions offers the tour only to users who can run it.
+				'canUseTour'    => class_exists( 'PressPrimer_Quiz_Onboarding' ) && PressPrimer_Quiz_Onboarding::user_can_use_tour(),
+				// The email sign-up card (feature 10): one ask at a time.
+				'emailOptin'    => [
+					'eligible'   => self::email_card_eligible( get_current_user_id() ),
+					'privacyUrl' => 'https://pressprimer.com/privacy-policy/',
+				],
 				'urls'          => [
 					'create_quiz'  => admin_url( 'admin.php?page=pressprimer-quiz-quizzes&action=new' ),
 					'add_question' => admin_url( 'admin.php?page=pressprimer-quiz-questions&action=new' ),
@@ -400,6 +435,69 @@ class PressPrimer_Quiz_Admin {
 				],
 			]
 		);
+	}
+
+	/**
+	 * Add the support forum and knowledge base to the plugin's row on Plugins
+	 *
+	 * Next to "Visit plugin site". Left out under white-label, like the
+	 * plugin's other links to PressPrimer.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param array  $links       The row's links.
+	 * @param string $plugin_file Plugin path relative to the plugins folder.
+	 * @return array The links.
+	 */
+	public function plugin_row_meta( $links, $plugin_file ) {
+		if ( PRESSPRIMER_QUIZ_PLUGIN_BASENAME !== $plugin_file || pressprimer_quiz_white_label_active() ) {
+			return $links;
+		}
+
+		$links[] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( self::SUPPORT_FORUM_URL ),
+			esc_html__( 'Support forum', 'pressprimer-quiz' )
+		);
+		$links[] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( PressPrimer_Quiz_Premium_Catalog::KB_URL ),
+			esc_html__( 'Knowledge base', 'pressprimer-quiz' )
+		);
+
+		return $links;
+	}
+
+	/**
+	 * Whether the Dashboard's email sign-up card may show (feature 10).
+	 *
+	 * The opt-in's own rules (site admins, the intake and the prompt switch
+	 * on, not answered, the card not dismissed), and one ask at a time: it
+	 * waits while the setup tour would show or is in progress (its finish
+	 * asks the same), and while the review notice is due.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	private static function email_card_eligible( $user_id ) {
+		if ( ! class_exists( 'PressPrimer_Quiz_Email_Optin_Service' ) || ! PressPrimer_Quiz_Email_Optin_Service::is_eligible( $user_id, 'dashboard-card' ) ) {
+			return false;
+		}
+
+		if ( class_exists( 'PressPrimer_Quiz_Onboarding' ) ) {
+			$onboarding = PressPrimer_Quiz_Onboarding::get_instance();
+			if ( $onboarding->should_show_onboarding( $user_id ) || $onboarding->is_tour_in_progress( $user_id ) ) {
+				return false;
+			}
+		}
+
+		if ( class_exists( 'PressPrimer_Quiz_Review_Notice' ) && PressPrimer_Quiz_Review_Notice::is_due( $user_id ) ) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**
@@ -464,9 +562,7 @@ class PressPrimer_Quiz_Admin {
 		// Premium report cards the free plugin knows about, each flagged with its
 		// lock state, so reports from inactive tiers still appear (locked) in a
 		// stable order alongside the real cards active addons register above.
-		$premium_reports = ( class_exists( 'PressPrimer_Quiz_Upgrade_Page' ) && method_exists( 'PressPrimer_Quiz_Upgrade_Page', 'get_premium_report_cards' ) )
-			? PressPrimer_Quiz_Upgrade_Page::get_premium_report_cards()
-			: [];
+		$premium_reports = PressPrimer_Quiz_Premium_Catalog::report_cards_for_user();
 
 		/**
 		 * Filters the reports page header mascot image URL.
@@ -482,17 +578,33 @@ class PressPrimer_Quiz_Admin {
 			PRESSPRIMER_QUIZ_PLUGIN_URL . 'assets/images/reports-mascot.png'
 		);
 
+		// Recent Attempts' Export CSV. Educator releases before 3.2 replace a
+		// teacher's list (group members' attempts) but not the export, so the
+		// CSV couldn't match the screen; hide it for users without
+		// view_results_all until Educator 3.2, which scopes both through
+		// pressprimer_quiz_report_visible_user_ids. Its development builds
+		// (3.2.0-dev) count, so the export can be tested before release.
+		$can_export_attempts = current_user_can( 'pressprimer_quiz_view_results_all' )
+			|| ! defined( 'PRESSPRIMER_QUIZ_EDUCATOR_VERSION' )
+			|| version_compare( PRESSPRIMER_QUIZ_EDUCATOR_VERSION, '3.2.0-dev', '>=' );
+
 		// Localize script with reports data
 		wp_localize_script(
 			'ppq-reports',
 			'pressprimerQuizReportsData',
 			[
-				'pluginUrl'      => PRESSPRIMER_QUIZ_PLUGIN_URL,
-				'reportsMascot'  => $reports_mascot,
-				'resultsUrl'     => home_url( '/quiz-results/' ),
-				'addonReports'   => $addon_reports,
-				'premiumReports' => $premium_reports,
-				'mathEnabled'    => pressprimer_quiz_math_enabled(),
+				'pluginUrl'         => PRESSPRIMER_QUIZ_PLUGIN_URL,
+				'reportsMascot'     => $reports_mascot,
+				'resultsUrl'        => home_url( '/quiz-results/' ),
+				'addonReports'      => $addon_reports,
+				'premiumReports'    => $premium_reports,
+				'mathEnabled'       => pressprimer_quiz_math_enabled(),
+				'canExportAttempts' => $can_export_attempts,
+				// The date presets count days on the site's clock: its zone
+				// (a name, or an offset such as "+05:00"), and the offset now
+				// in seconds for browsers that can't read the zone.
+				'timezone'          => wp_timezone_string(),
+				'utcOffset'         => wp_timezone()->getOffset( new DateTimeImmutable( 'now' ) ),
 			]
 		);
 	}
@@ -514,7 +626,30 @@ class PressPrimer_Quiz_Admin {
 			return;
 		}
 
+		// Site admins only (3.2): teachers never load the tour.
+		if ( ! PressPrimer_Quiz_Onboarding::user_can_use_tour() ) {
+			return;
+		}
+
 		$onboarding = PressPrimer_Quiz_Onboarding::get_instance();
+
+		// The Dashboard always loads it (the tour opens there, and Quick
+		// Actions relaunches it); the screens a step can be on load it only
+		// while the tour is showing.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only page check for conditional asset loading.
+		$page         = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$step_screens = [
+			'pressprimer-quiz-questions',
+			'pressprimer-quiz-banks',
+			'pressprimer-quiz-quizzes',
+			'pressprimer-quiz-reports',
+			// Connecting an AI provider (the AI path without a key).
+			'pressprimer-quiz-settings',
+		];
+
+		if ( 'pressprimer-quiz' !== $page && ! ( in_array( $page, $step_screens, true ) && $onboarding->should_show_onboarding() ) ) {
+			return;
+		}
 
 		$asset = require $asset_file;
 
@@ -536,6 +671,16 @@ class PressPrimer_Quiz_Admin {
 			[],
 			$asset['version']
 		);
+
+		// The shared email sign-up's styles (a second file per entry).
+		if ( file_exists( PRESSPRIMER_QUIZ_PLUGIN_PATH . 'build/onboarding.css' ) ) {
+			wp_enqueue_style(
+				'ppq-onboarding-shared',
+				PRESSPRIMER_QUIZ_PLUGIN_URL . 'build/onboarding.css',
+				[ 'ppq-onboarding' ],
+				$asset['version']
+			);
+		}
 
 		// Localize script with onboarding data
 		wp_localize_script(
@@ -747,42 +892,14 @@ class PressPrimer_Quiz_Admin {
 			$params[]           = $tag_id;
 		}
 
-		// Filter by author if not admin.
-		if ( ! current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			$current_user_id = get_current_user_id();
-
-			/**
-			 * Filter the author IDs whose questions are visible in the bank editor search.
-			 *
-			 * Non-admin users normally only see their own questions. Addons (e.g., Educator)
-			 * can expand this list to include questions from shared banks.
-			 *
-			 * @since 2.1.0
-			 *
-			 * @param int[] $author_ids Array of user IDs whose questions should be visible.
-			 * @param int   $user_id    The current user ID.
-			 */
-			$author_ids = apply_filters(
-				'pressprimer_quiz_search_question_author_ids',
-				array( $current_user_id ),
-				$current_user_id
-			);
-
-			$author_ids = array_unique( array_filter( array_map( 'absint', $author_ids ) ) );
-
-			if ( count( $author_ids ) === 1 ) {
-				$where_conditions[] = 'q.author_id = %d';
-				$params[]           = reset( $author_ids );
-			} elseif ( ! empty( $author_ids ) ) {
-				$placeholders       = implode( ',', array_fill( 0, count( $author_ids ), '%d' ) );
-				$where_conditions[] = "q.author_id IN ({$placeholders})";
-				foreach ( $author_ids as $aid ) {
-					$params[] = $aid;
-				}
-			} else {
-				// No accessible authors — show nothing.
-				$where_conditions[] = '1 = 0';
-			}
+		// Only questions the user may use: their own, those in banks they own,
+		// and those in banks shared with them (all of them for manage_all).
+		// Replaces the pressprimer_quiz_search_question_author_ids filter
+		// (3.2.0), which listed every question by an allowed author, private
+		// and unbanked ones included.
+		$usable_clause = PressPrimer_Quiz_Question_Access_Service::usable_questions_clause( get_current_user_id() );
+		if ( '' !== $usable_clause ) {
+			$where_conditions[] = $usable_clause;
 		}
 
 		// Exclude questions already in this bank
@@ -834,7 +951,7 @@ class PressPrimer_Quiz_Admin {
 					'advanced'     => __( 'Advanced', 'pressprimer-quiz' ),
 					'expert'       => __( 'Expert', 'pressprimer-quiz' ),
 				];
-				$difficulty_label  = isset( $difficulty_labels[ $row->difficulty_author ] ) ? $difficulty_labels[ $row->difficulty_author ] : $row->difficulty_author;
+				$difficulty_label  = isset( $row->difficulty_author, $difficulty_labels[ $row->difficulty_author ] ) ? $difficulty_labels[ $row->difficulty_author ] : (string) $row->difficulty_author;
 
 				// Get categories for this question.
 				$category_names = [];
@@ -903,34 +1020,11 @@ class PressPrimer_Quiz_Admin {
 		$revisions_table      = $wpdb->prefix . 'ppq_question_revisions';
 		$bank_questions_table = $wpdb->prefix . 'ppq_bank_questions';
 
-		// Determine visible author IDs for non-admins.
-		$current_user_id = get_current_user_id();
-
-		if ( current_user_can( 'pressprimer_quiz_manage_all' ) ) {
-			$author_clause = '';
-			$author_params = array();
-		} else {
-			/** This filter is documented in includes/admin/class-ppq-admin.php::ajax_search_questions */
-			$author_ids = apply_filters(
-				'pressprimer_quiz_search_question_author_ids',
-				array( $current_user_id ),
-				$current_user_id
-			);
-
-			$author_ids = array_unique( array_filter( array_map( 'absint', $author_ids ) ) );
-
-			if ( count( $author_ids ) === 1 ) {
-				$author_clause = 'AND q.author_id = %d';
-				$author_params = array( reset( $author_ids ) );
-			} elseif ( ! empty( $author_ids ) ) {
-				$placeholders  = implode( ',', array_fill( 0, count( $author_ids ), '%d' ) );
-				$author_clause = "AND q.author_id IN ({$placeholders})";
-				$author_params = $author_ids;
-			} else {
-				$author_clause = 'AND 1 = 0';
-				$author_params = array();
-			}
-		}
+		// Only questions the user may use (see ajax_search_questions()). The
+		// clause arrives prepared.
+		$usable_clause = PressPrimer_Quiz_Question_Access_Service::usable_questions_clause( get_current_user_id() );
+		$author_clause = '' !== $usable_clause ? 'AND ' . $usable_clause : '';
+		$author_params = array();
 
 		// Build query for recent questions.
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names safely constructed from $wpdb->prefix
@@ -964,9 +1058,14 @@ class PressPrimer_Quiz_Admin {
 			$count_params[] = $bank_id;
 		}
 
+		// The usable clause arrives prepared, so without a bank there may be
+		// nothing left to prepare.
+		if ( ! empty( $count_params ) ) {
+			$count_sql = $wpdb->prepare( $count_sql, $count_params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query is prepared with placeholders
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Dynamic search with pagination, not suitable for caching
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query is prepared with placeholders
-		$total_items = absint( $wpdb->get_var( $wpdb->prepare( $count_sql, $count_params ) ) );
+		$total_items = absint( $wpdb->get_var( $count_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above, or built only from prepared parts.
 
 		// Add pagination
 		$sql     .= ' LIMIT %d OFFSET %d';
@@ -995,7 +1094,7 @@ class PressPrimer_Quiz_Admin {
 					'advanced'     => __( 'Advanced', 'pressprimer-quiz' ),
 					'expert'       => __( 'Expert', 'pressprimer-quiz' ),
 				];
-				$difficulty_label  = isset( $difficulty_labels[ $row->difficulty_author ] ) ? $difficulty_labels[ $row->difficulty_author ] : $row->difficulty_author;
+				$difficulty_label  = isset( $row->difficulty_author, $difficulty_labels[ $row->difficulty_author ] ) ? $difficulty_labels[ $row->difficulty_author ] : (string) $row->difficulty_author;
 
 				// Get categories for this question
 				$categories     = [];

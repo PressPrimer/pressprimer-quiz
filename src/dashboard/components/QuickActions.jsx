@@ -22,9 +22,10 @@ import {
  *
  * @param {Object} props Component props
  * @param {Object} props.urls URL mappings for actions
- * @param {Function} props.onLaunchTour Callback to launch onboarding tour
+ * @param {Function} props.onLaunchTour Callback to launch onboarding tour (none: no button)
+ * @param {boolean} props.tourResumable The tour was closed partway (the button continues it)
  */
-const QuickActions = ({ urls = {}, onLaunchTour }) => {
+const QuickActions = ({ urls = {}, onLaunchTour, tourResumable = false }) => {
 	const actions = [
 		{
 			key: 'create_quiz',
@@ -74,15 +75,19 @@ const QuickActions = ({ urls = {}, onLaunchTour }) => {
 						{action.label}
 					</Button>
 				))}
-				<Button
-					type="default"
-					icon={<PlayCircleOutlined />}
-					onClick={onLaunchTour}
-					block
-					className="ppq-quick-action-button"
-				>
-					{__('Watch Onboarding Tour', 'pressprimer-quiz')}
-				</Button>
+				{onLaunchTour && (
+					<Button
+						type="default"
+						icon={<PlayCircleOutlined />}
+						onClick={onLaunchTour}
+						block
+						className="ppq-quick-action-button"
+					>
+						{tourResumable
+							? __('Continue the setup tour', 'pressprimer-quiz')
+							: __('Build a quiz with the guide', 'pressprimer-quiz')}
+					</Button>
+				)}
 			</div>
 		</div>
 	);

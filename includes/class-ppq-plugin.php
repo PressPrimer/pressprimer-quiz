@@ -85,6 +85,11 @@ class PressPrimer_Quiz_Plugin {
 			PressPrimer_Quiz_Template_Presets::register();
 		}
 
+		// Keep the question-access service's memoized bank sets current.
+		if ( class_exists( 'PressPrimer_Quiz_Question_Access_Service' ) ) {
+			PressPrimer_Quiz_Question_Access_Service::register();
+		}
+
 		// Initialize components
 		$this->init_admin();
 		$this->init_frontend();
@@ -164,8 +169,9 @@ class PressPrimer_Quiz_Plugin {
 			$review_notice->init();
 		}
 
-		// Initialize Upgrade page (v2.3). Only shown to free-only users —
-		// the class registers nothing when any premium addon is active.
+		// Initialize the Upgrade page (v2.3). Its menu item shows until
+		// Enterprise is active; the page itself always answers by URL, with
+		// owned tiers marked (3.2).
 		if ( class_exists( 'PressPrimer_Quiz_Upgrade_Page' ) ) {
 			$upgrade_page = new PressPrimer_Quiz_Upgrade_Page();
 			$upgrade_page->init();
@@ -200,6 +206,12 @@ class PressPrimer_Quiz_Plugin {
 		// Register WordPress privacy (personal data export/erase) for guests.
 		if ( class_exists( 'PressPrimer_Quiz_Privacy' ) ) {
 			PressPrimer_Quiz_Privacy::init();
+		}
+
+		// The setup tour's hooks that apply everywhere (3.2): its note on its
+		// own quiz's results page, and the review notice's hold.
+		if ( class_exists( 'PressPrimer_Quiz_Onboarding' ) ) {
+			PressPrimer_Quiz_Onboarding::register_global_hooks();
 		}
 	}
 
@@ -263,6 +275,24 @@ class PressPrimer_Quiz_Plugin {
 		if ( class_exists( 'PressPrimer_Quiz_REST_Controller' ) ) {
 			$controller = new PressPrimer_Quiz_REST_Controller();
 			$controller->init();
+		}
+
+		// AI question generation (v3.2).
+		if ( class_exists( 'PressPrimer_Quiz_REST_AI_Controller' ) ) {
+			$ai_controller = new PressPrimer_Quiz_REST_AI_Controller();
+			$ai_controller->init();
+		}
+
+		// The guided tour's page step (v3.2).
+		if ( class_exists( 'PressPrimer_Quiz_REST_Onboarding_Controller' ) ) {
+			$onboarding_controller = new PressPrimer_Quiz_REST_Onboarding_Controller();
+			$onboarding_controller->init();
+		}
+
+		// The email opt-in (v3.2).
+		if ( class_exists( 'PressPrimer_Quiz_REST_Email_Optin_Controller' ) ) {
+			$email_optin_controller = new PressPrimer_Quiz_REST_Email_Optin_Controller();
+			$email_optin_controller->init();
 		}
 	}
 

@@ -189,6 +189,11 @@ class PressPrimer_Quiz_Shortcodes {
 			$GLOBALS['pressprimer_quiz_context'] = $parsed['context'];
 		}
 
+		// The attempt is created by the start request, not this one: the
+		// landing page carries this quiz's context to it, signed (set for
+		// every shortcode, so one quiz's context never reaches the next).
+		$GLOBALS['pressprimer_quiz_context_token'] = PressPrimer_Quiz_AJAX_Handler::sign_context( $parsed['context'], $parsed['quiz_id'] );
+
 		// Store pre_test_id override for the Educator addon's results renderer.
 		// Always set (even to 0) to prevent state bleeding between multiple shortcodes on one page.
 		$GLOBALS['pressprimer_quiz_pre_test_id'] = $parsed['pre_test_id'];
@@ -401,7 +406,7 @@ class PressPrimer_Quiz_Shortcodes {
 	 *
 	 * Displays a list of the current user's quiz attempts.
 	 *
-	 * Usage: [ppq_my_attempts per_page="20"]
+	 * Usage: [pressprimer_quiz_my_attempts per_page="20"]
 	 *
 	 * @since 1.0.0
 	 *

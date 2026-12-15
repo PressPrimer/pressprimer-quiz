@@ -10,6 +10,7 @@
 import { useState, useEffect, useCallback } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
+import { formatSiteDateAs, formatSiteDateTime } from '../../utils/siteDates';
 import { Spin, Select, Empty } from 'antd';
 import {
 	LineChart,
@@ -28,10 +29,7 @@ import {
  * @param {string} dateStr Date string in YYYY-MM-DD format
  * @return {string} Formatted date
  */
-const formatDateLabel = (dateStr) => {
-	const date = new Date(dateStr + 'T00:00:00');
-	return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-};
+const formatDateLabel = (dateStr) => formatSiteDateAs(dateStr, 'M j');
 
 /**
  * Custom tooltip component
@@ -41,13 +39,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 		return null;
 	}
 
-	const date = new Date(label + 'T00:00:00');
-	const formattedDate = date.toLocaleDateString(undefined, {
-		weekday: 'short',
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric',
-	});
+	const formattedDate = formatSiteDateTime(label, { time: false, empty: '' });
 
 	return (
 		<div className="ppq-chart-tooltip">

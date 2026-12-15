@@ -5,45 +5,82 @@
  * @since 1.0.0
  */
 
+import { formatSiteDateTime } from '../../utils/siteDates';
+
+/**
+ * Today's date on the site's clock (YYYY-MM-DD)
+ *
+ * Attempt times are stored in the site's time zone, so the presets count days
+ * on that clock, not the browser's or UTC (which made "Last 7 days" shift by a
+ * day near midnight). The site's zone and its current UTC offset come from the
+ * Reports page data; without them, the browser's own date is used.
+ *
+ * @param {Date} now The moment to read (default: now).
+ * @return {string} YYYY-MM-DD.
+ */
+export const getSiteToday = (now = new Date()) => {
+	const { timezone = '', utcOffset = null } = window.pressprimerQuizReportsData || {};
+
+	if (timezone) {
+		try {
+			const parts = new Intl.DateTimeFormat('en-US', {
+				timeZone: timezone,
+				year: 'numeric',
+				month: '2-digit',
+				day: '2-digit',
+			}).formatToParts(now);
+			const part = (type) => parts.find((p) => p.type === type).value;
+			return `${part('year')}-${part('month')}-${part('day')}`;
+		} catch (e) {
+			// A manual offset such as "+05:00" in an older browser: use the offset.
+		}
+	}
+
+	// wp_localize_script() sends numbers as strings.
+	const offset = null === utcOffset || '' === utcOffset ? NaN : Number(utcOffset);
+	if (Number.isFinite(offset)) {
+		return new Date(now.getTime() + offset * 1000).toISOString().slice(0, 10);
+	}
+
+	const pad = (n) => String(n).padStart(2, '0');
+	return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+
+/**
+ * Shift a YYYY-MM-DD date by whole days
+ *
+ * @param {string} ymd  The date.
+ * @param {number} days Days to add (negative to go back).
+ * @return {string} YYYY-MM-DD.
+ */
+const addDays = (ymd, days) => {
+	const date = new Date(`${ymd}T00:00:00Z`);
+	date.setUTCDate(date.getUTCDate() + days);
+	return date.toISOString().slice(0, 10);
+};
+
 /**
  * Get date range based on preset
  *
+ * Both dates are on the site's clock and inclusive: the server reads "to"
+ * through 23:59:59, so a preset ends today.
+ *
  * @param {string} preset Preset name (7days, 30days, 90days, all)
+ * @param {Date}   now    The moment to count from (default: now).
  * @return {Object} Date range with from and to dates (YYYY-MM-DD format)
  */
-export const getDateRange = (preset) => {
-	// For "all", return null dates (no filtering)
-	if (preset === 'all') {
+export const getDateRange = (preset, now = new Date()) => {
+	const spans = { '7days': 7, '30days': 30, '90days': 90 };
+
+	// "All" and unknown presets: no filtering.
+	if (!spans[preset]) {
 		return { from: null, to: null };
 	}
 
-	// Get today's date at end of day for the "to" date
-	const today = new Date();
-	// Add one day to include all of today's records
-	const tomorrow = new Date(today);
-	tomorrow.setDate(tomorrow.getDate() + 1);
-	const to = tomorrow.toISOString().split('T')[0];
+	const to = getSiteToday(now);
 
-	// Calculate "from" date based on preset
-	const fromDate = new Date(today);
-
-	switch (preset) {
-		case '7days':
-			fromDate.setDate(fromDate.getDate() - 6); // -6 to include today as day 7
-			break;
-		case '30days':
-			fromDate.setDate(fromDate.getDate() - 29); // -29 to include today as day 30
-			break;
-		case '90days':
-			fromDate.setDate(fromDate.getDate() - 89); // -89 to include today as day 90
-			break;
-		default:
-			return { from: null, to: null };
-	}
-
-	const from = fromDate.toISOString().split('T')[0];
-
-	return { from, to };
+	// Today counts as the first day.
+	return { from: addDays(to, 1 - spans[preset]), to };
 };
 
 /**
@@ -87,37 +124,16 @@ export const formatDuration = (seconds) => {
 };
 
 /**
- * Format MySQL datetime to localized date string
+ * Format a stored datetime in the site's date (and time) format
+ *
+ * Stored times are site-local (current_time( 'mysql' )); shown on the site's
+ * clock in the formats from Settings → General, not the browser's locale.
+ *
+ * @since 3.2.0 WordPress's formats instead of the browser's locale.
  *
  * @param {string} dateStr MySQL datetime string
  * @param {boolean} includeTime Whether to include time
  * @return {string} Formatted date
  */
-export const formatDate = (dateStr, includeTime = true) => {
-	if (!dateStr) return '-';
-
-	// Normalize MySQL datetime to ISO format.
-	// WordPress stores dates via current_time('mysql') in the site's local
-	// timezone, so we must NOT append 'Z' (which would mark them as UTC and
-	// cause an offset equal to the site's UTC difference).
-	let normalizedDate = dateStr;
-	if (!dateStr.includes('T')) {
-		normalizedDate = dateStr.replace(' ', 'T');
-	}
-
-	const date = new Date(normalizedDate);
-	if (isNaN(date.getTime())) return '-';
-
-	const options = {
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric',
-	};
-
-	if (includeTime) {
-		options.hour = '2-digit';
-		options.minute = '2-digit';
-	}
-
-	return date.toLocaleDateString(undefined, options);
-};
+export const formatDate = (dateStr, includeTime = true) =>
+	formatSiteDateTime(dateStr, { time: includeTime, empty: '-' });

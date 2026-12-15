@@ -32,7 +32,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Admin operations use separate nonces per sensitive action:
  * - 'pressprimer_quiz_admin_nonce'   : General admin operations
  * - 'pressprimer_quiz_ai_generation' : AI question generation
- * - 'pressprimer_quiz_save_quiz'     : Quiz creation/editing
  * - 'pressprimer_quiz_save_bank'     : Bank creation/editing
  * - etc.
  *
@@ -155,6 +154,20 @@ class PressPrimer_Quiz_AJAX_Handler {
 		// Get guest email if provided
 		$guest_email = isset( $_POST['guest_email'] ) ? sanitize_email( wp_unslash( $_POST['guest_email'] ) ) : '';
 
+		// The quiz's access mode, enforced here and not only by the landing
+		// page hiding its Start button: a login-required quiz refuses guests,
+		// and a guest-required one needs a valid email. Same messages as the
+		// landing page.
+		$access = PressPrimer_Quiz_Attempt::check_guest_access( $quiz, is_user_logged_in(), $guest_email );
+
+		if ( is_wp_error( $access ) ) {
+			wp_send_json_error(
+				[
+					'message' => $access->get_error_message(),
+				]
+			);
+		}
+
 		// Capture source URL from POST (nonce-protected) or referer as fallback
 		// This stores where the quiz was taken for analytics and redirect purposes
 		$source_url = isset( $_POST['source_url'] ) ? esc_url_raw( wp_unslash( $_POST['source_url'] ) ) : '';
@@ -171,9 +184,17 @@ class PressPrimer_Quiz_AJAX_Handler {
 			}
 		}
 
-		// Remove query string to avoid issues with ppq_retake, attempt, etc.
+		// Drop the query string (the retake flag, attempt IDs and so on),
+		// keeping only the arguments the page needs to show the quiz again.
 		if ( ! empty( $source_url ) ) {
-			$source_url = strtok( $source_url, '?' );
+			$source_url = self::trim_source_url( $source_url, $quiz );
+		}
+
+		// The LMS context from the landing page (signed by sign_context()), so
+		// the results page can link back to the lesson or course.
+		$context = isset( $_POST['context'] ) ? self::verify_context( sanitize_text_field( wp_unslash( $_POST['context'] ) ), $quiz_id ) : null;
+		if ( $context ) {
+			$GLOBALS['pressprimer_quiz_context'] = $context;
 		}
 
 		// Create attempt
@@ -238,6 +259,123 @@ class PressPrimer_Quiz_AJAX_Handler {
 
 		// Return success with attempt ID
 		wp_send_json_success( $response_data );
+	}
+
+	/**
+	 * A quiz's LMS context, signed for the start request
+	 *
+	 * An LMS integration renders the quiz with a context (the lesson, topic or
+	 * course it sits in). The attempt is created later, by the start request,
+	 * so the landing page carries the context there: signed, so the browser
+	 * can pass it on but not change it.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param array $context Context from the shortcode.
+	 * @param int   $quiz_id Quiz ID.
+	 * @return string "payload.signature", or '' when there's no context.
+	 */
+	public static function sign_context( $context, $quiz_id ) {
+		if ( empty( $context ) || ! is_array( $context ) ) {
+			return '';
+		}
+
+		$payload = base64_encode( wp_json_encode( $context ) );
+
+		return $payload . '.' . wp_hash( 'pressprimer_quiz_context|' . absint( $quiz_id ) . '|' . $payload );
+	}
+
+	/**
+	 * A signed LMS context, checked
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string $token   From sign_context().
+	 * @param int    $quiz_id Quiz being started.
+	 * @return array|null The context (scalar values only), or null when it's
+	 *                    missing, for another quiz, or changed.
+	 */
+	public static function verify_context( $token, $quiz_id ) {
+		$parts = explode( '.', (string) $token );
+
+		if ( 2 !== count( $parts ) || '' === $parts[0] ) {
+			return null;
+		}
+
+		$expected = wp_hash( 'pressprimer_quiz_context|' . absint( $quiz_id ) . '|' . $parts[0] );
+
+		if ( ! hash_equals( $expected, $parts[1] ) ) {
+			return null;
+		}
+
+		$context = json_decode( (string) base64_decode( $parts[0], true ), true );
+
+		if ( ! is_array( $context ) ) {
+			return null;
+		}
+
+		$clean = [];
+		foreach ( $context as $key => $value ) {
+			if ( is_scalar( $value ) ) {
+				$clean[ sanitize_key( $key ) ] = is_numeric( $value ) ? absint( $value ) : sanitize_text_field( (string) $value );
+			}
+		}
+
+		return $clean ? $clean : null;
+	}
+
+	/**
+	 * The page an attempt was started on, without its query string
+	 *
+	 * Resume, results and retake links are built on it, so it keeps only the
+	 * query arguments named by pressprimer_quiz_source_url_query_args (none by
+	 * default), such as the quiz argument of a player page that shows quizzes
+	 * by query argument.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string                $url  The page's URL (already esc_url_raw()'d).
+	 * @param PressPrimer_Quiz_Quiz $quiz The quiz being started.
+	 * @return string The URL to store.
+	 */
+	private static function trim_source_url( $url, $quiz ) {
+		$base = strtok( $url, '?#' );
+
+		/**
+		 * Filters the query arguments an attempt's source page keeps.
+		 *
+		 * The page a quiz was started on is stored without its query string,
+		 * and My Attempts, My Results and the results email link back to it.
+		 * A page that needs query arguments to show the quiz (a player page
+		 * such as /take/?quiz=12) names them here so those links work.
+		 *
+		 * @since 3.2.0
+		 *
+		 * @param string[]              $keys Query argument names to keep (default none).
+		 * @param PressPrimer_Quiz_Quiz $quiz The quiz being started.
+		 */
+		$keys = apply_filters( 'pressprimer_quiz_source_url_query_args', array(), $quiz );
+
+		if ( ! is_array( $keys ) || empty( $keys ) ) {
+			return $base;
+		}
+
+		$query = wp_parse_url( $url, PHP_URL_QUERY );
+		if ( empty( $query ) ) {
+			return $base;
+		}
+
+		wp_parse_str( $query, $args );
+
+		$kept = array();
+		foreach ( $keys as $key ) {
+			$key = (string) $key;
+			if ( '' !== $key && isset( $args[ $key ] ) && is_scalar( $args[ $key ] ) ) {
+				$kept[ $key ] = rawurlencode( (string) $args[ $key ] );
+			}
+		}
+
+		return empty( $kept ) ? $base : esc_url_raw( add_query_arg( $kept, $base ) );
 	}
 
 	/**

@@ -99,6 +99,36 @@
 }
 
 /*
+ * Keep the question picker clear of the WP admin menu.
+ *
+ * Ant Design centres a modal on the window, and wp-admin's menu (z-index
+ * 9990) sits above it (1000). The picker is 900px wide: between 961px and
+ * about 1220px its left side, checkboxes included, was under the menu and
+ * couldn't be clicked. Narrow it to the space right of the menu (160px, or
+ * 36px folded), the same on both sides so it stays centred; below 783px the
+ * menu is off-screen.
+ *
+ * @since 3.2.0
+ */
+@media screen and (min-width: 783px) {
+
+	.wp-admin .ppq-question-picker-modal .ant-modal {
+		max-width: calc(100vw - 352px);
+	}
+
+	.wp-admin.folded .ppq-question-picker-modal .ant-modal {
+		max-width: calc(100vw - 104px);
+	}
+}
+
+@media screen and (min-width: 783px) and (max-width: 960px) {
+
+	.wp-admin.auto-fold .ppq-question-picker-modal .ant-modal {
+		max-width: calc(100vw - 104px);
+	}
+}
+
+/*
  * Fix Ant Design modal close button in WP admin.
  *
  * WordPress admin CSS applies styles to bare <button> elements that interfere
@@ -766,6 +796,23 @@ a.ant-btn-default:visited {
 	text-align: center;
 }
 
+/* Questions List Table - Status column and Draft tag (Ant Design gold Tag) */
+.wp-list-table.questions .column-status {
+	width: 80px;
+}
+
+.ppq-question-status-tag {
+	display: inline-block;
+	padding: 0 7px;
+	font-size: 12px;
+	line-height: 20px;
+	color: #d48806;
+	background: #fffbe6;
+	border: 1px solid #ffe58f;
+	border-radius: 4px;
+	white-space: nowrap;
+}
+
 /* Bank Detail - Add Questions Tabs */
 .ppq-bank-add-tabs {
 	background: #fff;
@@ -1183,4 +1230,59 @@ a.ant-btn-default:visited {
 	.ppq-celebration-notice .button-link {
 		padding: 8px 0;
 	}
+}
+
+/* =============================================================
+   Upsell touchpoints (3.2, feature 012): UpsellPrompt.jsx. The
+   suite's touchpoint treatment (Certificate, Assignment): a quiet
+   info tint, 13px text, contextual and never blocking. Here, not
+   in a style.css import: touchpoints are wp-admin only, and a
+   style.css shared by several entries builds into one entry only.
+   ============================================================= */
+
+.ppq-upsell-prompt {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 10px 12px;
+	background: #e6f7ff;
+	border: 1px solid #91d5ff;
+	border-radius: 6px;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.ppq-upsell-prompt--compact {
+	padding: 5px 10px;
+	border-radius: 4px;
+	font-size: 12px;
+}
+
+.ppq-upsell-prompt__icon {
+	color: #8c8c8c;
+	font-size: 13px;
+	flex-shrink: 0;
+	margin-top: 0.25em;
+}
+
+.ppq-upsell-prompt__body {
+	flex: 1;
+	min-width: 0;
+}
+
+.ppq-upsell-prompt .ppq-upsell-prompt__copy {
+	color: #50575e;
+	font-size: inherit;
+}
+
+.ppq-upsell-prompt__link {
+	font-weight: 500;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.ppq-upsell-prompt__link:focus {
+	box-shadow: 0 0 0 2px #2271b1;
+	border-radius: 2px;
+	outline: none;
 }

@@ -76,3 +76,66 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 		return is_array( $value ) ? array_map( 'wp_unslash', $value ) : stripslashes( (string) $value );
 	}
 }
+
+if ( ! function_exists( 'apply_filters' ) ) {
+	/**
+	 * Stub: Run a filter. A test sets one callback per filter in
+	 * $GLOBALS['pressprimer_quiz_test_filters'][ $hook_name ]; without one
+	 * the value passes through unchanged.
+	 *
+	 * @param string $hook_name Filter name.
+	 * @param mixed  $value     Value to filter.
+	 * @param mixed  ...$args   Extra arguments.
+	 * @return mixed The filtered value.
+	 */
+	function apply_filters( $hook_name, $value, ...$args ) {
+		if ( isset( $GLOBALS['pressprimer_quiz_test_filters'][ $hook_name ] ) ) {
+			return call_user_func( $GLOBALS['pressprimer_quiz_test_filters'][ $hook_name ], $value, ...$args );
+		}
+
+		return $value;
+	}
+}
+
+if ( ! function_exists( '__' ) ) {
+	/**
+	 * Stub: Translate a string (returns it unchanged).
+	 *
+	 * @param string $text   Text.
+	 * @param string $domain Text domain.
+	 * @return string
+	 */
+	function __( $text, $domain = 'default' ) {
+		return $text;
+	}
+}
+
+if ( ! function_exists( 'current_user_can' ) ) {
+	/**
+	 * Stub: Capability check, driven by $GLOBALS['pressprimer_quiz_test_caps'].
+	 *
+	 * @param string $capability Capability.
+	 * @return bool
+	 */
+	function current_user_can( $capability ) {
+		return in_array( $capability, isset( $GLOBALS['pressprimer_quiz_test_caps'] ) ? (array) $GLOBALS['pressprimer_quiz_test_caps'] : array(), true );
+	}
+}
+
+if ( ! function_exists( 'add_query_arg' ) ) {
+	/**
+	 * Stub: Add query arguments to a URL (the array form only).
+	 *
+	 * @param array  $args Arguments.
+	 * @param string $url  URL.
+	 * @return string
+	 */
+	function add_query_arg( $args, $url ) {
+		$query = array();
+		foreach ( $args as $key => $value ) {
+			$query[] = $key . '=' . $value;
+		}
+
+		return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . implode( '&', $query );
+	}
+}

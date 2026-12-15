@@ -26,6 +26,9 @@ import {
 	Typography,
 	Space,
 	Alert,
+	Switch,
+	InputNumber,
+	Table,
 	message,
 } from 'antd';
 import {
@@ -82,6 +85,16 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
 	const [ validating, setValidating ] = useState( false );
 	const [ validationResult, setValidationResult ] = useState( null );
 
+	/**
+	 * Tell the page (the setup tour) what happened to the key.
+	 *
+	 * @param {string} name   Event name.
+	 * @param {Object} detail Event detail.
+	 */
+	const announce = ( name, detail ) => {
+		document.dispatchEvent( new window.CustomEvent( name, { detail: { provider: providerId, ...detail } } ) );
+	};
+
 	const handleSave = async () => {
 		const trimmed = ( newKey || '' ).trim();
 		if ( ! trimmed ) {
@@ -101,8 +114,10 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
 			setValidationResult( null );
 			onStatusChange( { configured: true, masked_key: res.masked_key || '' } );
 			onConfigured();
+			announce( 'ppq-ai-key-saved', { configured: true, saved: true } );
 		} catch ( error ) {
 			message.error( error.message || __( 'Failed to save API key.', 'pressprimer-quiz' ) );
+			announce( 'ppq-ai-key-refused', { code: error.code || '' } );
 		} finally {
 			setSaving( false );
 		}
@@ -210,6 +225,7 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
 			>
 				<Space.Compact style={ { width: '100%', maxWidth: 500 } }>
 					<Input
+						className="ppq-api-key-input"
 						type={ showKey ? 'text' : 'password' }
 						value={ newKey }
 						onChange={ ( e ) => setNewKey( e.target.value ) }
@@ -221,7 +237,7 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
 						onClick={ () => setShowKey( ! showKey ) }
 						aria-label={ showKey ? __( 'Hide API key', 'pressprimer-quiz' ) : __( 'Show API key', 'pressprimer-quiz' ) }
 					/>
-					<Button type="primary" onClick={ handleSave } loading={ saving }>
+					<Button type="primary" className="ppq-api-key-save" onClick={ handleSave } loading={ saving }>
 						{ __( 'Save Key', 'pressprimer-quiz' ) }
 					</Button>
 				</Space.Compact>
@@ -370,15 +386,121 @@ const UsageStats = ( { usageData } ) => {
 };
 
 /**
- * AI provider settings section (controlled).
+ * The per-teacher monthly limit (saved with the page's Save Settings) and
+ * each user's use this month.
  *
- * @param {Object}   props           Component props.
- * @param {Object}   props.ai        AI state: { activeProvider, providers }.
- * @param {Function} props.onChange  Called with the next AI state.
- * @param {Object}   props.usageData Site-wide usage/rate-limit data.
+ * @param {Object}   props               Component props.
+ * @param {Object}   props.settings      Shared settings state.
+ * @param {Function} props.updateSetting Setter for one shared setting.
  * @return {JSX.Element} The section.
  */
-const AiProviderSettings = ( { ai = {}, onChange, usageData = {} } ) => {
+const UserLimitSettings = ( { settings = {}, updateSetting } ) => {
+	const enabled = !! settings.ai_user_limit_enabled;
+	const limit = settings.ai_user_limit ?? 200;
+	const [ report, setReport ] = useState( null );
+	const [ failed, setFailed ] = useState( false );
+
+	useEffect( () => {
+		let active = true;
+		apiFetch( { path: '/ppq/v1/ai/usage' } )
+			.then( ( result ) => {
+				if ( active ) {
+					setReport( result );
+				}
+			} )
+			.catch( () => {
+				if ( active ) {
+					setFailed( true );
+				}
+			} );
+		return () => {
+			active = false;
+		};
+	}, [] );
+
+	const columns = [
+		{
+			title: __( 'User', 'pressprimer-quiz' ),
+			dataIndex: 'name',
+			key: 'name',
+		},
+		{
+			title: __( 'Used this month', 'pressprimer-quiz' ),
+			dataIndex: 'units',
+			key: 'units',
+			width: 180,
+			render: ( units, row ) => (
+				null === row.limit
+					? units
+					: sprintf(
+						/* translators: 1: items used, 2: monthly limit. */
+						__( '%1$d of %2$d', 'pressprimer-quiz' ),
+						units,
+						row.limit
+					)
+			),
+		},
+	];
+
+	return (
+		<div style={ { marginTop: 24, marginBottom: 24 } }>
+			<Text strong style={ { display: 'block', marginBottom: 8 } }>
+				{ __( 'Monthly Limit per Teacher', 'pressprimer-quiz' ) }
+			</Text>
+			<Space align="center" wrap style={ { marginBottom: 8 } }>
+				<Switch
+					checked={ enabled }
+					onChange={ ( checked ) => updateSetting( 'ai_user_limit_enabled', checked ) }
+					aria-label={ __( 'Limit each teacher\'s AI use', 'pressprimer-quiz' ) }
+				/>
+				<Text>{ __( 'Limit each teacher\'s AI use', 'pressprimer-quiz' ) }</Text>
+				{ enabled && (
+					<InputNumber
+						min={ 1 }
+						max={ 10000 }
+						value={ limit }
+						onChange={ ( value ) => updateSetting( 'ai_user_limit', value || 1 ) }
+						addonAfter={ __( 'items per month', 'pressprimer-quiz' ) }
+						style={ { width: 240 } }
+					/>
+				) }
+			</Space>
+			<Paragraph type="secondary" style={ { marginBottom: 16 } }>
+				{ __( 'Limits how many AI items each teacher can use per month on this site\'s AI key: one per question generated, and one per question given AI feedback or wrong answers. Administrators aren\'t limited.', 'pressprimer-quiz' ) }
+			</Paragraph>
+
+			{ failed && (
+				<Alert type="error" showIcon message={ __( 'This month\'s usage couldn\'t be loaded.', 'pressprimer-quiz' ) } />
+			) }
+			{ ! failed && (
+				<Table
+					size="small"
+					rowKey="user_id"
+					loading={ null === report }
+					columns={ columns }
+					dataSource={ report ? report.users : [] }
+					pagination={ { pageSize: 10, hideOnSinglePage: true } }
+					locale={ { emptyText: __( 'No one has used AI generation this month.', 'pressprimer-quiz' ) } }
+					style={ { maxWidth: 520 } }
+				/>
+			) }
+		</div>
+	);
+};
+
+/**
+ * AI provider settings section (controlled).
+ *
+ * @param {Object}   props               Component props.
+ * @param {Object}   props.ai            AI state: { activeProvider, providers }.
+ * @param {Function} props.onChange      Called with the next AI state.
+ * @param {Object}   props.usageData     Site-wide usage/rate-limit data.
+ * @param {Object}   props.settings      Shared settings state (the limit settings).
+ * @param {Function} props.updateSetting Setter for one shared setting.
+ * @param {boolean}  props.whiteLabel    White-label branding is on.
+ * @return {JSX.Element} The section.
+ */
+const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {}, updateSetting = () => {}, whiteLabel = false } ) => {
 	const providers = ai.providers || {};
 	const ids = Object.keys( providers );
 	const active = ai.activeProvider || ids[ 0 ] || 'openai';
@@ -418,6 +540,12 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {} } ) => {
 				data: { provider: next },
 			} );
 			message.success( __( 'Provider updated.', 'pressprimer-quiz' ) );
+			// The setup tour moves on when the chosen provider already has a key.
+			document.dispatchEvent(
+				new window.CustomEvent( 'ppq-ai-provider-changed', {
+					detail: { provider: next, configured: !! ( providers[ next ] && providers[ next ].status && providers[ next ].status.configured ) },
+				} )
+			);
 		} catch ( error ) {
 			message.error( error.message || __( 'Failed to update provider.', 'pressprimer-quiz' ) );
 			onChange( { ...ai, activeProvider: previous } );
@@ -440,7 +568,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {} } ) => {
 	};
 
 	return (
-		<div className="ppq-settings-section">
+		<div className="ppq-settings-section ppq-ai-provider-settings">
 			<Title level={ 4 } className="ppq-settings-section-title">
 				{ __( 'AI Provider', 'pressprimer-quiz' ) }
 			</Title>
@@ -451,6 +579,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {} } ) => {
 			<Form layout="vertical">
 				<Form.Item label={ __( 'AI Provider', 'pressprimer-quiz' ) } style={ { marginBottom: 24 } }>
 					<Radio.Group
+						className="ppq-ai-provider-switch"
 						value={ active }
 						onChange={ handleProviderChange }
 						disabled={ savingProvider }
@@ -470,7 +599,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {} } ) => {
 
 				{ /* Only the active provider's key card is shown. */ }
 				<ApiKeyCard
-					key={ active }
+					key={ `key-${ active }` }
 					providerId={ active }
 					label={ activeLabel }
 					ui={ activeUi }
@@ -481,7 +610,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {} } ) => {
 
 				{ activeStatus.configured && (
 					<ModelSelector
-						key={ active }
+						key={ `models-${ active }` }
 						providerId={ active }
 						label={ activeLabel }
 						models={ activeData.models || [] }
@@ -493,12 +622,17 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {} } ) => {
 
 				{ activeStatus.configured && <UsageStats usageData={ usageData } /> }
 
+				<UserLimitSettings settings={ settings } updateSetting={ updateSetting } />
+
 				<Alert
 					type="info"
 					showIcon
 					icon={ <LockOutlined /> }
 					message={ __( 'Your data, your account', 'pressprimer-quiz' ) }
-					description={ __( 'API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features. PressPrimer never receives your key or content.', 'pressprimer-quiz' ) }
+					description={ whiteLabel
+						// Under white-label the PressPrimer sentence is left out (A21 item 5).
+						? __( 'API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features.', 'pressprimer-quiz' )
+						: __( 'API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features. PressPrimer never receives your key or content.', 'pressprimer-quiz' ) }
 					style={ { marginTop: 16 } }
 				/>
 			</Form>

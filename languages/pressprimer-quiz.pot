@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PressPrimer Quiz 3.2.0-dev\n"
+"Project-Id-Version: PressPrimer Quiz 3.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pressprimer-quiz\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T15:16:08+00:00\n"
+"POT-Creation-Date: 2026-12-15T16:06:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pressprimer-quiz\n"
@@ -19,13 +19,14 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:108
 #: includes/admin/class-ppq-admin.php:383
 #: includes/admin/class-ppq-onboarding.php:983
-#: includes/blocks/class-ppq-blocks.php:63
-#: includes/integrations/class-ppq-learndash.php:142
-#: includes/integrations/class-ppq-learndash.php:610
+#: includes/blocks/class-ppq-blocks.php:64
+#: includes/blocks/class-ppq-blocks.php:258
+#: includes/integrations/class-ppq-learndash.php:145
+#: includes/integrations/class-ppq-learndash.php:613
 #: includes/integrations/class-ppq-learnpress.php:142
-#: includes/integrations/class-ppq-lifterlms.php:113
-#: includes/integrations/class-ppq-tutorlms.php:149
-#: includes/integrations/class-ppq-tutorlms.php:528
+#: includes/integrations/class-ppq-lifterlms.php:116
+#: includes/integrations/class-ppq-tutorlms.php:150
+#: includes/integrations/class-ppq-tutorlms.php:529
 #: includes/utilities/class-ppq-privacy.php:74
 #: includes/utilities/class-ppq-privacy.php:224
 #: assets/js/learndash-editor.js:237
@@ -105,17 +106,17 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:227
 #: includes/admin/class-ppq-admin-banks.php:643
-#: includes/admin/class-ppq-admin-banks.php:1228
-#: includes/admin/class-ppq-admin-banks.php:1304
-#: includes/admin/class-ppq-admin-banks.php:1367
-#: includes/admin/class-ppq-admin-banks.php:1428
+#: includes/admin/class-ppq-admin-banks.php:1238
+#: includes/admin/class-ppq-admin-banks.php:1314
+#: includes/admin/class-ppq-admin-banks.php:1377
+#: includes/admin/class-ppq-admin-banks.php:1438
 #: includes/admin/class-ppq-admin.php:1167
 #: includes/api/class-ppq-rest-ai-controller.php:565
 #: includes/api/class-ppq-rest-controller.php:920
 #: includes/api/class-ppq-rest-controller.php:942
-#: includes/api/class-ppq-rest-controller.php:2613
-#: includes/api/class-ppq-rest-controller.php:2695
-#: includes/api/class-ppq-rest-controller.php:2747
+#: includes/api/class-ppq-rest-controller.php:2630
+#: includes/api/class-ppq-rest-controller.php:2712
+#: includes/api/class-ppq-rest-controller.php:2764
 #: includes/models/class-ppq-quiz-rule.php:167
 msgid "Bank not found."
 msgstr ""
@@ -132,12 +133,12 @@ msgid "Error"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:236
-#: includes/admin/class-ppq-admin-banks.php:1232
-#: includes/admin/class-ppq-admin-banks.php:1372
-#: includes/admin/class-ppq-admin-banks.php:1433
+#: includes/admin/class-ppq-admin-banks.php:1242
+#: includes/admin/class-ppq-admin-banks.php:1382
+#: includes/admin/class-ppq-admin-banks.php:1443
 #: includes/admin/class-ppq-admin.php:1172
 #: includes/api/class-ppq-rest-controller.php:946
-#: includes/api/class-ppq-rest-controller.php:2701
+#: includes/api/class-ppq-rest-controller.php:2718
 msgid "You do not have permission to edit this bank."
 msgstr ""
 
@@ -146,29 +147,29 @@ msgid "items"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:321
-#: includes/admin/class-ppq-admin-banks.php:1167
+#: includes/admin/class-ppq-admin-banks.php:1177
 #: src/reports/components/QuizPerformanceReport.jsx:266
 #: src/reports/components/RecentAttemptsReport.jsx:401
 msgid "of"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:322
-#: includes/admin/class-ppq-admin-banks.php:1152
+#: includes/admin/class-ppq-admin-banks.php:1162
 msgid "First page"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:323
-#: includes/admin/class-ppq-admin-banks.php:1156
+#: includes/admin/class-ppq-admin-banks.php:1166
 msgid "Previous page"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:324
-#: includes/admin/class-ppq-admin-banks.php:1174
+#: includes/admin/class-ppq-admin-banks.php:1184
 msgid "Next page"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:325
-#: includes/admin/class-ppq-admin-banks.php:1178
+#: includes/admin/class-ppq-admin-banks.php:1188
 msgid "Last page"
 msgstr ""
 
@@ -177,10 +178,10 @@ msgid "Select"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:327
-#: includes/admin/class-ppq-admin-banks.php:1048
+#: includes/admin/class-ppq-admin-banks.php:1058
 #: includes/admin/class-ppq-admin-questions.php:710
-#: src/bank-editor/components/BankQuestionsPanel.jsx:169
-#: src/editors/QuestionPickerModal.jsx:245
+#: src/bank-editor/components/BankQuestionsPanel.jsx:192
+#: src/editors/QuestionPickerModal.jsx:246
 #: src/quiz-editor/components/QuestionsPanel.jsx:256
 #: src/reports/components/AttemptDetailModal.jsx:159
 #: src/reports/components/AttemptDetailModal.jsx:179
@@ -189,30 +190,30 @@ msgid "Question"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:328
-#: includes/admin/class-ppq-admin-banks.php:1049
+#: includes/admin/class-ppq-admin-banks.php:1059
 #: includes/admin/class-ppq-admin-questions.php:712
 #: includes/frontend/class-ppq-quiz-renderer.php:416
-#: src/bank-editor/components/BankQuestionsPanel.jsx:180
-#: src/editors/QuestionPickerModal.jsx:258
-#: src/editors/QuestionPickerModal.jsx:349
+#: src/bank-editor/components/BankQuestionsPanel.jsx:203
+#: src/editors/QuestionPickerModal.jsx:259
+#: src/editors/QuestionPickerModal.jsx:342
 #: src/quiz-editor/components/QuestionsPanel.jsx:262
 msgid "Type"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:329
-#: includes/admin/class-ppq-admin-banks.php:1050
+#: includes/admin/class-ppq-admin-banks.php:1060
 #: includes/admin/class-ppq-admin-questions.php:713
-#: src/bank-editor/components/BankQuestionsPanel.jsx:187
-#: src/editors/QuestionPickerModal.jsx:366
+#: src/bank-editor/components/BankQuestionsPanel.jsx:210
+#: src/editors/QuestionPickerModal.jsx:359
 #: src/question-editor/components/MetadataPanel.jsx:88
 msgid "Difficulty"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:330
-#: includes/admin/class-ppq-admin-banks.php:1051
+#: includes/admin/class-ppq-admin-banks.php:1061
 #: includes/admin/class-ppq-admin-categories.php:104
 #: includes/admin/class-ppq-admin-categories.php:238
-#: src/editors/QuestionPickerModal.jsx:384
+#: src/editors/QuestionPickerModal.jsx:377
 msgid "Category"
 msgstr ""
 
@@ -241,14 +242,14 @@ msgid "Removing..."
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:337
-#: includes/admin/class-ppq-admin-banks.php:1114
+#: includes/admin/class-ppq-admin-banks.php:1124
 #: includes/admin/class-ppq-admin.php:311
 msgid "Remove from Bank"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:338
-#: includes/admin/class-ppq-admin-banks.php:1043
-#: src/bank-editor/components/BankQuestionsPanel.jsx:309
+#: includes/admin/class-ppq-admin-banks.php:1053
+#: src/bank-editor/components/BankQuestionsPanel.jsx:332
 msgid "No questions in this bank yet."
 msgstr ""
 
@@ -261,7 +262,7 @@ msgid "Error removing question. Please try again."
 msgstr ""
 
 #: includes/admin/class-ppq-admin-banks.php:630
-#: includes/admin/class-ppq-admin-banks.php:1295
+#: includes/admin/class-ppq-admin-banks.php:1305
 msgid "Invalid bank ID."
 msgstr ""
 
@@ -297,50 +298,50 @@ msgstr ""
 msgid "Total Questions"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:790
-#: src/bank-editor/components/BankQuestionsPanel.jsx:343
+#: includes/admin/class-ppq-admin-banks.php:797
+#: src/bank-editor/components/BankQuestionsPanel.jsx:366
 msgid "Generate with AI"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:794
-#: includes/admin/class-ppq-admin-banks.php:810
+#: includes/admin/class-ppq-admin-banks.php:802
+#: includes/admin/class-ppq-admin-banks.php:820
 msgid "Add Existing Questions"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:820
+#: includes/admin/class-ppq-admin-banks.php:830
 msgid "Most Recent Questions You Created"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:823
+#: includes/admin/class-ppq-admin-banks.php:833
 msgid "Quick access to your recently created questions. Select the ones you want to add to this bank."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:829
+#: includes/admin/class-ppq-admin-banks.php:839
 msgid "Loading recent questions..."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:839
-#: includes/admin/class-ppq-admin-banks.php:950
+#: includes/admin/class-ppq-admin-banks.php:849
+#: includes/admin/class-ppq-admin-banks.php:960
 msgid "Add Selected Questions"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:847
+#: includes/admin/class-ppq-admin-banks.php:857
 msgid "Search for Questions"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:851
+#: includes/admin/class-ppq-admin-banks.php:861
 msgid "Type:"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:853
-#: includes/admin/class-ppq-admin-banks.php:970
+#: includes/admin/class-ppq-admin-banks.php:863
+#: includes/admin/class-ppq-admin-banks.php:980
 #: includes/admin/class-ppq-admin-questions.php:1039
 msgid "All Types"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:854
-#: includes/admin/class-ppq-admin-banks.php:972
-#: includes/admin/class-ppq-admin-banks.php:1065
+#: includes/admin/class-ppq-admin-banks.php:864
+#: includes/admin/class-ppq-admin-banks.php:982
+#: includes/admin/class-ppq-admin-banks.php:1075
 #: includes/admin/class-ppq-admin-questions.php:1041
 #: includes/admin/class-ppq-admin-questions.php:1302
 #: includes/admin/class-ppq-admin-quizzes.php:491
@@ -348,14 +349,14 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:941
 #: includes/admin/class-ppq-admin.php:1084
 #: src/ai-generation/utils.js:31
-#: src/editors/QuestionPickerModal.jsx:358
+#: src/editors/QuestionPickerModal.jsx:351
 #: src/question-editor/components/QuestionTypeSelector.jsx:22
 msgid "Multiple Choice"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:855
-#: includes/admin/class-ppq-admin-banks.php:975
-#: includes/admin/class-ppq-admin-banks.php:1066
+#: includes/admin/class-ppq-admin-banks.php:865
+#: includes/admin/class-ppq-admin-banks.php:985
+#: includes/admin/class-ppq-admin-banks.php:1076
 #: includes/admin/class-ppq-admin-questions.php:1044
 #: includes/admin/class-ppq-admin-questions.php:1303
 #: includes/admin/class-ppq-admin-quizzes.php:492
@@ -363,14 +364,14 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:942
 #: includes/admin/class-ppq-admin.php:1085
 #: src/ai-generation/utils.js:32
-#: src/editors/QuestionPickerModal.jsx:359
+#: src/editors/QuestionPickerModal.jsx:352
 #: src/question-editor/components/QuestionTypeSelector.jsx:28
 msgid "Multiple Answer"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:856
-#: includes/admin/class-ppq-admin-banks.php:978
-#: includes/admin/class-ppq-admin-banks.php:1067
+#: includes/admin/class-ppq-admin-banks.php:866
+#: includes/admin/class-ppq-admin-banks.php:988
+#: includes/admin/class-ppq-admin-banks.php:1077
 #: includes/admin/class-ppq-admin-questions.php:1047
 #: includes/admin/class-ppq-admin-questions.php:1304
 #: includes/admin/class-ppq-admin-quizzes.php:493
@@ -378,153 +379,153 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:943
 #: includes/admin/class-ppq-admin.php:1086
 #: src/ai-generation/utils.js:33
-#: src/editors/QuestionPickerModal.jsx:360
+#: src/editors/QuestionPickerModal.jsx:353
 #: src/question-editor/components/QuestionTypeSelector.jsx:34
 msgid "True/False"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:861
+#: includes/admin/class-ppq-admin-banks.php:871
 msgid "Difficulty:"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:863
-#: includes/admin/class-ppq-admin-banks.php:983
+#: includes/admin/class-ppq-admin-banks.php:873
+#: includes/admin/class-ppq-admin-banks.php:993
 #: includes/admin/class-ppq-admin-questions.php:1064
 msgid "All Difficulties"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:864
-#: includes/admin/class-ppq-admin-banks.php:985
-#: includes/admin/class-ppq-admin-banks.php:1073
+#: includes/admin/class-ppq-admin-banks.php:874
+#: includes/admin/class-ppq-admin-banks.php:995
+#: includes/admin/class-ppq-admin-banks.php:1083
 #: includes/admin/class-ppq-admin-questions.php:1066
 #: includes/admin/class-ppq-admin-questions.php:1324
 #: includes/admin/class-ppq-admin.php:949
 #: includes/admin/class-ppq-admin.php:1092
-#: src/bank-editor/components/BankQuestionsPanel.jsx:158
-#: src/editors/QuestionPickerModal.jsx:375
+#: src/bank-editor/components/BankQuestionsPanel.jsx:181
+#: src/editors/QuestionPickerModal.jsx:368
 #: src/question-editor/components/MetadataPanel.jsx:24
 #: src/quiz-editor/components/RulesPanel.jsx:91
 #: src/quiz-editor/components/RulesSummary.jsx:91
 msgid "Beginner"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:865
-#: includes/admin/class-ppq-admin-banks.php:988
-#: includes/admin/class-ppq-admin-banks.php:1074
+#: includes/admin/class-ppq-admin-banks.php:875
+#: includes/admin/class-ppq-admin-banks.php:998
+#: includes/admin/class-ppq-admin-banks.php:1084
 #: includes/admin/class-ppq-admin-questions.php:1069
 #: includes/admin/class-ppq-admin-questions.php:1325
 #: includes/admin/class-ppq-admin.php:950
 #: includes/admin/class-ppq-admin.php:1093
-#: src/bank-editor/components/BankQuestionsPanel.jsx:159
-#: src/editors/QuestionPickerModal.jsx:376
+#: src/bank-editor/components/BankQuestionsPanel.jsx:182
+#: src/editors/QuestionPickerModal.jsx:369
 #: src/question-editor/components/MetadataPanel.jsx:29
 #: src/quiz-editor/components/RulesPanel.jsx:92
 #: src/quiz-editor/components/RulesSummary.jsx:92
 msgid "Intermediate"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:866
-#: includes/admin/class-ppq-admin-banks.php:991
-#: includes/admin/class-ppq-admin-banks.php:1075
+#: includes/admin/class-ppq-admin-banks.php:876
+#: includes/admin/class-ppq-admin-banks.php:1001
+#: includes/admin/class-ppq-admin-banks.php:1085
 #: includes/admin/class-ppq-admin-questions.php:1072
 #: includes/admin/class-ppq-admin-questions.php:1326
-#: includes/admin/class-ppq-admin-settings.php:1827
+#: includes/admin/class-ppq-admin-settings.php:1828
 #: includes/admin/class-ppq-admin.php:951
 #: includes/admin/class-ppq-admin.php:1094
-#: src/bank-editor/components/BankQuestionsPanel.jsx:160
-#: src/editors/QuestionPickerModal.jsx:377
+#: src/bank-editor/components/BankQuestionsPanel.jsx:183
+#: src/editors/QuestionPickerModal.jsx:370
 #: src/question-editor/components/MetadataPanel.jsx:34
 #: src/quiz-editor/components/RulesPanel.jsx:93
 #: src/quiz-editor/components/RulesSummary.jsx:93
-#: src/settings-panel/components/SettingsPage.jsx:120
+#: src/settings-panel/components/SettingsPage.jsx:122
 msgid "Advanced"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:867
-#: includes/admin/class-ppq-admin-banks.php:994
-#: includes/admin/class-ppq-admin-banks.php:1076
+#: includes/admin/class-ppq-admin-banks.php:877
+#: includes/admin/class-ppq-admin-banks.php:1004
+#: includes/admin/class-ppq-admin-banks.php:1086
 #: includes/admin/class-ppq-admin-questions.php:1075
 #: includes/admin/class-ppq-admin-questions.php:1327
 #: includes/admin/class-ppq-admin.php:952
 #: includes/admin/class-ppq-admin.php:1095
 #: src/ai-generation/utils.js:45
-#: src/bank-editor/components/BankQuestionsPanel.jsx:161
-#: src/editors/QuestionPickerModal.jsx:378
+#: src/bank-editor/components/BankQuestionsPanel.jsx:184
+#: src/editors/QuestionPickerModal.jsx:371
 #: src/question-editor/components/MetadataPanel.jsx:39
 #: src/quiz-editor/components/RulesPanel.jsx:94
 #: src/quiz-editor/components/RulesSummary.jsx:94
 msgid "Expert"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:872
+#: includes/admin/class-ppq-admin-banks.php:882
 msgid "Category:"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:874
-#: includes/admin/class-ppq-admin-banks.php:1007
+#: includes/admin/class-ppq-admin-banks.php:884
+#: includes/admin/class-ppq-admin-banks.php:1017
 #: includes/admin/class-ppq-admin-questions.php:1097
 msgid "All Categories"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:894
+#: includes/admin/class-ppq-admin-banks.php:904
 msgid "Tag:"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:896
+#: includes/admin/class-ppq-admin-banks.php:906
 msgid "All Tags"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:917
+#: includes/admin/class-ppq-admin-banks.php:927
 msgid "Search:"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:922
+#: includes/admin/class-ppq-admin-banks.php:932
 msgid "Search question text..."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:929
+#: includes/admin/class-ppq-admin-banks.php:939
 #: includes/admin/class-ppq-admin-questions.php:286
 msgid "Search Questions"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:932
+#: includes/admin/class-ppq-admin-banks.php:942
 msgid "Reset Filters"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:940
+#: includes/admin/class-ppq-admin-banks.php:950
 msgid "Search Results"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:961
+#: includes/admin/class-ppq-admin-banks.php:971
 msgid "Questions in Bank"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1017
+#: includes/admin/class-ppq-admin-banks.php:1027
 #: includes/admin/class-ppq-admin-questions.php:1000
-#: includes/admin/class-ppq-admin-quizzes.php:1379
-#: includes/frontend/class-ppq-shortcodes.php:597
+#: includes/admin/class-ppq-admin-quizzes.php:1384
+#: includes/frontend/class-ppq-shortcodes.php:602
 msgid "Filter"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1019
+#: includes/admin/class-ppq-admin-banks.php:1029
 msgid "Clear Filters"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1043
+#: includes/admin/class-ppq-admin-banks.php:1053
 msgid "No questions match your filters."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1053
-#: includes/frontend/class-ppq-shortcodes.php:639
-#: includes/frontend/class-ppq-shortcodes.php:745
-#: src/bank-editor/components/BankQuestionsPanel.jsx:203
+#: includes/admin/class-ppq-admin-banks.php:1063
+#: includes/frontend/class-ppq-shortcodes.php:644
+#: includes/frontend/class-ppq-shortcodes.php:750
+#: src/bank-editor/components/BankQuestionsPanel.jsx:226
 #: src/quiz-editor/components/QuestionsPanel.jsx:278
 #: src/settings-panel/components/TemplatesTab.jsx:175
 #: src/settings-panel/components/TemplatesTab.jsx:202
 msgid "Actions"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1088
+#: includes/admin/class-ppq-admin-banks.php:1098
 #: includes/admin/class-ppq-admin-categories.php:160
 #: includes/admin/class-ppq-admin-categories.php:301
 #: includes/admin/class-ppq-admin.php:977
@@ -532,9 +533,9 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1097
+#: includes/admin/class-ppq-admin-banks.php:1107
 #: includes/admin/class-ppq-admin-questions.php:1236
-#: includes/admin/class-ppq-admin-quizzes.php:1131
+#: includes/admin/class-ppq-admin-quizzes.php:1136
 #: includes/admin/class-ppq-banks-list-table.php:380
 #: includes/admin/class-ppq-categories-list-table.php:285
 #: src/ai-generation/components/GeneratedQuestions.jsx:109
@@ -543,101 +544,101 @@ msgid "Edit"
 msgstr ""
 
 #. translators: %s: Number of items
-#: includes/admin/class-ppq-admin-banks.php:1130
+#: includes/admin/class-ppq-admin-banks.php:1140
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-ppq-admin-banks.php:1203
-#: includes/admin/class-ppq-admin-banks.php:1284
-#: includes/admin/class-ppq-admin-banks.php:1345
-#: includes/admin/class-ppq-admin-banks.php:1407
+#: includes/admin/class-ppq-admin-banks.php:1213
+#: includes/admin/class-ppq-admin-banks.php:1294
+#: includes/admin/class-ppq-admin-banks.php:1355
+#: includes/admin/class-ppq-admin-banks.php:1417
 #: includes/admin/class-ppq-admin-categories.php:442
 #: includes/admin/class-ppq-admin-categories.php:515
-#: includes/admin/class-ppq-admin-settings.php:2233
-#: includes/admin/class-ppq-admin-settings.php:2289
-#: includes/admin/class-ppq-admin-settings.php:2324
-#: includes/admin/class-ppq-admin-settings.php:2354
-#: includes/admin/class-ppq-admin-settings.php:2389
-#: includes/admin/class-ppq-admin-settings.php:2442
-#: includes/admin/class-ppq-admin-settings.php:2490
+#: includes/admin/class-ppq-admin-settings.php:2237
+#: includes/admin/class-ppq-admin-settings.php:2293
+#: includes/admin/class-ppq-admin-settings.php:2328
+#: includes/admin/class-ppq-admin-settings.php:2358
+#: includes/admin/class-ppq-admin-settings.php:2393
+#: includes/admin/class-ppq-admin-settings.php:2446
+#: includes/admin/class-ppq-admin-settings.php:2494
 #: includes/admin/class-ppq-admin.php:829
 #: includes/admin/class-ppq-admin.php:1004
 #: includes/admin/class-ppq-admin.php:1146
 #: includes/admin/class-ppq-banks-list-table.php:257
 #: includes/admin/class-ppq-categories-list-table.php:190
-#: includes/frontend/class-ppq-ajax-handler.php:323
-#: includes/frontend/class-ppq-ajax-handler.php:453
-#: includes/frontend/class-ppq-ajax-handler.php:526
-#: includes/frontend/class-ppq-ajax-handler.php:816
-#: includes/integrations/class-ppq-learndash.php:1334
-#: includes/integrations/class-ppq-learnpress.php:415
-#: includes/integrations/class-ppq-tutorlms.php:651
+#: includes/frontend/class-ppq-ajax-handler.php:393
+#: includes/frontend/class-ppq-ajax-handler.php:523
+#: includes/frontend/class-ppq-ajax-handler.php:596
+#: includes/frontend/class-ppq-ajax-handler.php:886
+#: includes/integrations/class-ppq-learndash.php:1465
+#: includes/integrations/class-ppq-learnpress.php:324
+#: includes/integrations/class-ppq-tutorlms.php:652
 msgid "Security check failed."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1208
-#: includes/admin/class-ppq-admin-banks.php:1289
-#: includes/admin/class-ppq-admin-banks.php:1350
-#: includes/admin/class-ppq-admin-banks.php:1412
+#: includes/admin/class-ppq-admin-banks.php:1218
+#: includes/admin/class-ppq-admin-banks.php:1299
+#: includes/admin/class-ppq-admin-banks.php:1360
+#: includes/admin/class-ppq-admin-banks.php:1422
 #: includes/admin/class-ppq-admin-categories.php:447
 #: includes/admin/class-ppq-admin-categories.php:520
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1217
-#: includes/api/class-ppq-rest-controller.php:2640
+#: includes/admin/class-ppq-admin-banks.php:1227
+#: includes/api/class-ppq-rest-controller.php:2657
 #: includes/models/class-ppq-bank.php:234
 msgid "Bank name is required."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1279
+#: includes/admin/class-ppq-admin-banks.php:1289
 #: includes/admin/class-ppq-admin-categories.php:510
 #: includes/admin/class-ppq-admin-questions.php:471
 #: includes/admin/class-ppq-admin-questions.php:631
-#: includes/admin/class-ppq-admin-quizzes.php:619
-#: includes/admin/class-ppq-admin-quizzes.php:736
+#: includes/admin/class-ppq-admin-quizzes.php:624
+#: includes/admin/class-ppq-admin-quizzes.php:741
 msgid "Invalid request."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1309
-#: includes/api/class-ppq-rest-controller.php:2753
+#: includes/admin/class-ppq-admin-banks.php:1319
+#: includes/api/class-ppq-rest-controller.php:2770
 msgid "You do not have permission to delete this bank."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1358
+#: includes/admin/class-ppq-admin-banks.php:1368
 msgid "Invalid bank or question IDs."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1378
-#: includes/api/class-ppq-rest-controller.php:2803
+#: includes/admin/class-ppq-admin-banks.php:1388
+#: includes/api/class-ppq-rest-controller.php:2820
 msgid "You can't add one or more of these questions to this bank."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1419
+#: includes/admin/class-ppq-admin-banks.php:1429
 #: includes/admin/class-ppq-admin.php:1158
 msgid "Invalid bank or question ID."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1479
+#: includes/admin/class-ppq-admin-banks.php:1489
 msgid "Bank saved successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1482
+#: includes/admin/class-ppq-admin-banks.php:1492
 msgid "Bank created successfully! You can now add questions to it."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1485
+#: includes/admin/class-ppq-admin-banks.php:1495
 msgid "Bank deleted successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1488
+#: includes/admin/class-ppq-admin-banks.php:1498
 msgid "Questions added to bank successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-banks.php:1491
+#: includes/admin/class-ppq-admin-banks.php:1501
 msgid "Question removed from bank successfully."
 msgstr ""
 
@@ -651,7 +652,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-questions.php:714
 #: includes/admin/class-ppq-admin.php:164
 #: includes/admin/class-ppq-admin.php:165
-#: src/question-editor/components/TaxonomySelector.jsx:29
+#: src/question-editor/components/TaxonomySelector.jsx:33
 #: src/quiz-editor/components/RulesPanel.jsx:374
 msgid "Categories"
 msgstr ""
@@ -660,7 +661,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-categories.php:239
 #: includes/admin/class-ppq-admin.php:174
 #: includes/admin/class-ppq-admin.php:175
-#: src/question-editor/components/TaxonomySelector.jsx:30
+#: src/question-editor/components/TaxonomySelector.jsx:34
 #: src/quiz-editor/components/RulesPanel.jsx:401
 #: src/settings-panel/components/IntegrationsTab.jsx:506
 msgid "Tags"
@@ -724,7 +725,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-categories.php:337
 #: includes/admin/class-ppq-admin-questions.php:275
 #: includes/admin/class-ppq-admin-quizzes.php:464
-#: includes/admin/class-ppq-admin-quizzes.php:898
+#: includes/admin/class-ppq-admin-quizzes.php:903
 #: includes/admin/class-ppq-admin.php:144
 #: includes/admin/class-ppq-admin.php:145
 #: includes/admin/class-ppq-banks-list-table.php:56
@@ -732,8 +733,8 @@ msgstr ""
 #: includes/admin/class-ppq-categories-list-table.php:69
 #: includes/frontend/class-ppq-quiz-renderer.php:426
 #: src/bank-editor/components/BankEditor.jsx:428
-#: src/bank-editor/components/BankQuestionsPanel.jsx:336
-#: src/bank-editor/components/BankQuestionsPanel.jsx:349
+#: src/bank-editor/components/BankQuestionsPanel.jsx:359
+#: src/bank-editor/components/BankQuestionsPanel.jsx:372
 #: src/onboarding/tourSteps.js:471
 #: src/quiz-editor/components/QuizEditor.jsx:683
 #: src/reports/components/AttemptDetailModal.jsx:426
@@ -757,10 +758,10 @@ msgstr ""
 #: src/ai-generation/components/GeneratedQuestions.jsx:64
 #: src/bank-editor/components/BankEditor.jsx:241
 #: src/bank-editor/components/BankEditor.jsx:408
-#: src/bank-editor/components/BankQuestionsPanel.jsx:225
-#: src/editors/QuestionPickerModal.jsx:330
-#: src/question-editor/components/QuestionEditor.jsx:449
-#: src/question-editor/components/QuestionEditor.jsx:548
+#: src/bank-editor/components/BankQuestionsPanel.jsx:248
+#: src/editors/QuestionPickerModal.jsx:323
+#: src/question-editor/components/QuestionEditor.jsx:463
+#: src/question-editor/components/QuestionEditor.jsx:562
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:252
 #: src/quiz-editor/components/QuizEditor.jsx:784
 #: src/quiz-editor/components/QuizEditor.jsx:848
@@ -849,7 +850,7 @@ msgstr[1] ""
 #: includes/api/class-ppq-rest-controller.php:1606
 #: includes/api/class-ppq-rest-controller.php:1782
 #: includes/api/class-ppq-rest-controller.php:2177
-#: includes/frontend/class-ppq-ajax-handler.php:880
+#: includes/frontend/class-ppq-ajax-handler.php:950
 #: includes/models/class-ppq-bank.php:348
 #: includes/models/class-ppq-question.php:750
 #: includes/models/class-ppq-quiz-item.php:128
@@ -882,21 +883,20 @@ msgid "You do not have permission to duplicate this question."
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:709
-#: includes/admin/class-ppq-admin-quizzes.php:896
+#: includes/admin/class-ppq-admin-quizzes.php:901
 msgid "ID"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:711
-#: includes/admin/class-ppq-admin-quizzes.php:900
-#: includes/frontend/class-ppq-shortcodes.php:720
-#: src/bank-editor/components/BankQuestionsPanel.jsx:194
-#: src/dashboard/components/RecentActivity.jsx:132
-#: src/editors/QuestionPickerModal.jsx:265
+#: includes/admin/class-ppq-admin-quizzes.php:905
+#: includes/frontend/class-ppq-shortcodes.php:725
+#: src/bank-editor/components/BankQuestionsPanel.jsx:217
+#: src/dashboard/components/RecentActivity.jsx:128
+#: src/editors/QuestionPickerModal.jsx:266
 #: src/question-editor/components/MetadataPanel.jsx:69
 #: src/quiz-editor/components/SettingsPanel.jsx:299
-#: src/reports/components/RecentAttemptsReport.jsx:241
 #: src/settings-panel/components/IntegrationsTab.jsx:308
-#: src/settings-panel/components/SettingsPage.jsx:113
+#: src/settings-panel/components/SettingsPage.jsx:115
 #: src/settings-panel/components/StatusTab.jsx:711
 #: src/settings-panel/components/StatusTab.jsx:780
 #: src/settings-panel/components/StatusTab.jsx:857
@@ -908,26 +908,25 @@ msgid "Banks"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:716
-#: includes/admin/class-ppq-admin-quizzes.php:901
+#: includes/admin/class-ppq-admin-quizzes.php:906
 #: includes/admin/class-ppq-banks-list-table.php:57
 #: src/settings-panel/components/TemplatesTab.jsx:190
 msgid "Author"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:717
-#: includes/admin/class-ppq-admin-quizzes.php:902
+#: includes/admin/class-ppq-admin-quizzes.php:907
 #: includes/admin/class-ppq-banks-list-table.php:58
-#: includes/frontend/class-ppq-shortcodes.php:583
-#: includes/frontend/class-ppq-shortcodes.php:636
-#: includes/frontend/class-ppq-shortcodes.php:734
-#: src/editors/QuestionPickerModal.jsx:287
-#: src/reports/components/RecentAttemptsReport.jsx:274
+#: includes/frontend/class-ppq-shortcodes.php:588
+#: includes/frontend/class-ppq-shortcodes.php:641
+#: includes/frontend/class-ppq-shortcodes.php:739
+#: src/editors/QuestionPickerModal.jsx:288
 msgid "Date"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:801
-#: includes/admin/class-ppq-admin-quizzes.php:951
-#: src/question-editor/components/QuestionEditor.jsx:593
+#: includes/admin/class-ppq-admin-quizzes.php:956
+#: src/question-editor/components/QuestionEditor.jsx:607
 msgid "Publish"
 msgstr ""
 
@@ -937,8 +936,8 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:803
 #: includes/admin/class-ppq-admin-questions.php:1263
-#: includes/admin/class-ppq-admin-quizzes.php:953
-#: includes/admin/class-ppq-admin-quizzes.php:1169
+#: includes/admin/class-ppq-admin-quizzes.php:958
+#: includes/admin/class-ppq-admin-quizzes.php:1174
 #: includes/admin/class-ppq-admin.php:314
 #: includes/admin/class-ppq-banks-list-table.php:112
 #: includes/admin/class-ppq-banks-list-table.php:381
@@ -950,20 +949,20 @@ msgid "Delete"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:1015
-#: includes/admin/class-ppq-admin-quizzes.php:1402
+#: includes/admin/class-ppq-admin-quizzes.php:1407
 msgid "Filter by status"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:1017
-#: includes/admin/class-ppq-admin-quizzes.php:1395
-#: includes/frontend/class-ppq-shortcodes.php:563
+#: includes/admin/class-ppq-admin-quizzes.php:1400
+#: includes/frontend/class-ppq-shortcodes.php:568
 msgid "All Statuses"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:1019
-#: includes/admin/class-ppq-admin-quizzes.php:1282
-#: includes/admin/class-ppq-admin-quizzes.php:1397
-#: src/editors/QuestionPickerModal.jsx:425
+#: includes/admin/class-ppq-admin-quizzes.php:1287
+#: includes/admin/class-ppq-admin-quizzes.php:1402
+#: src/editors/QuestionPickerModal.jsx:418
 #: src/question-editor/components/MetadataPanel.jsx:76
 #: src/quiz-editor/components/SettingsPanel.jsx:311
 msgid "Published"
@@ -971,11 +970,11 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:1022
 #: includes/admin/class-ppq-admin-questions.php:1286
-#: includes/admin/class-ppq-admin-quizzes.php:1281
-#: includes/admin/class-ppq-admin-quizzes.php:1396
-#: src/bank-editor/components/BankQuestionsPanel.jsx:199
-#: src/editors/QuestionPickerModal.jsx:276
-#: src/editors/QuestionPickerModal.jsx:426
+#: includes/admin/class-ppq-admin-quizzes.php:1286
+#: includes/admin/class-ppq-admin-quizzes.php:1401
+#: src/bank-editor/components/BankQuestionsPanel.jsx:222
+#: src/editors/QuestionPickerModal.jsx:277
+#: src/editors/QuestionPickerModal.jsx:419
 #: src/question-editor/components/MetadataPanel.jsx:77
 #: src/quiz-editor/components/SettingsPanel.jsx:310
 msgid "Draft"
@@ -987,7 +986,7 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:1156
 #: includes/admin/class-ppq-admin-questions.php:1163
-#: includes/admin/class-ppq-admin-quizzes.php:1465
+#: includes/admin/class-ppq-admin-quizzes.php:1470
 msgid "All Authors"
 msgstr ""
 
@@ -996,7 +995,7 @@ msgid "(No content)"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-questions.php:1250
-#: includes/admin/class-ppq-admin-quizzes.php:1150
+#: includes/admin/class-ppq-admin-quizzes.php:1155
 msgid "Duplicate"
 msgstr ""
 
@@ -1059,20 +1058,20 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin-quizzes.php:326
 #: includes/admin/class-ppq-admin-quizzes.php:360
-#: includes/admin/class-ppq-admin-quizzes.php:633
-#: includes/admin/class-ppq-admin-quizzes.php:750
+#: includes/admin/class-ppq-admin-quizzes.php:638
+#: includes/admin/class-ppq-admin-quizzes.php:755
 #: includes/api/class-ppq-rest-controller.php:851
 #: includes/api/class-ppq-rest-controller.php:876
-#: includes/api/class-ppq-rest-controller.php:3315
-#: includes/api/class-ppq-rest-controller.php:3529
+#: includes/api/class-ppq-rest-controller.php:3332
+#: includes/api/class-ppq-rest-controller.php:3546
 #: includes/api/class-ppq-rest-onboarding-controller.php:103
 #: includes/frontend/class-ppq-ajax-handler.php:118
 #: includes/frontend/class-ppq-quiz-renderer.php:791
 #: includes/frontend/class-ppq-results-renderer.php:122
 #: includes/frontend/class-ppq-results-renderer.php:1018
-#: includes/frontend/class-ppq-shortcodes.php:207
-#: includes/integrations/class-ppq-lifterlms.php:1162
-#: includes/integrations/class-ppq-tutorlms.php:1561
+#: includes/frontend/class-ppq-shortcodes.php:212
+#: includes/integrations/class-ppq-lifterlms.php:1159
+#: includes/integrations/class-ppq-tutorlms.php:1562
 #: includes/models/class-ppq-attempt.php:328
 #: includes/models/class-ppq-attempt.php:595
 #: includes/models/class-ppq-quiz-item.php:120
@@ -1086,7 +1085,7 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin-quizzes.php:354
 #: includes/frontend/class-ppq-ajax-handler.php:107
-#: includes/frontend/class-ppq-ajax-handler.php:1084
+#: includes/frontend/class-ppq-ajax-handler.php:1154
 msgid "Invalid quiz ID."
 msgstr ""
 
@@ -1109,7 +1108,7 @@ msgid "This is a preview - no data will be saved."
 msgstr ""
 
 #: includes/admin/class-ppq-admin-quizzes.php:458
-#: includes/admin/class-ppq-admin-quizzes.php:555
+#: includes/admin/class-ppq-admin-quizzes.php:560
 msgid "Exit Preview"
 msgstr ""
 
@@ -1121,123 +1120,127 @@ msgstr ""
 msgid "Question %1$d of %2$d"
 msgstr ""
 
-#. translators: %s: point value
+#: includes/admin/class-ppq-admin-quizzes.php:508
+#: includes/frontend/class-ppq-quiz-renderer.php:1135
+msgid "1 point"
+msgstr ""
+
 #. translators: %s: points value
-#: includes/admin/class-ppq-admin-quizzes.php:509
+#: includes/admin/class-ppq-admin-quizzes.php:513
 #: includes/frontend/class-ppq-quiz-renderer.php:1140
 #, php-format
 msgid "%s points"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:526
+#: includes/admin/class-ppq-admin-quizzes.php:531
 msgid "(Correct)"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:536
+#: includes/admin/class-ppq-admin-quizzes.php:541
 msgid "Correct Feedback:"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:542
+#: includes/admin/class-ppq-admin-quizzes.php:547
 msgid "Incorrect Feedback:"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:558
+#: includes/admin/class-ppq-admin-quizzes.php:563
 #: src/quiz-editor/components/QuizEditor.jsx:776
 msgid "Edit Quiz"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:626
-#: includes/admin/class-ppq-admin-quizzes.php:694
+#: includes/admin/class-ppq-admin-quizzes.php:631
+#: includes/admin/class-ppq-admin-quizzes.php:699
 msgid "You do not have permission to delete quizzes."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:638
+#: includes/admin/class-ppq-admin-quizzes.php:643
 msgid "You do not have permission to delete this quiz."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:743
+#: includes/admin/class-ppq-admin-quizzes.php:748
 msgid "You do not have permission to duplicate quizzes."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:755
+#: includes/admin/class-ppq-admin-quizzes.php:760
 msgid "You do not have permission to duplicate this quiz."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:790
+#: includes/admin/class-ppq-admin-quizzes.php:795
 msgid "You do not have permission to publish quizzes."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:831
+#: includes/admin/class-ppq-admin-quizzes.php:836
 msgid "You do not have permission to change quiz status."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:897
+#: includes/admin/class-ppq-admin-quizzes.php:902
 msgid "Title"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:899
+#: includes/admin/class-ppq-admin-quizzes.php:904
 msgid "Mode"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:952
+#: includes/admin/class-ppq-admin-quizzes.php:957
 msgid "Move to Draft"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1185
+#: includes/admin/class-ppq-admin-quizzes.php:1190
 #: src/question-editor/components/MathInsertModal.jsx:184
-#: src/settings-panel/components/DataToolsTab.jsx:418
-#: src/settings-panel/components/DataToolsTab.jsx:426
+#: src/settings-panel/components/DataToolsTab.jsx:421
+#: src/settings-panel/components/DataToolsTab.jsx:429
 msgid "Preview"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1206
+#: includes/admin/class-ppq-admin-quizzes.php:1211
 msgid "Reset Attempts"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1211
+#: includes/admin/class-ppq-admin-quizzes.php:1216
 msgid "(no title)"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1234
-#: includes/admin/class-ppq-admin-quizzes.php:1249
+#: includes/admin/class-ppq-admin-quizzes.php:1239
+#: includes/admin/class-ppq-admin-quizzes.php:1254
 msgid "question"
 msgid_plural "questions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1264
-#: includes/admin/class-ppq-admin-quizzes.php:1424
+#: includes/admin/class-ppq-admin-quizzes.php:1269
+#: includes/admin/class-ppq-admin-quizzes.php:1429
 msgid "Tutorial"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1265
-#: includes/admin/class-ppq-admin-quizzes.php:1425
+#: includes/admin/class-ppq-admin-quizzes.php:1270
+#: includes/admin/class-ppq-admin-quizzes.php:1430
 msgid "Test"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1283
-#: includes/admin/class-ppq-admin-quizzes.php:1398
-#: src/editors/QuestionPickerModal.jsx:277
+#: includes/admin/class-ppq-admin-quizzes.php:1288
+#: includes/admin/class-ppq-admin-quizzes.php:1403
+#: src/editors/QuestionPickerModal.jsx:278
 #: src/quiz-editor/components/SettingsPanel.jsx:312
 msgid "Archived"
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: includes/admin/class-ppq-admin-quizzes.php:1346
+#: includes/admin/class-ppq-admin-quizzes.php:1351
 #: includes/utilities/class-ppq-helpers.php:407
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1423
+#: includes/admin/class-ppq-admin-quizzes.php:1428
 msgid "All Modes"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1429
+#: includes/admin/class-ppq-admin-quizzes.php:1434
 msgid "Filter by mode"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-quizzes.php:1463
+#: includes/admin/class-ppq-admin-quizzes.php:1468
 msgid "Filter by author"
 msgstr ""
 
@@ -1520,7 +1523,7 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:635
 #: includes/frontend/class-ppq-quiz-renderer.php:1397
-#: src/settings-panel/components/SettingsPage.jsx:330
+#: src/settings-panel/components/SettingsPage.jsx:332
 msgid "Saving..."
 msgstr ""
 
@@ -1599,8 +1602,8 @@ msgid "Your API key is encrypted using AES-256-CBC before storage and is only ac
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:1037
-#: includes/admin/class-ppq-admin-settings.php:2249
-#: includes/admin/class-ppq-admin-settings.php:2458
+#: includes/admin/class-ppq-admin-settings.php:2253
+#: includes/admin/class-ppq-admin-settings.php:2462
 msgid "Invalid API key format. Keys should start with \"sk-\"."
 msgstr ""
 
@@ -1622,8 +1625,8 @@ msgid "Are you sure you want to remove your API key? You will not be able to use
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:1043
-#: includes/admin/class-ppq-admin-settings.php:2273
-#: includes/api/class-ppq-rest-controller.php:4866
+#: includes/admin/class-ppq-admin-settings.php:2277
+#: includes/api/class-ppq-rest-controller.php:4901
 msgid "Model preference saved."
 msgstr ""
 
@@ -1702,131 +1705,131 @@ msgstr ""
 msgid "OpenAI API key saved successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1780
-#: includes/api/class-ppq-rest-controller.php:4291
+#: includes/admin/class-ppq-admin-settings.php:1781
+#: includes/api/class-ppq-rest-controller.php:4309
 #: includes/frontend/class-ppq-quiz-renderer.php:668
 msgid "Add me to the newsletter. I understand that I can unsubscribe at any time."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1807
-#: src/settings-panel/components/SettingsPage.jsx:71
+#: includes/admin/class-ppq-admin-settings.php:1808
+#: src/settings-panel/components/SettingsPage.jsx:73
 msgid "General"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1811
-#: src/settings-panel/components/SettingsPage.jsx:78
+#: includes/admin/class-ppq-admin-settings.php:1812
+#: src/settings-panel/components/SettingsPage.jsx:80
 msgid "Appearance"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1815
+#: includes/admin/class-ppq-admin-settings.php:1816
 #: includes/services/class-ppq-statistics-service.php:1070
 #: src/reports/components/AttemptDetailModal.jsx:319
-#: src/settings-panel/components/SettingsPage.jsx:85
+#: src/settings-panel/components/SettingsPage.jsx:87
 msgid "Email"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1819
+#: includes/admin/class-ppq-admin-settings.php:1820
 msgid "AI"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1823
+#: includes/admin/class-ppq-admin-settings.php:1824
 #: includes/admin/class-ppq-premium-catalog.php:165
-#: src/settings-panel/components/SettingsPage.jsx:99
+#: src/settings-panel/components/SettingsPage.jsx:101
 msgid "Integrations"
 msgstr ""
 
 #. translators: %d: page ID.
-#: includes/admin/class-ppq-admin-settings.php:2020
+#: includes/admin/class-ppq-admin-settings.php:2024
 #, php-format
 msgid "(no title) #%d"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2138
-#: includes/admin/class-ppq-admin-settings.php:2153
-#: includes/admin/class-ppq-admin-settings.php:2162
-#: includes/admin/class-ppq-admin-settings.php:2173
-#: includes/admin/class-ppq-admin-settings.php:2184
+#: includes/admin/class-ppq-admin-settings.php:2142
+#: includes/admin/class-ppq-admin-settings.php:2157
+#: includes/admin/class-ppq-admin-settings.php:2166
+#: includes/admin/class-ppq-admin-settings.php:2177
+#: includes/admin/class-ppq-admin-settings.php:2188
 msgid "Theme Font"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2238
-#: includes/admin/class-ppq-admin-settings.php:2294
-#: includes/admin/class-ppq-admin-settings.php:2329
-#: includes/admin/class-ppq-admin-settings.php:2359
+#: includes/admin/class-ppq-admin-settings.php:2242
+#: includes/admin/class-ppq-admin-settings.php:2298
+#: includes/admin/class-ppq-admin-settings.php:2333
+#: includes/admin/class-ppq-admin-settings.php:2363
 #: includes/admin/class-ppq-review-notice.php:287
 #: includes/database/class-ppq-migrator.php:1463
-#: includes/integrations/class-ppq-learndash.php:1339
-#: includes/integrations/class-ppq-learnpress.php:420
-#: includes/integrations/class-ppq-lifterlms.php:1147
-#: includes/integrations/class-ppq-lifterlms.php:1200
-#: includes/integrations/class-ppq-tutorlms.php:656
-#: includes/integrations/class-ppq-tutorlms.php:1547
+#: includes/integrations/class-ppq-learndash.php:1470
+#: includes/integrations/class-ppq-learnpress.php:329
+#: includes/integrations/class-ppq-lifterlms.php:1144
+#: includes/integrations/class-ppq-lifterlms.php:1197
+#: includes/integrations/class-ppq-tutorlms.php:657
+#: includes/integrations/class-ppq-tutorlms.php:1548
 msgid "Permission denied."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2266
-#: includes/api/class-ppq-rest-controller.php:4714
+#: includes/admin/class-ppq-admin-settings.php:2270
+#: includes/api/class-ppq-rest-controller.php:4749
 msgid "API key saved and validated successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2276
+#: includes/admin/class-ppq-admin-settings.php:2280
 msgid "No data provided."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2301
-#: includes/admin/class-ppq-admin-settings.php:2366
-#: includes/api/class-ppq-rest-controller.php:4763
-#: includes/api/class-ppq-rest-controller.php:4805
+#: includes/admin/class-ppq-admin-settings.php:2305
+#: includes/admin/class-ppq-admin-settings.php:2370
+#: includes/api/class-ppq-rest-controller.php:4798
+#: includes/api/class-ppq-rest-controller.php:4840
 msgid "No API key configured."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2311
+#: includes/admin/class-ppq-admin-settings.php:2315
 #: src/settings-panel/components/AiProviderSettings.jsx:154
 msgid "API key is valid and working correctly."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2341
-#: includes/api/class-ppq-rest-controller.php:4740
+#: includes/admin/class-ppq-admin-settings.php:2345
+#: includes/api/class-ppq-rest-controller.php:4775
 msgid "API key removed successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2394
-#: includes/admin/class-ppq-admin-settings.php:2447
-#: includes/admin/class-ppq-admin-settings.php:2495
+#: includes/admin/class-ppq-admin-settings.php:2398
+#: includes/admin/class-ppq-admin-settings.php:2451
+#: includes/admin/class-ppq-admin-settings.php:2499
 msgid "Permission denied. Administrator access required."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2399
+#: includes/admin/class-ppq-admin-settings.php:2403
 msgid "Migrator class not available."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2407
+#: includes/admin/class-ppq-admin-settings.php:2411
 msgid "Some tables could not be repaired. Please check your database permissions."
 msgstr ""
 
 #. translators: %d: number of tables repaired
-#: includes/admin/class-ppq-admin-settings.php:2418
+#: includes/admin/class-ppq-admin-settings.php:2422
 #, php-format
 msgid "%d table was successfully created."
 msgid_plural "%d tables were successfully created."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-ppq-admin-settings.php:2451
+#: includes/admin/class-ppq-admin-settings.php:2455
 msgid "No API key provided."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2477
+#: includes/admin/class-ppq-admin-settings.php:2481
 msgid "Site-wide API key saved and validated successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2500
+#: includes/admin/class-ppq-admin-settings.php:2504
 msgid "Site-wide API key removed successfully."
 msgstr ""
 
 #: includes/admin/class-ppq-admin.php:124
 #: includes/admin/class-ppq-admin.php:125
-#: includes/api/class-ppq-rest-controller.php:5293
+#: includes/api/class-ppq-rest-controller.php:5328
 #: src/settings-panel/components/GeneralTab.jsx:99
 #: src/settings-panel/components/GeneralTab.jsx:340
 msgid "Dashboard"
@@ -1834,7 +1837,7 @@ msgstr ""
 
 #: includes/admin/class-ppq-admin.php:184
 #: includes/admin/class-ppq-admin.php:185
-#: includes/frontend/class-ppq-shell.php:473
+#: includes/frontend/class-ppq-shell.php:524
 #: src/onboarding/tourSteps.js:912
 #: src/reports/components/Reports.jsx:186
 msgid "Reports"
@@ -1844,7 +1847,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:195
 #: src/onboarding/tourSteps.js:388
 #: src/quiz-editor/components/QuizEditor.jsx:663
-#: src/settings-panel/components/SettingsPage.jsx:297
+#: src/settings-panel/components/SettingsPage.jsx:299
 msgid "Settings"
 msgstr ""
 
@@ -1858,7 +1861,7 @@ msgid "Delete Item"
 msgstr ""
 
 #: includes/admin/class-ppq-admin.php:310
-#: src/bank-editor/components/BankQuestionsPanel.jsx:221
+#: src/bank-editor/components/BankQuestionsPanel.jsx:244
 msgid "Remove this question from the bank?"
 msgstr ""
 
@@ -1869,7 +1872,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin.php:315
 #: assets/js/learndash-editor.js:124
 #: assets/js/tutorlms-editor.js:122
-#: src/bank-editor/components/BankQuestionsPanel.jsx:224
+#: src/bank-editor/components/BankQuestionsPanel.jsx:247
 #: src/question-editor/components/AnswerRow.jsx:115
 #: src/quiz-editor/components/FeedbackPanel.jsx:273
 #: src/quiz-editor/components/RulesPanel.jsx:338
@@ -1934,8 +1937,8 @@ msgstr ""
 #: includes/api/class-ppq-rest-controller.php:901
 #: includes/api/class-ppq-rest-controller.php:1611
 #: includes/api/class-ppq-rest-controller.php:1787
-#: includes/api/class-ppq-rest-controller.php:3320
-#: includes/api/class-ppq-rest-controller.php:3534
+#: includes/api/class-ppq-rest-controller.php:3337
+#: includes/api/class-ppq-rest-controller.php:3551
 msgid "You do not have permission."
 msgstr ""
 
@@ -2371,7 +2374,7 @@ msgstr ""
 
 #: includes/admin/class-ppq-premium-catalog.php:337
 #: includes/admin/class-ppq-premium-catalog.php:430
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:482
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:484
 #: src/quiz-editor/templates/templateFields.js:141
 msgid "Spaced Repetition"
 msgstr ""
@@ -2739,7 +2742,7 @@ msgid "Where the editor runs: dashboard or admin."
 msgstr ""
 
 #: includes/api/class-ppq-rest-controller.php:924
-#: includes/api/class-ppq-rest-controller.php:2618
+#: includes/api/class-ppq-rest-controller.php:2635
 msgid "You do not have permission to access this bank."
 msgstr ""
 
@@ -2797,162 +2800,162 @@ msgstr ""
 msgid "Unsupported file type. Allowed: JPG, PNG, GIF, WebP."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:2661
+#: includes/api/class-ppq-rest-controller.php:2678
 msgid "Failed to create bank."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:2799
-#: includes/api/class-ppq-rest-controller.php:3860
+#: includes/api/class-ppq-rest-controller.php:2816
+#: includes/api/class-ppq-rest-controller.php:3877
 msgid "No questions provided."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:2836
+#: includes/api/class-ppq-rest-controller.php:2853
 msgid "This question isn't in this bank."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:3106
+#: includes/api/class-ppq-rest-controller.php:3123
 msgid "max_answers_per_question must be an integer between 2 and 8, or null."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:3115
+#: includes/api/class-ppq-rest-controller.php:3132
 msgid "max_answers_per_question must be between 2 and 8."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:3180
+#: includes/api/class-ppq-rest-controller.php:3197
 msgid "(untitled)"
 msgstr ""
 
 #. translators: 1: question stem preview, 2: number of correct answers, 3: configured cap
-#: includes/api/class-ppq-rest-controller.php:3184
+#: includes/api/class-ppq-rest-controller.php:3201
 #, php-format
 msgid "Question \"%1$s\" has %2$d correct answers, more than your cap of %3$d. All correct answers will be shown for that question."
 msgstr ""
 
 #. translators: %d: configured cap
-#: includes/api/class-ppq-rest-controller.php:3195
+#: includes/api/class-ppq-rest-controller.php:3212
 #, php-format
 msgid "No questions in this quiz have more than %d answers. This setting will not affect anything until you add a question with more options."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:3228
+#: includes/api/class-ppq-rest-controller.php:3245
 msgid "display_settings must be an object."
 msgstr ""
 
 #. translators: %s: invalid display option key
-#: includes/api/class-ppq-rest-controller.php:3260
+#: includes/api/class-ppq-rest-controller.php:3277
 #, php-format
 msgid "Unknown display option key: %s"
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:3297
+#: includes/api/class-ppq-rest-controller.php:3314
 msgid "Invalid scoring mode. Allowed values: right_minus_wrong, proportional, partial_no_wrong, all_or_nothing."
 msgstr ""
 
 #. translators: %d: pool size
-#: includes/api/class-ppq-rest-controller.php:3472
-#: includes/api/class-ppq-rest-controller.php:3671
+#: includes/api/class-ppq-rest-controller.php:3489
+#: includes/api/class-ppq-rest-controller.php:3688
 #, php-format
 msgid "Maximum questions cannot exceed pool size (%d)."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:3741
+#: includes/api/class-ppq-rest-controller.php:3758
 msgid "Failed to delete quiz."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:3868
+#: includes/api/class-ppq-rest-controller.php:3885
 msgid "You can't add one or more of these questions to this quiz."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:3944
-#: includes/api/class-ppq-rest-controller.php:3982
-#: includes/api/class-ppq-rest-controller.php:4019
+#: includes/api/class-ppq-rest-controller.php:3961
+#: includes/api/class-ppq-rest-controller.php:3999
+#: includes/api/class-ppq-rest-controller.php:4036
 msgid "Quiz item not found."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:4011
+#: includes/api/class-ppq-rest-controller.php:4028
 msgid "No items provided."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:4151
-#: includes/api/class-ppq-rest-controller.php:4206
-#: includes/api/class-ppq-rest-controller.php:4244
+#: includes/api/class-ppq-rest-controller.php:4168
+#: includes/api/class-ppq-rest-controller.php:4223
+#: includes/api/class-ppq-rest-controller.php:4261
 msgid "Quiz rule not found."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:4233
+#: includes/api/class-ppq-rest-controller.php:4250
 msgid "No rules provided."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:4666
+#: includes/api/class-ppq-rest-controller.php:4701
 msgid "Settings saved successfully."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:4689
+#: includes/api/class-ppq-rest-controller.php:4724
 msgid "Please provide an API key."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:4694
-#: includes/api/class-ppq-rest-controller.php:4885
+#: includes/api/class-ppq-rest-controller.php:4729
+#: includes/api/class-ppq-rest-controller.php:4920
 msgid "Unknown AI provider."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:4778
+#: includes/api/class-ppq-rest-controller.php:4813
 msgid "API key is valid."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5114
-#: includes/frontend/class-ppq-ajax-handler.php:345
-#: includes/frontend/class-ppq-ajax-handler.php:475
-#: includes/frontend/class-ppq-ajax-handler.php:548
-#: includes/frontend/class-ppq-ajax-handler.php:754
-#: includes/frontend/class-ppq-ajax-handler.php:839
-#: includes/frontend/class-ppq-shortcodes.php:263
+#: includes/api/class-ppq-rest-controller.php:5149
+#: includes/frontend/class-ppq-ajax-handler.php:415
+#: includes/frontend/class-ppq-ajax-handler.php:545
+#: includes/frontend/class-ppq-ajax-handler.php:618
+#: includes/frontend/class-ppq-ajax-handler.php:824
+#: includes/frontend/class-ppq-ajax-handler.php:909
+#: includes/frontend/class-ppq-shortcodes.php:268
 #: includes/services/class-ppq-scoring-service.php:334
 msgid "Attempt not found."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5195
+#: includes/api/class-ppq-rest-controller.php:5230
 #: includes/models/class-ppq-attempt.php:586
 msgid "Please provide a valid email address."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5205
+#: includes/api/class-ppq-rest-controller.php:5240
 msgid "Test email sent successfully."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5210
+#: includes/api/class-ppq-rest-controller.php:5245
 msgid "Failed to send test email. Please check your email configuration."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5227
-#: includes/api/class-ppq-rest-controller.php:5254
+#: includes/api/class-ppq-rest-controller.php:5262
+#: includes/api/class-ppq-rest-controller.php:5289
 msgid "Schema verifier is unavailable."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5283
+#: includes/api/class-ppq-rest-controller.php:5318
 msgid "You do not have permission to create pages."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5348
+#: includes/api/class-ppq-rest-controller.php:5384
 msgid "The user_id parameter is not allowed on this endpoint."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5370
+#: includes/api/class-ppq-rest-controller.php:5406
 msgid "Invalid status filter."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5385
+#: includes/api/class-ppq-rest-controller.php:5421
 msgid "Invalid orderby value."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5677
-#: includes/api/class-ppq-rest-controller.php:5735
+#: includes/api/class-ppq-rest-controller.php:5713
+#: includes/api/class-ppq-rest-controller.php:5771
 #: includes/models/class-ppq-quiz-template.php:245
 msgid "Template name is required."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5727
-#: includes/api/class-ppq-rest-controller.php:5782
+#: includes/api/class-ppq-rest-controller.php:5763
+#: includes/api/class-ppq-rest-controller.php:5818
 msgid "Template not found."
 msgstr ""
 
@@ -2986,18 +2989,30 @@ msgstr ""
 msgid "The page could not be created. Please try again."
 msgstr ""
 
-#: includes/blocks/class-ppq-blocks.php:133
+#: includes/blocks/class-ppq-blocks.php:134
 msgid "Please select a quiz to display."
 msgstr ""
 
-#: includes/blocks/class-ppq-blocks.php:139
-#: includes/frontend/class-ppq-shortcodes.php:232
-#: includes/frontend/class-ppq-shortcodes.php:305
+#: includes/blocks/class-ppq-blocks.php:140
+#: includes/frontend/class-ppq-shortcodes.php:237
+#: includes/frontend/class-ppq-shortcodes.php:310
 msgid "Quiz renderer not available."
 msgstr ""
 
-#: includes/blocks/class-ppq-blocks.php:223
+#: includes/blocks/class-ppq-blocks.php:224
 msgid "My Attempts renderer not available."
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/blocks/class-ppq-blocks.php:265
+#, php-format
+msgid "%s Dashboard"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/blocks/class-ppq-blocks.php:267
+#, php-format
+msgid "Front-end dashboard for %s."
 msgstr ""
 
 #. translators: %s: comma-separated list of affected tables/columns.
@@ -3015,111 +3030,111 @@ msgid "Open schema status"
 msgstr ""
 
 #: includes/frontend/class-ppq-ajax-handler.php:96
-#: includes/frontend/class-ppq-ajax-handler.php:722
-#: includes/frontend/class-ppq-ajax-handler.php:1069
+#: includes/frontend/class-ppq-ajax-handler.php:792
+#: includes/frontend/class-ppq-ajax-handler.php:1139
 msgid "Security check failed. Please refresh the page and try again."
 msgstr ""
 
 #: includes/frontend/class-ppq-ajax-handler.php:127
-#: includes/frontend/class-ppq-shortcodes.php:214
+#: includes/frontend/class-ppq-shortcodes.php:219
 #: includes/models/class-ppq-attempt.php:336
 #: includes/models/class-ppq-attempt.php:603
 msgid "This quiz is not available."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:245
+#: includes/frontend/class-ppq-ajax-handler.php:252
 msgid "Quiz started successfully."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:334
-#: includes/frontend/class-ppq-ajax-handler.php:464
-#: includes/frontend/class-ppq-ajax-handler.php:537
-#: includes/frontend/class-ppq-ajax-handler.php:735
+#: includes/frontend/class-ppq-ajax-handler.php:404
+#: includes/frontend/class-ppq-ajax-handler.php:534
+#: includes/frontend/class-ppq-ajax-handler.php:607
+#: includes/frontend/class-ppq-ajax-handler.php:805
 msgid "Invalid attempt ID."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:354
-#: includes/frontend/class-ppq-ajax-handler.php:484
-#: includes/frontend/class-ppq-ajax-handler.php:557
-#: includes/frontend/class-ppq-ajax-handler.php:848
+#: includes/frontend/class-ppq-ajax-handler.php:424
+#: includes/frontend/class-ppq-ajax-handler.php:554
+#: includes/frontend/class-ppq-ajax-handler.php:627
+#: includes/frontend/class-ppq-ajax-handler.php:918
 msgid "You do not have permission to access this attempt."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:363
-#: includes/frontend/class-ppq-ajax-handler.php:493
-#: includes/frontend/class-ppq-ajax-handler.php:857
+#: includes/frontend/class-ppq-ajax-handler.php:433
+#: includes/frontend/class-ppq-ajax-handler.php:563
+#: includes/frontend/class-ppq-ajax-handler.php:927
 msgid "This attempt is not in progress."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:372
+#: includes/frontend/class-ppq-ajax-handler.php:442
 msgid "This attempt has timed out."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:393
+#: includes/frontend/class-ppq-ajax-handler.php:463
 msgid "No answers provided."
 msgstr ""
 
 #. translators: %d: number of answers saved
-#: includes/frontend/class-ppq-ajax-handler.php:432
+#: includes/frontend/class-ppq-ajax-handler.php:502
 #, php-format
 msgid "%d answer saved."
 msgid_plural "%d answers saved."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:566
+#: includes/frontend/class-ppq-ajax-handler.php:636
 #: includes/models/class-ppq-attempt.php:991
 #: includes/models/class-ppq-attempt.php:1080
 #: includes/models/class-ppq-attempt.php:1167
 msgid "This attempt has already been submitted."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:652
+#: includes/frontend/class-ppq-ajax-handler.php:722
 msgid "Quiz submitted successfully."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:743
+#: includes/frontend/class-ppq-ajax-handler.php:813
 msgid "Invalid email address."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:763
+#: includes/frontend/class-ppq-ajax-handler.php:833
 msgid "You do not have permission to email these results."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:772
+#: includes/frontend/class-ppq-ajax-handler.php:842
 msgid "Results are not available for this attempt."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:781
+#: includes/frontend/class-ppq-ajax-handler.php:851
 msgid "Email service is not available."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:791
-#: includes/frontend/class-ppq-shortcodes.php:379
+#: includes/frontend/class-ppq-ajax-handler.php:861
+#: includes/frontend/class-ppq-shortcodes.php:384
 msgid "Results emailed successfully!"
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:797
+#: includes/frontend/class-ppq-ajax-handler.php:867
 msgid "Failed to send email. Please try again later."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:828
+#: includes/frontend/class-ppq-ajax-handler.php:898
 msgid "Invalid parameters."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:869
+#: includes/frontend/class-ppq-ajax-handler.php:939
 msgid "Answer checking is only available in tutorial mode."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:889
+#: includes/frontend/class-ppq-ajax-handler.php:959
 msgid "This answer has already been checked."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:945
+#: includes/frontend/class-ppq-ajax-handler.php:1015
 msgid "Question data not found."
 msgstr ""
 
-#: includes/frontend/class-ppq-ajax-handler.php:1094
+#: includes/frontend/class-ppq-ajax-handler.php:1164
 msgid "Not logged in."
 msgstr ""
 
@@ -3303,21 +3318,21 @@ msgid "Skip to questions"
 msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:929
-#: includes/frontend/class-ppq-shortcodes.php:622
-#: includes/frontend/class-ppq-shortcodes.php:702
-#: includes/integrations/class-ppq-learndash.php:664
-#: includes/integrations/class-ppq-learndash.php:757
+#: includes/frontend/class-ppq-shortcodes.php:627
+#: includes/frontend/class-ppq-shortcodes.php:707
+#: includes/integrations/class-ppq-learndash.php:711
+#: includes/integrations/class-ppq-learndash.php:881
 #: includes/integrations/uncanny-automator/triggers/class-ppq-guest-captured.php:89
 #: includes/integrations/uncanny-automator/triggers/class-ppq-quiz-completed.php:82
 #: includes/integrations/uncanny-automator/triggers/class-ppq-quiz-failed.php:82
 #: includes/integrations/uncanny-automator/triggers/class-ppq-quiz-passed.php:82
 #: includes/services/class-ppq-statistics-service.php:1068
 #: includes/utilities/class-ppq-privacy.php:266
-#: src/dashboard/components/RecentActivity.jsx:111
+#: src/dashboard/components/RecentActivity.jsx:107
 #: src/reports/components/AttemptDetailModal.jsx:349
 #: src/reports/components/QuizPerformanceReport.jsx:129
 #: src/reports/components/RecentAttemptsReport.jsx:210
-#: src/settings-panel/components/DataToolsTab.jsx:401
+#: src/settings-panel/components/DataToolsTab.jsx:404
 msgid "Quiz"
 msgstr ""
 
@@ -3354,7 +3369,7 @@ msgid "Previous question"
 msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1026
-#: includes/frontend/class-ppq-shortcodes.php:667
+#: includes/frontend/class-ppq-shortcodes.php:672
 #: src/settings-panel/components/AppearanceTab.jsx:413
 msgid "Previous"
 msgstr ""
@@ -3372,7 +3387,7 @@ msgid "Next question"
 msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1043
-#: includes/frontend/class-ppq-shortcodes.php:678
+#: includes/frontend/class-ppq-shortcodes.php:683
 #: src/onboarding/components/PageModal.jsx:379
 #: src/onboarding/components/Tooltip.jsx:343
 msgid "Next"
@@ -3381,10 +3396,6 @@ msgstr ""
 #: includes/frontend/class-ppq-quiz-renderer.php:1051
 #: includes/frontend/class-ppq-quiz-renderer.php:1396
 msgid "Saved"
-msgstr ""
-
-#: includes/frontend/class-ppq-quiz-renderer.php:1135
-msgid "1 point"
 msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1210
@@ -3553,11 +3564,11 @@ msgid "total"
 msgstr ""
 
 #: includes/frontend/class-ppq-quiz-renderer.php:1472
-#: includes/frontend/class-ppq-shortcodes.php:723
+#: includes/frontend/class-ppq-shortcodes.php:728
 #: includes/services/class-ppq-email-service.php:82
 #: includes/services/class-ppq-email-service.php:1008
 #: includes/services/class-ppq-statistics-service.php:1135
-#: src/dashboard/components/RecentActivity.jsx:141
+#: src/dashboard/components/RecentActivity.jsx:137
 #: src/reports/components/AttemptDetailModal.jsx:396
 #: src/reports/components/RecentAttemptsReport.jsx:250
 #: src/reports/components/RecentAttemptsReport.jsx:360
@@ -3756,179 +3767,178 @@ msgstr ""
 msgid "Scoring — %s"
 msgstr ""
 
-#: includes/frontend/class-ppq-shell.php:113
+#: includes/frontend/class-ppq-shell.php:135
 msgid "The PressPrimer dashboard can appear only once per page. Additional instances are ignored."
 msgstr ""
 
-#: includes/frontend/class-ppq-shell.php:122
+#: includes/frontend/class-ppq-shell.php:160
 msgid "The dashboard requires JavaScript to be enabled."
 msgstr ""
 
-#: includes/frontend/class-ppq-shell.php:320
+#: includes/frontend/class-ppq-shell.php:371
 msgid "Home"
 msgstr ""
 
-#: includes/frontend/class-ppq-shell.php:335
+#: includes/frontend/class-ppq-shell.php:386
 msgid "My Results"
 msgstr ""
 
 #. translators: %s: screen id
-#: includes/frontend/class-ppq-shell.php:420
+#: includes/frontend/class-ppq-shell.php:471
 #, php-format
 msgid "Locked upsell entries are no longer rendered on the front-end dashboard (screen: %s)."
 msgstr ""
 
 #. translators: Default name when student name is unknown
-#: includes/frontend/class-ppq-shell.php:463
+#: includes/frontend/class-ppq-shell.php:514
 #: includes/services/class-ppq-email-service.php:271
 #: includes/services/class-ppq-statistics-service.php:1069
-#: src/dashboard/components/RecentActivity.jsx:99
+#: src/dashboard/components/RecentActivity.jsx:95
 #: src/reports/components/RecentAttemptsReport.jsx:196
 msgid "Student"
 msgstr ""
 
-#: includes/frontend/class-ppq-shell.php:469
+#: includes/frontend/class-ppq-shell.php:520
 msgid "Teacher"
 msgstr ""
 
-#: includes/frontend/class-ppq-shell.php:477
+#: includes/frontend/class-ppq-shell.php:528
 msgid "Tools"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:200
+#: includes/frontend/class-ppq-shortcodes.php:205
 msgid "Please provide a valid quiz ID."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:287
+#: includes/frontend/class-ppq-shortcodes.php:292
 msgid "This results link has expired. Results are available for 30 days after quiz completion."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:301
+#: includes/frontend/class-ppq-shortcodes.php:306
 msgid "You do not have permission to view this attempt."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:313
+#: includes/frontend/class-ppq-shortcodes.php:318
 msgid "Results renderer not available."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:377
+#: includes/frontend/class-ppq-shortcodes.php:382
 msgid "Sending..."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:378
+#: includes/frontend/class-ppq-shortcodes.php:383
 msgid "Sent"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:380
+#: includes/frontend/class-ppq-shortcodes.php:385
 msgid "Failed to send email. Please try again."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:396
+#: includes/frontend/class-ppq-shortcodes.php:401
 msgid "This attempt is no longer available."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:438
+#: includes/frontend/class-ppq-shortcodes.php:443
 msgid "Please log in to view your quiz attempts."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:549
+#: includes/frontend/class-ppq-shortcodes.php:554
 msgid "Quiz:"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:551
+#: includes/frontend/class-ppq-shortcodes.php:556
 #: src/reports/components/RecentAttemptsReport.jsx:345
 msgid "All Quizzes"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:561
+#: includes/frontend/class-ppq-shortcodes.php:566
 msgid "Status:"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:564
+#: includes/frontend/class-ppq-shortcodes.php:569
 msgid "Submitted"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:565
-#: includes/frontend/class-ppq-shortcodes.php:728
+#: includes/frontend/class-ppq-shortcodes.php:570
+#: includes/frontend/class-ppq-shortcodes.php:733
 msgid "In Progress"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:566
-#: includes/frontend/class-ppq-shortcodes.php:730
+#: includes/frontend/class-ppq-shortcodes.php:571
+#: includes/frontend/class-ppq-shortcodes.php:735
 msgid "Abandoned"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:571
+#: includes/frontend/class-ppq-shortcodes.php:576
 msgid "From:"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:576
+#: includes/frontend/class-ppq-shortcodes.php:581
 msgid "To:"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:581
+#: includes/frontend/class-ppq-shortcodes.php:586
 msgid "Sort by:"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:584
-#: includes/frontend/class-ppq-shortcodes.php:625
-#: includes/frontend/class-ppq-shortcodes.php:706
+#: includes/frontend/class-ppq-shortcodes.php:589
+#: includes/frontend/class-ppq-shortcodes.php:630
+#: includes/frontend/class-ppq-shortcodes.php:711
 #: includes/utilities/class-ppq-privacy.php:278
-#: src/dashboard/components/RecentActivity.jsx:121
+#: src/dashboard/components/RecentActivity.jsx:117
 #: src/reports/components/AttemptDetailModal.jsx:365
 #: src/reports/components/RecentAttemptsReport.jsx:227
 msgid "Score"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:585
-#: includes/frontend/class-ppq-shortcodes.php:638
-#: includes/frontend/class-ppq-shortcodes.php:738
-#: src/dashboard/components/RecentActivity.jsx:151
+#: includes/frontend/class-ppq-shortcodes.php:590
+#: includes/frontend/class-ppq-shortcodes.php:643
+#: includes/frontend/class-ppq-shortcodes.php:743
+#: src/dashboard/components/RecentActivity.jsx:147
 #: src/reports/components/AttemptDetailModal.jsx:489
-#: src/reports/components/RecentAttemptsReport.jsx:260
 msgid "Duration"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:590
+#: includes/frontend/class-ppq-shortcodes.php:595
 msgid "Order:"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:592
+#: includes/frontend/class-ppq-shortcodes.php:597
 msgid "Descending"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:593
+#: includes/frontend/class-ppq-shortcodes.php:598
 msgid "Ascending"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:598
+#: includes/frontend/class-ppq-shortcodes.php:603
 #: src/settings-panel/components/AiProviderSettings.jsx:199
 msgid "Clear"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:604
+#: includes/frontend/class-ppq-shortcodes.php:609
 msgid "No attempts found."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:627
-#: includes/frontend/class-ppq-shortcodes.php:629
+#: includes/frontend/class-ppq-shortcodes.php:632
+#: includes/frontend/class-ppq-shortcodes.php:634
 msgid "Some scores have been adjusted by your instructor. Hover over a score to see the original."
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:634
+#: includes/frontend/class-ppq-shortcodes.php:639
 msgid "Pass/Fail"
 msgstr ""
 
 #. translators: %s: original score percentage
-#: includes/frontend/class-ppq-shortcodes.php:709
+#: includes/frontend/class-ppq-shortcodes.php:714
 #, php-format
 msgid "Original: %s%%"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:725
+#: includes/frontend/class-ppq-shortcodes.php:730
 #: includes/services/class-ppq-email-service.php:82
 #: includes/services/class-ppq-statistics-service.php:1135
-#: src/dashboard/components/RecentActivity.jsx:145
+#: src/dashboard/components/RecentActivity.jsx:141
 #: src/reports/components/AttemptDetailModal.jsx:400
 #: src/reports/components/RecentAttemptsReport.jsx:254
 #: src/reports/components/RecentAttemptsReport.jsx:361
@@ -3936,119 +3946,118 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:754
-#: includes/frontend/class-ppq-shortcodes.php:758
+#: includes/frontend/class-ppq-shortcodes.php:759
+#: includes/frontend/class-ppq-shortcodes.php:763
 msgid "Resume"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:757
-#: includes/frontend/class-ppq-shortcodes.php:774
+#: includes/frontend/class-ppq-shortcodes.php:762
+#: includes/frontend/class-ppq-shortcodes.php:779
 msgid "Quiz page not found"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:765
-#: includes/frontend/class-ppq-shortcodes.php:775
+#: includes/frontend/class-ppq-shortcodes.php:770
+#: includes/frontend/class-ppq-shortcodes.php:780
 msgid "View Results"
 msgstr ""
 
-#: includes/frontend/class-ppq-shortcodes.php:770
+#: includes/frontend/class-ppq-shortcodes.php:775
 msgid "Retake"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:175
-#: includes/integrations/class-ppq-lifterlms.php:144
-#: includes/integrations/class-ppq-tutorlms.php:181
+#: includes/integrations/class-ppq-learndash.php:178
+#: includes/integrations/class-ppq-lifterlms.php:147
+#: includes/integrations/class-ppq-tutorlms.php:182
 msgid "Select Quiz:"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:183
+#: includes/integrations/class-ppq-learndash.php:186
 #: includes/integrations/class-ppq-learnpress.php:154
-#: includes/integrations/class-ppq-lifterlms.php:152
-#: includes/integrations/class-ppq-tutorlms.php:189
-#: includes/integrations/class-ppq-tutorlms.php:530
+#: includes/integrations/class-ppq-lifterlms.php:155
+#: includes/integrations/class-ppq-tutorlms.php:190
+#: includes/integrations/class-ppq-tutorlms.php:531
 #: assets/js/learndash-editor.js:135
 #: assets/js/tutorlms-editor.js:133
 msgid "Click to browse or type to search..."
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:196
-#: includes/integrations/class-ppq-learndash.php:260
+#: includes/integrations/class-ppq-learndash.php:199
+#: includes/integrations/class-ppq-learndash.php:263
 #: includes/integrations/class-ppq-learnpress.php:168
-#: includes/integrations/class-ppq-learnpress.php:304
-#: includes/integrations/class-ppq-lifterlms.php:165
-#: includes/integrations/class-ppq-lifterlms.php:215
-#: includes/integrations/class-ppq-tutorlms.php:202
-#: includes/integrations/class-ppq-tutorlms.php:257
+#: includes/integrations/class-ppq-learnpress.php:219
+#: includes/integrations/class-ppq-lifterlms.php:168
+#: includes/integrations/class-ppq-lifterlms.php:218
+#: includes/integrations/class-ppq-tutorlms.php:203
+#: includes/integrations/class-ppq-tutorlms.php:258
 #: assets/js/learndash-editor.js:123
 #: assets/js/tutorlms-editor.js:121
 msgid "Remove quiz"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:211
-#: includes/integrations/class-ppq-learndash.php:614
+#: includes/integrations/class-ppq-learndash.php:214
+#: includes/integrations/class-ppq-learndash.php:617
 #: assets/js/learndash-editor.js:215
 msgid "Restrict access until all lessons and topics are completed"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:215
-#: includes/integrations/class-ppq-learndash.php:615
+#: includes/integrations/class-ppq-learndash.php:218
+#: includes/integrations/class-ppq-learndash.php:618
 #: assets/js/learndash-editor.js:221
 msgid "When enabled, users must complete all course content before taking the quiz."
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:219
-#: includes/integrations/class-ppq-learndash.php:616
+#: includes/integrations/class-ppq-learndash.php:222
+#: includes/integrations/class-ppq-learndash.php:619
 #: assets/js/learndash-editor.js:230
 msgid "The quiz will appear at the end of this content. Users must pass to mark it complete."
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:259
-#: includes/integrations/class-ppq-learnpress.php:248
-#: includes/integrations/class-ppq-learnpress.php:284
-#: includes/integrations/class-ppq-lifterlms.php:214
-#: includes/integrations/class-ppq-tutorlms.php:256
-#: includes/integrations/class-ppq-tutorlms.php:584
+#: includes/integrations/class-ppq-learndash.php:262
+#: includes/integrations/class-ppq-learnpress.php:218
+#: includes/integrations/class-ppq-lifterlms.php:217
+#: includes/integrations/class-ppq-tutorlms.php:257
+#: includes/integrations/class-ppq-tutorlms.php:585
 #: assets/js/learndash-editor.js:155
 #: assets/js/tutorlms-editor.js:153
 #: src/quiz-editor/components/PremiumSettingsPanel.jsx:336
 msgid "No quizzes found"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:513
-#: includes/integrations/class-ppq-learndash.php:560
+#: includes/integrations/class-ppq-learndash.php:516
+#: includes/integrations/class-ppq-learndash.php:563
 msgid "You do not have permission to edit this post."
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:527
+#: includes/integrations/class-ppq-learndash.php:530
 msgid "PressPrimer Quiz ID"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:573
+#: includes/integrations/class-ppq-learndash.php:576
 msgid "Restrict quiz access until course content is complete"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:611
-#: includes/integrations/class-ppq-tutorlms.php:529
+#: includes/integrations/class-ppq-learndash.php:614
+#: includes/integrations/class-ppq-tutorlms.php:530
 #: assets/js/learndash-editor.js:206
 #: assets/js/tutorlms-editor.js:186
 #: blocks/quiz/index.js:222
 msgid "Select Quiz"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:612
+#: includes/integrations/class-ppq-learndash.php:615
 msgid "Search for a quiz..."
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:613
-#: includes/integrations/class-ppq-tutorlms.php:531
+#: includes/integrations/class-ppq-learndash.php:616
+#: includes/integrations/class-ppq-tutorlms.php:532
 msgid "No quiz selected"
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:669
+#: includes/integrations/class-ppq-learndash.php:716
 msgid "Complete all topics in this lesson to unlock the quiz."
 msgstr ""
 
-#: includes/integrations/class-ppq-learndash.php:761
+#: includes/integrations/class-ppq-learndash.php:885
 #: src/settings-panel/components/IntegrationsTab.jsx:392
 msgid "Complete all lessons and topics to unlock this quiz."
 msgstr ""
@@ -4061,45 +4070,45 @@ msgstr ""
 msgid "Require quiz pass to complete lesson"
 msgstr ""
 
-#: includes/integrations/class-ppq-lifterlms.php:174
-#: includes/integrations/class-ppq-tutorlms.php:216
-#: includes/integrations/class-ppq-tutorlms.php:532
+#: includes/integrations/class-ppq-lifterlms.php:177
+#: includes/integrations/class-ppq-tutorlms.php:217
+#: includes/integrations/class-ppq-tutorlms.php:533
 #: assets/js/tutorlms-editor.js:194
 msgid "Require passing score to complete lesson"
 msgstr ""
 
-#: includes/integrations/class-ppq-lifterlms.php:178
-#: includes/integrations/class-ppq-tutorlms.php:220
-#: includes/integrations/class-ppq-tutorlms.php:533
+#: includes/integrations/class-ppq-lifterlms.php:181
+#: includes/integrations/class-ppq-tutorlms.php:221
+#: includes/integrations/class-ppq-tutorlms.php:534
 #: assets/js/tutorlms-editor.js:200
 msgid "When enabled, students must pass this quiz to mark the lesson complete."
 msgstr ""
 
-#: includes/integrations/class-ppq-lifterlms.php:602
-#: includes/integrations/class-ppq-lifterlms.php:684
-#: includes/integrations/class-ppq-tutorlms.php:767
+#: includes/integrations/class-ppq-lifterlms.php:605
+#: includes/integrations/class-ppq-lifterlms.php:687
+#: includes/integrations/class-ppq-tutorlms.php:768
 msgid "Enroll in this course to access the quiz."
 msgstr ""
 
-#: includes/integrations/class-ppq-lifterlms.php:1136
-#: includes/integrations/class-ppq-tutorlms.php:1528
+#: includes/integrations/class-ppq-lifterlms.php:1133
+#: includes/integrations/class-ppq-tutorlms.php:1529
 msgid "Invalid lesson."
 msgstr ""
 
-#: includes/integrations/class-ppq-tutorlms.php:583
+#: includes/integrations/class-ppq-tutorlms.php:584
 #: src/reports/components/QuizPerformanceReport.jsx:250
 msgid "Search quizzes..."
 msgstr ""
 
-#: includes/integrations/class-ppq-tutorlms.php:585
+#: includes/integrations/class-ppq-tutorlms.php:586
 msgid "Error loading quizzes"
 msgstr ""
 
-#: includes/integrations/class-ppq-tutorlms.php:1274
+#: includes/integrations/class-ppq-tutorlms.php:1275
 msgid "Tutor Instructor"
 msgstr ""
 
-#: includes/integrations/class-ppq-tutorlms.php:1514
+#: includes/integrations/class-ppq-tutorlms.php:1515
 msgid "Please save the lesson first before attaching a quiz."
 msgstr ""
 
@@ -4413,7 +4422,7 @@ msgid "Cannot save record without ID."
 msgstr ""
 
 #: includes/models/class-ppq-model.php:235
-#: includes/models/class-ppq-question-revision.php:702
+#: includes/models/class-ppq-question-revision.php:709
 msgid "No valid data to save."
 msgstr ""
 
@@ -4437,56 +4446,56 @@ msgstr ""
 msgid "Record not found in database."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:362
+#: includes/models/class-ppq-question-revision.php:367
 msgid "Question stem is required."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:371
+#: includes/models/class-ppq-question-revision.php:376
 msgid "Question stem cannot exceed 10,000 characters."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:378
+#: includes/models/class-ppq-question-revision.php:383
 msgid "Question stem cannot be empty or only whitespace."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:391
+#: includes/models/class-ppq-question-revision.php:396
 msgid "Invalid answers JSON format."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:400
+#: includes/models/class-ppq-question-revision.php:405
 msgid "Question must have at least 2 answer options."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:408
+#: includes/models/class-ppq-question-revision.php:413
 msgid "Question cannot have more than 8 answer options."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:419
+#: includes/models/class-ppq-question-revision.php:426
 msgid "Each answer option must have non-empty text."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:430
+#: includes/models/class-ppq-question-revision.php:437
 msgid "Answer text cannot exceed 2,000 characters."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:443
+#: includes/models/class-ppq-question-revision.php:450
 msgid "Question must have at least one correct answer."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:453
 #: includes/models/class-ppq-question-revision.php:460
+#: includes/models/class-ppq-question-revision.php:467
 msgid "Feedback cannot exceed 2,000 characters."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:726
+#: includes/models/class-ppq-question-revision.php:733
 msgid "Database error: Failed to create revision."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:738
+#: includes/models/class-ppq-question-revision.php:745
 msgid "Revisions cannot be updated. Create a new revision instead."
 msgstr ""
 
-#: includes/models/class-ppq-question-revision.php:754
+#: includes/models/class-ppq-question-revision.php:761
 msgid "Revisions cannot be deleted. They are permanent for historical accuracy."
 msgstr ""
 
@@ -4726,6 +4735,7 @@ msgid "Anthropic returned HTTP %d."
 msgstr ""
 
 #: includes/services/ai/class-ppq-ai-provider-anthropic.php:522
+#: includes/services/ai/class-ppq-ai-provider-openai.php:284
 msgid "The AI response was truncated because it exceeded the maximum output length. Please try again with less content or fewer questions."
 msgstr ""
 
@@ -4733,51 +4743,51 @@ msgstr ""
 msgid "Invalid response format from Anthropic."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:187
+#: includes/services/ai/class-ppq-ai-provider-openai.php:190
 msgid "The request to OpenAI timed out. This can happen with large content or many questions. Please try again with less content or fewer questions."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/services/ai/class-ppq-ai-provider-openai.php:195
+#: includes/services/ai/class-ppq-ai-provider-openai.php:198
 #, php-format
 msgid "Failed to connect to OpenAI API: %s"
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:212
+#: includes/services/ai/class-ppq-ai-provider-openai.php:215
 msgid "OpenAI rejected the API key. Check the key in Settings → Integrations."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:219
+#: includes/services/ai/class-ppq-ai-provider-openai.php:222
 msgid "Your OpenAI account is out of credit or has a billing problem. Add credit or update billing in your OpenAI account, then try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:226
+#: includes/services/ai/class-ppq-ai-provider-openai.php:229
 msgid "OpenAI is rate limiting requests right now. Please wait a moment and try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:233
+#: includes/services/ai/class-ppq-ai-provider-openai.php:236
 msgid "The selected OpenAI model is unavailable. Choose a different model in Settings → Integrations and try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:243
+#: includes/services/ai/class-ppq-ai-provider-openai.php:246
 msgid "Server timeout (502 Bad Gateway). This is not an OpenAI issue — your hosting server closed the connection before the AI response was received. OpenAI can take 1-3 minutes for complex requests, but many hosting servers timeout after 30-60 seconds. To fix this, contact your hosting provider about increasing the proxy timeout (nginx: proxy_read_timeout, Apache: ProxyTimeout). As a workaround, try generating fewer questions at once or using shorter content."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:251
+#: includes/services/ai/class-ppq-ai-provider-openai.php:254
 msgid "Server timeout (504 Gateway Timeout). Your hosting server closed the connection before the AI response was received. OpenAI can take 1-3 minutes for complex requests, but many hosting servers timeout after 30-60 seconds. To fix this, contact your hosting provider about increasing the proxy timeout. As a workaround, try generating fewer questions at once or using shorter content."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/services/ai/class-ppq-ai-provider-openai.php:260
+#: includes/services/ai/class-ppq-ai-provider-openai.php:263
 #, php-format
 msgid "OpenAI server error (HTTP %d). This is usually temporary. Please try again in a few moments."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:271
+#: includes/services/ai/class-ppq-ai-provider-openai.php:274
 msgid "OpenAI API error occurred."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:278
+#: includes/services/ai/class-ppq-ai-provider-openai.php:291
 msgid "Invalid response format from OpenAI."
 msgstr ""
 
@@ -4843,56 +4853,56 @@ msgid "No valid questions could be generated. Issues: %s"
 msgstr ""
 
 #. translators: 1: question number, 2: field name
-#: includes/services/class-ppq-ai-service.php:1858
+#: includes/services/class-ppq-ai-service.php:1859
 #, php-format
 msgid "Question %1$d is missing required field: %2$s"
 msgstr ""
 
 #. translators: %d: question number
-#: includes/services/class-ppq-ai-service.php:1874
+#: includes/services/class-ppq-ai-service.php:1875
 #, php-format
 msgid "Question %d has an invalid type."
 msgstr ""
 
 #. translators: %d: question number
-#: includes/services/class-ppq-ai-service.php:1886
+#: includes/services/class-ppq-ai-service.php:1887
 #, php-format
 msgid "Question %d must have at least 2 answers."
 msgstr ""
 
 #. translators: %d: question number
-#: includes/services/class-ppq-ai-service.php:1907
+#: includes/services/class-ppq-ai-service.php:1908
 #, php-format
 msgid "Question %d must have exactly one correct answer."
 msgstr ""
 
 #. translators: %d: question number
-#: includes/services/class-ppq-ai-service.php:1918
+#: includes/services/class-ppq-ai-service.php:1919
 #, php-format
 msgid "Question %d must have at least one correct answer."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:2007
+#: includes/services/class-ppq-ai-service.php:2010
 msgid "API key not configured."
 msgstr ""
 
 #. translators: %s: masked API key
-#: includes/services/class-ppq-ai-service.php:2019
+#: includes/services/class-ppq-ai-service.php:2022
 #, php-format
 msgid "API key configured: %s"
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:2143
+#: includes/services/class-ppq-ai-service.php:2146
 msgid "No content provided for question generation."
 msgstr ""
 
 #. translators: %d: minimum character count
-#: includes/services/class-ppq-ai-service.php:2170
+#: includes/services/class-ppq-ai-service.php:2173
 #, php-format
 msgid "Content is too short for question generation. Please provide at least %d characters."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:2180
+#: includes/services/class-ppq-ai-service.php:2183
 msgid "The provided content does not appear to contain meaningful text for question generation."
 msgstr ""
 
@@ -4905,8 +4915,10 @@ msgstr ""
 #. translators: 1: monthly limit, 2: reset date.
 #: includes/services/class-ppq-ai-usage-service.php:251
 #, php-format
-msgid "You've used all %1$d AI items for this month. Your limit resets on %2$s."
-msgstr ""
+msgid "You've used your %1$d AI item for this month. Your limit resets on %2$s."
+msgid_plural "You've used all %1$d AI items for this month. Your limit resets on %2$s."
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/services/class-ppq-editor-data-service.php:324
 #: src/bank-editor/components/BankEditor.jsx:325
@@ -4964,6 +4976,7 @@ msgid "True or false: sound travels faster in water than in air."
 msgstr ""
 
 #: includes/services/class-ppq-email-service.php:713
+#: src/question-editor/components/QuestionEditor.jsx:337
 msgid "True"
 msgstr ""
 
@@ -5175,7 +5188,7 @@ msgstr ""
 
 #: includes/services/class-ppq-statistics-service.php:252
 #: includes/services/class-ppq-statistics-service.php:1118
-#: src/dashboard/components/RecentActivity.jsx:105
+#: src/dashboard/components/RecentActivity.jsx:101
 #: src/reports/components/AttemptDetailModal.jsx:312
 #: src/reports/components/RecentAttemptsReport.jsx:204
 msgid "Guest"
@@ -5225,6 +5238,7 @@ msgstr ""
 
 #: includes/services/class-ppq-statistics-service.php:1081
 #: src/reports/components/AttemptDetailModal.jsx:388
+#: src/reports/components/RecentAttemptsReport.jsx:241
 msgid "Result"
 msgstr ""
 
@@ -5383,12 +5397,12 @@ msgid "Not offered"
 msgstr ""
 
 #: includes/utilities/class-ppq-privacy.php:259
-#: src/utils/ConsentBadge.jsx:43
+#: src/utils/ConsentBadge.jsx:38
 msgid "Consented"
 msgstr ""
 
 #: includes/utilities/class-ppq-privacy.php:261
-#: src/utils/ConsentBadge.jsx:52
+#: src/utils/ConsentBadge.jsx:47
 msgid "Declined"
 msgstr ""
 
@@ -5506,7 +5520,7 @@ msgstr ""
 msgid "PressPrimer Quiz Dashboard"
 msgstr ""
 
-#: blocks/dashboard/index.js:42
+#: blocks/dashboard/index.js:48
 msgid "The front-end dashboard renders here on the published page. This placeholder is shown only in the editor. Only one dashboard can appear per page."
 msgstr ""
 
@@ -5760,8 +5774,10 @@ msgstr ""
 #. translators: 1: AI items used this month, 2: monthly limit.
 #: src/ai-generation/components/AiGenerationPanel.jsx:370
 #, js-format
-msgid "You’ve used %1$d of %2$d AI items this month."
-msgstr ""
+msgid "You’ve used %1$d of %2$d AI item this month."
+msgid_plural "You’ve used %1$d of %2$d AI items this month."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: 1: questions left this month, 2: the date the limit resets.
 #: src/ai-generation/components/AiGenerationPanel.jsx:384
@@ -5774,8 +5790,10 @@ msgstr[1] ""
 #. translators: 1: monthly limit, 2: the date the limit resets.
 #: src/ai-generation/components/AiGenerationPanel.jsx:395
 #, js-format
-msgid "You’ve used all %1$d AI items for this month. Your limit resets on %2$s."
-msgstr ""
+msgid "You’ve used your %1$d AI item for this month. Your limit resets on %2$s."
+msgid_plural "You’ve used all %1$d AI items for this month. Your limit resets on %2$s."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/ai-generation/components/AiGenerationPanel.jsx:411
 msgid "Generating questions…"
@@ -5821,7 +5839,7 @@ msgid "Answer %d"
 msgstr ""
 
 #: src/ai-generation/components/EditGeneratedQuestionModal.jsx:117
-#: src/question-editor/components/QuestionEditor.jsx:540
+#: src/question-editor/components/QuestionEditor.jsx:554
 msgid "Edit Question"
 msgstr ""
 
@@ -6031,8 +6049,10 @@ msgstr ""
 #. translators: %d: file size in bytes.
 #: src/ai-generation/utils.js:58
 #, js-format
-msgid "%d bytes"
-msgstr ""
+msgid "%d byte"
+msgid_plural "%d bytes"
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: file size in kilobytes.
 #: src/ai-generation/utils.js:64
@@ -6164,111 +6184,111 @@ msgid "Create the bank first, then add questions to it."
 msgstr ""
 
 #. translators: %d: number of questions added to the bank.
-#: src/bank-editor/components/BankQuestionsPanel.jsx:120
+#: src/bank-editor/components/BankQuestionsPanel.jsx:143
 #, js-format
 msgid "%d question added to the bank."
 msgid_plural "%d questions added to the bank."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:131
+#: src/bank-editor/components/BankQuestionsPanel.jsx:154
 #: src/quiz-editor/components/QuestionsPanel.jsx:142
 msgid "Failed to add questions"
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:146
+#: src/bank-editor/components/BankQuestionsPanel.jsx:169
 msgid "Question removed from the bank."
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:153
+#: src/bank-editor/components/BankQuestionsPanel.jsx:176
 #: src/quiz-editor/components/QuestionsPanel.jsx:160
 msgid "Failed to remove question"
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:210
-#: src/bank-editor/components/BankQuestionsPanel.jsx:214
+#: src/bank-editor/components/BankQuestionsPanel.jsx:233
+#: src/bank-editor/components/BankQuestionsPanel.jsx:237
 #: src/quiz-editor/components/QuestionsPanel.jsx:285
 msgid "Edit question"
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:222
+#: src/bank-editor/components/BankQuestionsPanel.jsx:245
 msgid "The question itself is kept."
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:227
-#: src/bank-editor/components/BankQuestionsPanel.jsx:232
+#: src/bank-editor/components/BankQuestionsPanel.jsx:250
+#: src/bank-editor/components/BankQuestionsPanel.jsx:255
 msgid "Remove from bank"
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:248
+#: src/bank-editor/components/BankQuestionsPanel.jsx:271
 msgid "This bank is shared with you. You can use its questions in your quizzes, but only its owner can change it."
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:254
+#: src/bank-editor/components/BankQuestionsPanel.jsx:277
 msgid "Search this bank’s questions"
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:271
+#: src/bank-editor/components/BankQuestionsPanel.jsx:294
 msgid "New question"
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:283
+#: src/bank-editor/components/BankQuestionsPanel.jsx:306
 msgid "Add existing questions"
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:290
+#: src/bank-editor/components/BankQuestionsPanel.jsx:313
 msgid "This bank’s questions couldn’t be loaded."
 msgstr ""
 
-#: src/bank-editor/components/BankQuestionsPanel.jsx:308
+#: src/bank-editor/components/BankQuestionsPanel.jsx:331
 msgid "No questions in this bank match your search."
 msgstr ""
 
 #. translators: %d: number of questions in the bank (or matching the search).
-#: src/bank-editor/components/BankQuestionsPanel.jsx:317
+#: src/bank-editor/components/BankQuestionsPanel.jsx:340
 #, js-format
 msgid "%d question"
 msgid_plural "%d questions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/dashboard/components/ActivityChart.jsx:112
+#: src/dashboard/components/ActivityChart.jsx:104
 #: src/dashboard/components/PopularQuizzes.jsx:97
 #: src/reports/components/DateRangePicker.jsx:30
 msgid "Last 30 days"
 msgstr ""
 
-#: src/dashboard/components/ActivityChart.jsx:113
+#: src/dashboard/components/ActivityChart.jsx:105
 #: src/reports/components/DateRangePicker.jsx:31
 msgid "Last 90 days"
 msgstr ""
 
-#: src/dashboard/components/ActivityChart.jsx:114
+#: src/dashboard/components/ActivityChart.jsx:106
 msgid "Last 6 months"
 msgstr ""
 
-#: src/dashboard/components/ActivityChart.jsx:115
+#: src/dashboard/components/ActivityChart.jsx:107
 msgid "Last year"
 msgstr ""
 
-#: src/dashboard/components/ActivityChart.jsx:116
+#: src/dashboard/components/ActivityChart.jsx:108
 msgid "Last 2 years"
 msgstr ""
 
-#: src/dashboard/components/ActivityChart.jsx:123
+#: src/dashboard/components/ActivityChart.jsx:115
 msgid "Quiz Activity"
 msgstr ""
 
-#: src/dashboard/components/ActivityChart.jsx:175
+#: src/dashboard/components/ActivityChart.jsx:167
 msgid "Completions"
 msgstr ""
 
-#: src/dashboard/components/ActivityChart.jsx:185
+#: src/dashboard/components/ActivityChart.jsx:177
 #: src/reports/components/QuizPerformanceReport.jsx:151
 msgid "Avg Score"
 msgstr ""
 
-#: src/dashboard/components/ActivityChart.jsx:197
+#: src/dashboard/components/ActivityChart.jsx:189
 msgid "No quiz activity in this period"
 msgstr ""
 
@@ -6324,30 +6344,30 @@ msgstr ""
 msgid "Build a quiz with the guide"
 msgstr ""
 
-#: src/dashboard/components/RecentActivity.jsx:74
+#: src/dashboard/components/RecentActivity.jsx:70
 msgid "Just now"
 msgstr ""
 
-#: src/dashboard/components/RecentActivity.jsx:77
-#: src/dashboard/components/RecentActivity.jsx:80
-#: src/dashboard/components/RecentActivity.jsx:83
+#: src/dashboard/components/RecentActivity.jsx:73
+#: src/dashboard/components/RecentActivity.jsx:76
+#: src/dashboard/components/RecentActivity.jsx:79
 msgid "ago"
 msgstr ""
 
-#: src/dashboard/components/RecentActivity.jsx:163
-#: src/settings-panel/components/DataToolsTab.jsx:309
+#: src/dashboard/components/RecentActivity.jsx:159
+#: src/settings-panel/components/DataToolsTab.jsx:304
 msgid "When"
 msgstr ""
 
-#: src/dashboard/components/RecentActivity.jsx:180
+#: src/dashboard/components/RecentActivity.jsx:176
 msgid "Recent Activity"
 msgstr ""
 
-#: src/dashboard/components/RecentActivity.jsx:188
+#: src/dashboard/components/RecentActivity.jsx:184
 msgid "View All"
 msgstr ""
 
-#: src/dashboard/components/RecentActivity.jsx:195
+#: src/dashboard/components/RecentActivity.jsx:191
 msgid "No recent activity"
 msgstr ""
 
@@ -6375,48 +6395,48 @@ msgstr ""
 msgid "This editor couldn’t be loaded. Reload the page to try again."
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:138
+#: src/editors/QuestionPickerModal.jsx:139
 msgid "Failed to load questions"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:237
+#: src/editors/QuestionPickerModal.jsx:238
 msgid "Please select at least one question"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:324
+#: src/editors/QuestionPickerModal.jsx:317
 #: src/quiz-editor/components/QuestionsPanel.jsx:328
 msgid "Add Questions"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:329
+#: src/editors/QuestionPickerModal.jsx:322
 msgid "Add Selected"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:336
+#: src/editors/QuestionPickerModal.jsx:329
 msgid "Search questions..."
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:400
+#: src/editors/QuestionPickerModal.jsx:393
 msgid "Bank"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:427
+#: src/editors/QuestionPickerModal.jsx:420
 msgid "All statuses"
 msgstr ""
 
 #. translators: %d: number of selected questions
-#: src/editors/QuestionPickerModal.jsx:440
+#: src/editors/QuestionPickerModal.jsx:433
 #, js-format
 msgid "%d question selected"
 msgid_plural "%d questions selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/editors/QuestionPickerModal.jsx:459
+#: src/editors/QuestionPickerModal.jsx:452
 msgid "Total"
 msgstr ""
 
-#: src/editors/QuestionPickerModal.jsx:463
+#: src/editors/QuestionPickerModal.jsx:456
 msgid "No questions available"
 msgstr ""
 
@@ -7436,41 +7456,45 @@ msgstr ""
 msgid "Failed to save question."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:441
-#: src/question-editor/components/QuestionEditor.jsx:558
+#: src/question-editor/components/QuestionEditor.jsx:337
+msgid "False"
+msgstr ""
+
+#: src/question-editor/components/QuestionEditor.jsx:455
+#: src/question-editor/components/QuestionEditor.jsx:572
 msgid "Save Question"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:463
+#: src/question-editor/components/QuestionEditor.jsx:477
 msgid "Editor"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:510
+#: src/question-editor/components/QuestionEditor.jsx:524
 msgid "Loading question..."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:539
+#: src/question-editor/components/QuestionEditor.jsx:553
 msgid "Create New Question"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:564
+#: src/question-editor/components/QuestionEditor.jsx:578
 msgid "Question Editor Guide"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:568
+#: src/question-editor/components/QuestionEditor.jsx:582
 msgid "Create engaging questions for your quizzes. All fields marked with * are required."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:571
+#: src/question-editor/components/QuestionEditor.jsx:585
 #: src/quiz-editor/components/QuizEditor.jsx:809
 msgid "Pro Tip:"
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:571
+#: src/question-editor/components/QuestionEditor.jsx:585
 msgid "Use the feedback fields to provide helpful explanations that guide students' learning."
 msgstr ""
 
-#: src/question-editor/components/QuestionEditor.jsx:585
+#: src/question-editor/components/QuestionEditor.jsx:599
 msgid "This question is a draft. Dynamic quizzes won't draw it until you publish it."
 msgstr ""
 
@@ -7503,41 +7527,41 @@ msgstr ""
 msgid "Enter the main question text. You can use the formatting tools to add emphasis, lists, links, or images."
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:32
+#: src/question-editor/components/TaxonomySelector.jsx:36
 msgid "Organize questions into hierarchical categories. Type to search or create new categories."
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:33
+#: src/question-editor/components/TaxonomySelector.jsx:37
 msgid "Add tags to make questions easier to find. Type to search or create new tags."
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:95
+#: src/question-editor/components/TaxonomySelector.jsx:114
 msgid "Category created successfully!"
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:96
+#: src/question-editor/components/TaxonomySelector.jsx:115
 msgid "Tag created successfully!"
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:99
+#: src/question-editor/components/TaxonomySelector.jsx:118
 msgid "Failed to create."
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:117
+#: src/question-editor/components/TaxonomySelector.jsx:136
 msgid "Creating..."
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:123
-#: src/question-editor/components/TaxonomySelector.jsx:124
+#: src/question-editor/components/TaxonomySelector.jsx:142
+#: src/question-editor/components/TaxonomySelector.jsx:143
 msgid "Select or create..."
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:139
+#: src/question-editor/components/TaxonomySelector.jsx:163
 msgid "Press Enter to create"
 msgstr ""
 
-#: src/question-editor/components/TaxonomySelector.jsx:161
-#: src/question-editor/components/TaxonomySelector.jsx:162
+#: src/question-editor/components/TaxonomySelector.jsx:191
+#: src/question-editor/components/TaxonomySelector.jsx:192
 msgid "Press Enter to create new"
 msgstr ""
 
@@ -7655,67 +7679,69 @@ msgstr ""
 msgid "About Score-Banded Feedback"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:417
-msgid "Score-banded feedback is optional. When enabled, you can provide different feedback messages based on how well students perform. For example, students scoring 0-59%% might see \"Keep practicing\" while those scoring 80-100%% see \"Excellent work!\""
+#. translators: 1: a low score range, e.g. "0-59%", 2: a high score range, e.g. "80-100%".
+#: src/quiz-editor/components/FeedbackPanel.jsx:418
+#, js-format
+msgid "Score-banded feedback is optional. When enabled, you can provide different feedback messages based on how well students perform. For example, students scoring %1$s might see \"Keep practicing\" while those scoring %2$s see \"Excellent work!\""
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:420
+#: src/quiz-editor/components/FeedbackPanel.jsx:424
 msgid "Toggle the switch above to enable this feature and configure your feedback bands."
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:429
+#: src/quiz-editor/components/FeedbackPanel.jsx:433
 msgid "How Score Bands Work"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:431
+#: src/quiz-editor/components/FeedbackPanel.jsx:435
 msgid "Each band defines a score range (min to max) and a custom message. Both min and max are inclusive, so a score of exactly 80% would match a band of 80-100%."
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:434
+#: src/quiz-editor/components/FeedbackPanel.jsx:438
 msgid "Important:"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:434
+#: src/quiz-editor/components/FeedbackPanel.jsx:438
 msgid "Student scores are rounded to the nearest whole number before matching bands. For example, a score of 79.9% rounds to 80% and matches the 80-100% band, while 79.4% rounds to 79% and matches the 60-79% band."
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:437
+#: src/quiz-editor/components/FeedbackPanel.jsx:441
 msgid "Tip: Bands can touch at boundaries (e.g., 0-79 and 80-100) but should not overlap. When you add a new band, the system will automatically suggest the largest gap."
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:449
+#: src/quiz-editor/components/FeedbackPanel.jsx:453
 msgid "Validation Errors"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:466
+#: src/quiz-editor/components/FeedbackPanel.jsx:470
 msgid "Recommendations"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:482
+#: src/quiz-editor/components/FeedbackPanel.jsx:486
 msgid "Feedback bands configured correctly"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:483
+#: src/quiz-editor/components/FeedbackPanel.jsx:487
 msgid "All score ranges are covered without overlaps."
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:496
+#: src/quiz-editor/components/FeedbackPanel.jsx:500
 msgid "Feedback Bands:"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:505
+#: src/quiz-editor/components/FeedbackPanel.jsx:509
 msgid "Add Band"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:523
+#: src/quiz-editor/components/FeedbackPanel.jsx:527
 msgid "Add Another Band"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:529
+#: src/quiz-editor/components/FeedbackPanel.jsx:533
 msgid "Maximum bands reached"
 msgstr ""
 
-#: src/quiz-editor/components/FeedbackPanel.jsx:530
+#: src/quiz-editor/components/FeedbackPanel.jsx:534
 msgid "You can have up to 10 feedback bands. Remove a band to add a new one."
 msgstr ""
 
@@ -7868,77 +7894,77 @@ msgstr ""
 msgid "Analyze the completed attempts on this quiz for statistically unusual patterns (timing, answer similarity, shared devices). Separate from real-time proctoring; flags only direct reviewer attention and never change scores."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:464
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:460
 #: src/quiz-editor/templates/templateFields.js:145
 msgid "Require Desktop Browser"
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:465
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:461
 msgid "Block mobile and tablet devices from taking this quiz. Detection is based on user agent strings and may not be 100% accurate."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:471
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:473
 msgid "Mobile devices have limited proctoring support. Enable this to restrict quizzes to desktop browsers only."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:484
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:486
 msgid "Track student mastery over time and generate review quizzes for questions they need to practice"
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:494
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:496
 msgid "Enable Spaced Repetition"
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:495
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:497
 msgid "Questions from this quiz join each student’s review queue, scheduled with SM-2 or FSRS as set in School settings."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:507
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:509
 msgid "Students will see review prompts and can generate personalized review quizzes from questions they need to practice."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:523
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:525
 #: src/settings-panel/components/IntegrationsTab.jsx:462
 msgid "WP Fusion"
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:526
-msgid "Apply CRM tags through WP Fusion for this quiz, on top of the site-wide defaults. Logged-in users always sync. Guests sync only if they tick the marketing-consent checkbox shown on the guest email form — enable that checkbox under PressPrimer Quiz → Settings → General → Guest Email Consent."
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:528
+msgid "Apply CRM tags through WP Fusion for this quiz, on top of the site-wide defaults. Logged-in users always sync. Guests sync only if they tick the marketing-consent checkbox shown on the guest email form — enable that checkbox in this plugin’s Settings, on the General tab under Guest Email Consent."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:527
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:529
 msgid "Apply CRM tags through WP Fusion for this quiz, on top of the site-wide defaults. Logged-in users always sync. Guests sync only if they tick the marketing-consent checkbox shown on the guest email form."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:536
-msgid "These tags are added on top of the site-wide defaults set under PressPrimer Quiz → Settings → Integrations → WP Fusion."
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:538
+msgid "These tags are added on top of the site-wide defaults set in this plugin’s Settings, on the Integrations tab under WP Fusion."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:537
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:539
 msgid "These tags are added on top of the site-wide WP Fusion defaults."
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:540
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:542
 #: src/settings-panel/components/IntegrationsTab.jsx:38
 msgid "Sign-up (email registration)"
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:541
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:543
 #: src/settings-panel/components/IntegrationsTab.jsx:39
 msgid "Completion"
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:542
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:544
 #: src/settings-panel/components/IntegrationsTab.jsx:40
 msgid "Pass"
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:543
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:545
 #: src/settings-panel/components/IntegrationsTab.jsx:41
 msgid "Fail"
 msgstr ""
 
-#: src/quiz-editor/components/PremiumSettingsPanel.jsx:554
+#: src/quiz-editor/components/PremiumSettingsPanel.jsx:556
 #: src/settings-panel/components/IntegrationsTab.jsx:515
 msgid "Select tags…"
 msgstr ""
@@ -8043,7 +8069,7 @@ msgstr ""
 
 #: src/quiz-editor/components/QuizEditor.jsx:794
 #: src/quiz-editor/components/QuizEditor.jsx:858
-#: src/quiz-editor/components/SettingsPanel.jsx:1275
+#: src/quiz-editor/components/SettingsPanel.jsx:1286
 msgid "Save Quiz"
 msgstr ""
 
@@ -8893,66 +8919,76 @@ msgstr ""
 #. translators: %d: total number of questions in pool
 #: src/quiz-editor/components/SettingsPanel.jsx:1101
 #, js-format
-msgid "From a pool of %d available questions"
-msgstr ""
+msgid "From a pool of %d available question"
+msgid_plural "From a pool of %d available questions"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/quiz-editor/components/SettingsPanel.jsx:1104
 msgid "Save quiz and add questions to see pool size"
 msgstr ""
 
-#. translators: 1: number of questions, 2: pass percentage, 3: number of correct answers needed
-#: src/quiz-editor/components/SettingsPanel.jsx:1118
+#. translators: 1: pass percentage
+#: src/quiz-editor/components/SettingsPanel.jsx:1119
 #, js-format
-msgid "With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answers to pass."
+msgid "With 1 question and a %1$d%% pass rate, students need to answer it correctly to pass."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1130
+#. translators: 1: number of questions, 2: pass percentage, 3: number of correct answers needed
+#: src/quiz-editor/components/SettingsPanel.jsx:1124
+#, js-format
+msgid "With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answer to pass."
+msgid_plural "With %1$d questions and a %2$d%% pass rate, students need at least %3$d correct answers to pass."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/quiz-editor/components/SettingsPanel.jsx:1141
 msgid "Each attempt randomly selects from the full pool. Students may see different questions on retakes."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1144
+#: src/quiz-editor/components/SettingsPanel.jsx:1155
 msgid "Prefer Unseen Questions"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1145
+#: src/quiz-editor/components/SettingsPanel.jsx:1156
 msgid "When questions are selected for each attempt, prefer ones the student has not seen before, then the least recently seen. Applies to logged-in students only."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1163
+#: src/quiz-editor/components/SettingsPanel.jsx:1174
 #: src/quiz-editor/templates/templateFields.js:136
 msgid "Maximum Answers Per Question"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1164
+#: src/quiz-editor/components/SettingsPanel.jsx:1175
 msgid "Limit how many answer options each question shows per attempt. Correct answers are always included; remaining slots are filled with random distractors. Different attempts may see different subsets. If the number exceeds the available answers for a question, all answers will be shown."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1177
+#: src/quiz-editor/components/SettingsPanel.jsx:1188
 #: src/quiz-editor/templates/templateFields.js:136
 msgid "All answers"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1181
+#: src/quiz-editor/components/SettingsPanel.jsx:1192
 msgid "Leave empty to show all answers. Range: 2 to 8."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1201
+#: src/quiz-editor/components/SettingsPanel.jsx:1212
 msgid "Quiz-Level Display Defaults"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1204
+#: src/quiz-editor/components/SettingsPanel.jsx:1215
 msgid "Toggle which sections appear by default on the Start and Results pages for this quiz. Block and shortcode attributes can override these per instance."
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1235
+#: src/quiz-editor/components/SettingsPanel.jsx:1246
 msgid "Reset to defaults"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1245
+#: src/quiz-editor/components/SettingsPanel.jsx:1256
 msgid "Settings sections"
 msgstr ""
 
-#: src/quiz-editor/components/SettingsPanel.jsx:1250
+#: src/quiz-editor/components/SettingsPanel.jsx:1261
 msgid "Table of Contents"
 msgstr ""
 
@@ -9232,6 +9268,7 @@ msgid "When the student submitted the quiz"
 msgstr ""
 
 #: src/reports/components/AttemptDetailModal.jsx:473
+#: src/reports/components/RecentAttemptsReport.jsx:274
 msgid "Finished"
 msgstr ""
 
@@ -9310,6 +9347,10 @@ msgstr ""
 
 #: src/reports/components/QuizPerformanceReport.jsx:242
 msgid "Some quizzes have both practice and graded attempts. The figures below cover graded attempts only; practice attempts are excluded."
+msgstr ""
+
+#: src/reports/components/RecentAttemptsReport.jsx:260
+msgid "Time taken"
 msgstr ""
 
 #: src/reports/components/RecentAttemptsReport.jsx:309
@@ -9485,7 +9526,7 @@ msgid "Rate limit: %d requests per hour (shared across all users)"
 msgstr ""
 
 #: src/settings-panel/components/AiProviderSettings.jsx:423
-#: src/settings-panel/components/DataToolsTab.jsx:381
+#: src/settings-panel/components/DataToolsTab.jsx:384
 msgid "User"
 msgstr ""
 
@@ -9518,32 +9559,36 @@ msgstr ""
 msgid "No one has used AI generation this month."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:541
+#: src/settings-panel/components/AiProviderSettings.jsx:542
 msgid "Provider updated."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:549
+#: src/settings-panel/components/AiProviderSettings.jsx:550
 msgid "Failed to update provider."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:572
-#: src/settings-panel/components/AiProviderSettings.jsx:579
+#: src/settings-panel/components/AiProviderSettings.jsx:573
+#: src/settings-panel/components/AiProviderSettings.jsx:580
 msgid "AI Provider"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:575
+#: src/settings-panel/components/AiProviderSettings.jsx:576
 msgid "Configure an AI provider to enable AI-powered question generation. Keys are encrypted at rest and never sent to the browser in plaintext."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:595
+#: src/settings-panel/components/AiProviderSettings.jsx:596
 msgid "The active provider is used for all AI requests across the site."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:630
+#: src/settings-panel/components/AiProviderSettings.jsx:631
 msgid "Your data, your account"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:631
+#: src/settings-panel/components/AiProviderSettings.jsx:634
+msgid "API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features."
+msgstr ""
+
+#: src/settings-panel/components/AiProviderSettings.jsx:635
 msgid "API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features. PressPrimer never receives your key or content."
 msgstr ""
 
@@ -9789,163 +9834,198 @@ msgid "Maximum width of the quiz container. Set lower values for better readabil
 msgstr ""
 
 #. translators: %s: user id.
-#: src/settings-panel/components/DataToolsTab.jsx:134
+#: src/settings-panel/components/DataToolsTab.jsx:129
 #, js-format
 msgid "User #%s (by ID)"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:195
+#: src/settings-panel/components/DataToolsTab.jsx:190
 msgid "Could not load the preview."
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:234
+#: src/settings-panel/components/DataToolsTab.jsx:229
 msgid "quiz title"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:236
+#: src/settings-panel/components/DataToolsTab.jsx:231
 msgid "username"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:294
+#: src/settings-panel/components/DataToolsTab.jsx:289
 msgid "Quiz progress reset."
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:300
+#: src/settings-panel/components/DataToolsTab.jsx:295
 msgid "The reset could not be completed."
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:315
+#: src/settings-panel/components/DataToolsTab.jsx:310
 msgid "By"
 msgstr ""
 
 #. translators: %d: user id.
-#: src/settings-panel/components/DataToolsTab.jsx:322
+#: src/settings-panel/components/DataToolsTab.jsx:317
 #, js-format
 msgid "User #%d"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:326
-#: src/settings-panel/components/DataToolsTab.jsx:367
+#: src/settings-panel/components/DataToolsTab.jsx:321
+#: src/settings-panel/components/DataToolsTab.jsx:370
 msgid "Scope"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:340
+#: src/settings-panel/components/DataToolsTab.jsx:335
 msgid "Deleted"
 msgstr ""
 
-#. translators: 1: attempt count, 2: answer-record count.
-#: src/settings-panel/components/DataToolsTab.jsx:345
+#. translators: 1: attempt count, e.g. "3 attempts", 2: answer-record count, e.g. "12 records".
+#: src/settings-panel/components/DataToolsTab.jsx:340
 #, js-format
-msgid "%1$s attempts, %2$s records"
+msgid "%1$s, %2$s"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:356
+#. translators: %s: attempt count.
+#: src/settings-panel/components/DataToolsTab.jsx:343
+#: src/settings-panel/components/DataToolsTab.jsx:579
+#, js-format
+msgid "%s attempt"
+msgid_plural "%s attempts"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: answer-record count.
+#: src/settings-panel/components/DataToolsTab.jsx:348
+#, js-format
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/settings-panel/components/DataToolsTab.jsx:359
 msgid "Reset Quiz Progress"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:359
+#: src/settings-panel/components/DataToolsTab.jsx:362
 msgid "Permanently delete quiz attempts for a user, a quiz, or a single user on a quiz. Quiz content, questions, and banks are never affected."
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:371
+#: src/settings-panel/components/DataToolsTab.jsx:374
 msgid "By user"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:372
+#: src/settings-panel/components/DataToolsTab.jsx:375
 msgid "By quiz"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:373
+#: src/settings-panel/components/DataToolsTab.jsx:376
 msgid "By user + quiz"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:387
+#: src/settings-panel/components/DataToolsTab.jsx:390
 msgid "Search by name, login, or email"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:407
+#: src/settings-panel/components/DataToolsTab.jsx:410
 msgid "Select a quiz"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:431
+#: src/settings-panel/components/DataToolsTab.jsx:434
 msgid "Deleted user"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:439
+#: src/settings-panel/components/DataToolsTab.jsx:442
 msgid "No attempts match this selection."
 msgstr ""
 
 #. translators: 1: total attempts, 2: completed, 3: in progress.
-#: src/settings-panel/components/DataToolsTab.jsx:446
+#: src/settings-panel/components/DataToolsTab.jsx:449
 #, js-format
-msgid "Will delete %1$s attempts (%2$s completed, %3$s in progress)."
-msgstr ""
+msgid "Will delete %1$s attempt (%2$s completed, %3$s in progress)."
+msgid_plural "Will delete %1$s attempts (%2$s completed, %3$s in progress)."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: abandoned attempt count.
-#: src/settings-panel/components/DataToolsTab.jsx:457
+#: src/settings-panel/components/DataToolsTab.jsx:462
 #, js-format
 msgid "Includes %s abandoned."
 msgstr ""
 
 #. translators: %s: answer-record (attempt item) count.
-#: src/settings-panel/components/DataToolsTab.jsx:464
+#: src/settings-panel/components/DataToolsTab.jsx:469
 #, js-format
-msgid "%s answer records."
-msgstr ""
+msgid "%s answer record."
+msgid_plural "%s answer records."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: guest attempt count.
-#: src/settings-panel/components/DataToolsTab.jsx:470
+#: src/settings-panel/components/DataToolsTab.jsx:475
 #, js-format
-msgid "Includes %s guest attempts."
-msgstr ""
+msgid "Includes %s guest attempt."
+msgid_plural "Includes %s guest attempts."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: 1: start date, 2: end date.
-#: src/settings-panel/components/DataToolsTab.jsx:478
+#: src/settings-panel/components/DataToolsTab.jsx:483
 #, js-format
 msgid "From %1$s to %2$s."
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:498
+#: src/settings-panel/components/DataToolsTab.jsx:503
 msgid "This permanently deletes the attempts above and cannot be undone."
 msgstr ""
 
 #. translators: %s: "quiz title" or "username".
-#: src/settings-panel/components/DataToolsTab.jsx:508
+#: src/settings-panel/components/DataToolsTab.jsx:513
 #, js-format
 msgid "Type the %s to confirm:"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:520
+#: src/settings-panel/components/DataToolsTab.jsx:525
 msgid "Confirmation text"
 msgstr ""
 
 #. translators: 1: attempt count, 2: scope label.
-#: src/settings-panel/components/DataToolsTab.jsx:535
+#: src/settings-panel/components/DataToolsTab.jsx:540
 #, js-format
-msgid "Delete %1$s attempts for \"%2$s\""
-msgstr ""
+msgid "Delete %1$s attempt for \"%2$s\""
+msgid_plural "Delete %1$s attempts for \"%2$s\""
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: 1: deleted so far, 2: total.
-#: src/settings-panel/components/DataToolsTab.jsx:555
+#: src/settings-panel/components/DataToolsTab.jsx:560
 #, js-format
-msgid "Deleted %1$s of %2$s attempts…"
-msgstr ""
+msgid "Deleted %1$s of %2$s attempt…"
+msgid_plural "Deleted %1$s of %2$s attempts…"
+msgstr[0] ""
+msgstr[1] ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:568
+#: src/settings-panel/components/DataToolsTab.jsx:573
 msgid "Reset complete"
 msgstr ""
 
-#. translators: 1: attempt count, 2: answer-record count.
-#: src/settings-panel/components/DataToolsTab.jsx:571
+#. translators: 1: attempt count, e.g. "3 attempts", 2: answer-record count, e.g. "12 answer records".
+#: src/settings-panel/components/DataToolsTab.jsx:576
 #, js-format
-msgid "Deleted %1$s attempts and %2$s answer records."
+msgid "Deleted %1$s and %2$s."
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:581
+#. translators: %s: answer-record count.
+#: src/settings-panel/components/DataToolsTab.jsx:584
+#, js-format
+msgid "%s answer record"
+msgid_plural "%s answer records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/settings-panel/components/DataToolsTab.jsx:594
 msgid "Recent reset operations"
 msgstr ""
 
-#: src/settings-panel/components/DataToolsTab.jsx:592
+#: src/settings-panel/components/DataToolsTab.jsx:605
 msgid "No reset operations yet."
 msgstr ""
 
@@ -10350,59 +10430,79 @@ msgstr ""
 msgid "Create page for me"
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:373
+#: src/settings-panel/components/GeneralTab.jsx:371
+msgid "Dashboard Width"
+msgstr ""
+
+#: src/settings-panel/components/GeneralTab.jsx:372
+msgid "How wide the dashboard is on its page. Wide and Full width let it grow past a narrow theme column, so its sidebar fits. A dashboard block with a width of its own (set in the block toolbar) keeps that width."
+msgstr ""
+
+#: src/settings-panel/components/GeneralTab.jsx:379
+msgid "Theme's content width"
+msgstr ""
+
+#: src/settings-panel/components/GeneralTab.jsx:380
+msgid "Wide"
+msgstr ""
+
+#: src/settings-panel/components/GeneralTab.jsx:381
+msgid "Full width"
+msgstr ""
+
+#: src/settings-panel/components/GeneralTab.jsx:391
 msgid "View page"
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:377
+#: src/settings-panel/components/GeneralTab.jsx:395
 msgid "Edit page"
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:385
+#: src/settings-panel/components/GeneralTab.jsx:403
 msgid "Tip: if your site uses page caching, exclude the dashboard page from the cache so it always loads fresh. Most caching plugins skip logged-in users automatically."
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:393
+#: src/settings-panel/components/GeneralTab.jsx:411
 msgid "This page is your static front page"
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:394
+#: src/settings-panel/components/GeneralTab.jsx:412
 msgid "WordPress does not reliably render app-style pages as the static front page. Choose a different page for the dashboard."
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:403
+#: src/settings-panel/components/GeneralTab.jsx:421
 msgid "The selected dashboard page is missing or unpublished"
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:404
+#: src/settings-panel/components/GeneralTab.jsx:422
 msgid "Links to the dashboard are hidden until you select a published page."
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:412
+#: src/settings-panel/components/GeneralTab.jsx:430
 msgid "Math Notation"
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:415
+#: src/settings-panel/components/GeneralTab.jsx:433
 msgid "Render mathematical notation (LaTeX) in questions, answers, and feedback. Off by default; turning it on also adds an Insert Math control to the question editor."
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:420
+#: src/settings-panel/components/GeneralTab.jsx:438
 msgid "Enable math notation (LaTeX)"
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:421
+#: src/settings-panel/components/GeneralTab.jsx:439
 msgid "Write inline math as \\( x^2 \\) or a centered block as \\[ ... \\]. The math library loads only on quizzes that contain notation."
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:435
+#: src/settings-panel/components/GeneralTab.jsx:453
 msgid "Setup Tour"
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:438
+#: src/settings-panel/components/GeneralTab.jsx:456
 msgid "Build a real quiz step by step with the guide, in your own screens. If you closed it partway, it picks up where you left off."
 msgstr ""
 
-#: src/settings-panel/components/GeneralTab.jsx:443
+#: src/settings-panel/components/GeneralTab.jsx:461
 msgid "Open the setup tour"
 msgstr ""
 
@@ -10452,7 +10552,7 @@ msgid "LearnDash Not Detected"
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:367
-msgid "Install and activate LearnDash to enable this integration. Once active, you can attach PressPrimer quizzes to courses, lessons, and topics."
+msgid "Install and activate LearnDash to enable this integration. Once active, you can attach quizzes to courses, lessons, and topics."
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:376
@@ -10468,7 +10568,7 @@ msgid "This message appears on course pages when the quiz is restricted until al
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:403
-#: src/settings-panel/components/SettingsPage.jsx:354
+#: src/settings-panel/components/SettingsPage.jsx:356
 msgid "Save Settings"
 msgstr ""
 
@@ -10477,7 +10577,7 @@ msgid "LearnPress Not Detected"
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:423
-msgid "Install and activate LearnPress to enable this integration. Once active, you can attach PressPrimer quizzes to lessons."
+msgid "Install and activate LearnPress to enable this integration. Once active, you can attach quizzes to lessons."
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:436
@@ -10485,7 +10585,7 @@ msgid "LifterLMS Not Detected"
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:437
-msgid "Install and activate LifterLMS to enable this integration. Once active, you can attach PressPrimer quizzes to lessons."
+msgid "Install and activate LifterLMS to enable this integration. Once active, you can attach quizzes to lessons."
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:450
@@ -10493,11 +10593,11 @@ msgid "Tutor LMS Not Detected"
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:451
-msgid "Install and activate Tutor LMS to enable this integration. Once active, you can attach PressPrimer quizzes to lessons."
+msgid "Install and activate Tutor LMS to enable this integration. Once active, you can attach quizzes to lessons."
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:465
-msgid "Apply CRM tags through WP Fusion when visitors take your quizzes. Logged-in users always sync; guests sync only if they tick the marketing-consent checkbox on the guest email form, which you enable under PressPrimer Quiz → Settings → General → Guest Email Consent. These are the site-wide defaults — individual quizzes can add their own tags in the quiz editor’s Premium Settings tab."
+msgid "Apply CRM tags through WP Fusion when visitors take your quizzes. Logged-in users always sync; guests sync only if they tick the marketing-consent checkbox on the guest email form, which you enable on the General tab under Guest Email Consent. These are the site-wide defaults — individual quizzes can add their own tags in the quiz editor’s Premium Settings tab."
 msgstr ""
 
 #: src/settings-panel/components/IntegrationsTab.jsx:479
@@ -10528,24 +10628,24 @@ msgstr ""
 msgid "Refresh tags"
 msgstr ""
 
-#: src/settings-panel/components/SettingsPage.jsx:92
+#: src/settings-panel/components/SettingsPage.jsx:94
 msgid "Templates"
 msgstr ""
 
-#: src/settings-panel/components/SettingsPage.jsx:106
+#: src/settings-panel/components/SettingsPage.jsx:108
 msgid "Data Tools"
 msgstr ""
 
-#: src/settings-panel/components/SettingsPage.jsx:259
+#: src/settings-panel/components/SettingsPage.jsx:261
 msgid "Settings saved successfully!"
 msgstr ""
 
-#: src/settings-panel/components/SettingsPage.jsx:272
-#: src/settings-panel/components/SettingsPage.jsx:276
+#: src/settings-panel/components/SettingsPage.jsx:274
+#: src/settings-panel/components/SettingsPage.jsx:278
 msgid "Failed to save settings."
 msgstr ""
 
-#: src/settings-panel/components/SettingsPage.jsx:298
+#: src/settings-panel/components/SettingsPage.jsx:300
 msgid "Configure your quiz plugin settings, integrations, and preferences."
 msgstr ""
 
@@ -10946,12 +11046,12 @@ msgstr ""
 msgid "Export CSV"
 msgstr ""
 
-#: src/utils/ConsentBadge.jsx:34
+#: src/utils/ConsentBadge.jsx:29
 msgid "Marketing consent given"
 msgstr ""
 
 #. translators: %s: date and time consent was given.
-#: src/utils/ConsentBadge.jsx:37
+#: src/utils/ConsentBadge.jsx:32
 #, js-format
 msgid "Marketing consent given on %s"
 msgstr ""

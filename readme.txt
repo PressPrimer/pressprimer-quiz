@@ -3,7 +3,7 @@ Contributors: pressprimer
 Tags: quiz, exam, assessment, lms, learndash
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 3.1.5
+Stable tag: 3.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -312,6 +312,58 @@ Dismissing the sign-up is remembered on your own site only.
 
 == Changelog ==
 
+= 3.2.0 =
+* Added: The quiz, question and question bank editors can now open on the front-end dashboard with PressPrimer Quiz Educator 3.2.
+* Added: Draft questions. Mark a question as a draft or publish it from the question editor or the Questions list.
+* Added: A setup tour for new sites. After a fresh install, the admin who activated the plugin lands on the Dashboard, where the tour walks them through building a real first quiz.
+* Added: Admins can sign up for tips on building better quizzes at the end of the setup tour or from a Dashboard card.
+* Added: WordPress's privacy policy guide now has a section on what PressPrimer Quiz stores.
+* Added: A Monthly Limit per Teacher setting in Settings > Integrations caps how many AI items each teacher can use per month.
+* Added: Export CSV on the Recent Attempts report.
+* Added: A Dashboard Width setting, and Wide and Full width for the dashboard block, so the front-end dashboard can be wider than a narrow theme column.
+* Added: The quiz editor's Premium Settings tab shows admins the options other PressPrimer Quiz plans add.
+* Added: Results emails can use tokens supplied by add-ons.
+* Added: For developers: REST endpoints and editor hooks for building quizzes, questions and banks outside wp-admin, and the pressprimer_quiz_show_prompts and pressprimer_quiz_source_url_query_args filters.
+* Changed: Rules on a teacher's dynamic quiz draw only from questions that teacher can use.
+* Changed: Dynamic quizzes draw only published questions. The update publishes existing draft questions once.
+* Changed: The setup tour is for site administrators only.
+* Improved: The question editor in wp-admin opens faster.
+* Improved: Text pasted into questions and answers from Word, Google Docs, web pages or AI tools no longer brings stray formatting with it.
+* Improved: AI question generation keeps the questions you haven't added yet on screen after you save some.
+* Improved: The front-end dashboard's sidebar is narrower and can collapse to icons.
+* Improved: Report tables scroll inside their card on narrow screens.
+* Improved: The Upgrade page lists each plan's features, including what's new in 3.2.
+* Improved: The Plugins screen and Settings > Status link to the WordPress.org support forum.
+* Fixed: Quizzes attached to LearnDash lessons and topics now appear with LearnDash's Modern UI (Course Page), and course quizzes appear on Legacy-theme course pages.
+* Fixed: The Tutor LMS and LifterLMS lesson quiz pickers say "No quizzes found" when a search finds nothing.
+* Fixed: Teachers can save questions only into their own question banks.
+* Fixed: Teachers can no longer see or copy questions and banks they can't use.
+* Fixed: Copying a quiz keeps its Practice Mode and Question Exposure Control settings.
+* Fixed: Saving a quiz or quiz template without opening every tab no longer resets settings on the tabs you didn't open.
+* Fixed: A quiz's Require Desktop Browser setting now saves.
+* Fixed: Permanently deleting a question no longer deletes Media Library images that PressPrimer Quiz didn't upload.
+* Fixed: Sorting in the Recent Attempts and Quiz Performance reports now works.
+* Fixed: Reports and the Dashboard count attempts by your site's time zone and show dates in your site's date and time formats.
+* Fixed: Question, quiz and bank dates follow your site's time zone on hosts whose database runs in another time zone.
+* Fixed: The notice shown after 100 completed attempts now opens its links when a popup blocker is on.
+* Fixed: On mid-size screens, the quiz editor's Add Questions list no longer slides under the admin menu.
+* Fixed: Settings > Integrations shows each AI provider's own saved key.
+* Fixed: When AI isn't set up, teachers no longer see the Generate with AI tab in question banks.
+* Fixed: AI generation now says so when an OpenAI response is cut off at its length limit.
+* Fixed: Guests can no longer start a quiz that requires logging in or an email without meeting that requirement.
+* Fixed: Score-banded feedback now shows for scores between two bands, such as 79.5%.
+* Fixed: Wrong answers no longer show "Partial credit: 0.00 points" when a quiz hides points.
+* Fixed: Text with a count of one now reads correctly, such as "1 attempt" instead of "1 attempts".
+* Fixed: Apply template no longer offers teachers premium presets they can't use.
+* Fixed: White-label branding now also covers the AI and WP Fusion settings, the LMS integration text and the block inserter.
+* Fixed: Add-on screens on the front-end dashboard now show their translations, and form fields look right under themes such as Astra.
+* Fixed: Switching a question to True/False fills in "True" and "False".
+* Fixed: A question or answer that reads "0" can now be saved, and AI question generation no longer drops an answer that reads "0".
+* Fixed: Reactivating PressPrimer Quiz no longer removes the add-ons' permissions from the PressPrimer Teacher role.
+* Fixed: Deleting PressPrimer Quiz with Remove Data on Uninstall turned on no longer deletes the settings and licenses of add-ons that are still installed.
+* Deprecated: The pressprimer_quiz_search_question_author_ids filter, which is no longer applied, and PressPrimer_Quiz_Upgrade_Page's feature list methods.
+* Removed: The unused admin-ajax actions pressprimer_quiz_get_available_questions, pressprimer_quiz_add_quiz_questions and pressprimer_quiz_remove_quiz_question.
+
 = 3.1.5 =
 * Fixed: On LearnDash lessons and topics with a quiz attached, the Mark Complete button now stays hidden until the student passes the quiz in LearnDash's modern design and in Focus Mode. Before, a button showed that did nothing when clicked.
 * Fixed: LifterLMS lessons that require a passing quiz score can no longer be marked complete without one.
@@ -515,6 +567,9 @@ Dismissing the sign-up is remembered on your own site only.
 * Full internationalization support
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+Adds draft questions, a setup tour, a monthly AI limit per teacher and a Recent Attempts CSV export. A one-time update publishes existing draft questions and corrects stored dates on some hosts. Update PressPrimer Quiz before its add-ons.
 
 = 3.1.5 =
 Fixes lesson completion for quizzes on LearnDash and LifterLMS lessons. Recommended for sites using either.

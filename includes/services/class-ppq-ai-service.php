@@ -1841,6 +1841,7 @@ class PressPrimer_Quiz_AI_Service {
 	 * Validates and normalizes a single question structure.
 	 *
 	 * @since 1.0.0
+	 * @since 3.2.0 Only a blank answer is dropped: an answer reading "0" is kept.
 	 *
 	 * @param array $question Question data.
 	 * @param int   $index    Question index for error messages.
@@ -1932,14 +1933,16 @@ class PressPrimer_Quiz_AI_Service {
 			'feedback_incorrect' => isset( $question['feedback_incorrect'] ) ? sanitize_textarea_field( $question['feedback_incorrect'] ) : '',
 		];
 
-		// Normalize answers
+		// Normalize answers. An answer is dropped only when it is blank: "0" is an
+		// answer (empty() would drop it).
 		foreach ( $question['answers'] as $answer ) {
-			if ( empty( $answer['text'] ) ) {
+			$answer_text = isset( $answer['text'] ) && is_scalar( $answer['text'] ) ? trim( (string) $answer['text'] ) : '';
+			if ( '' === $answer_text ) {
 				continue;
 			}
 
 			$normalized['answers'][] = [
-				'text'       => sanitize_textarea_field( $answer['text'] ),
+				'text'       => sanitize_textarea_field( $answer_text ),
 				'is_correct' => ! empty( $answer['is_correct'] ),
 				'feedback'   => isset( $answer['feedback'] ) ? sanitize_textarea_field( $answer['feedback'] ) : '',
 			];

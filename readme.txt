@@ -361,6 +361,7 @@ Dismissing the sign-up is remembered on your own site only.
 * Fixed: A question or answer that reads "0" can now be saved, and AI question generation no longer drops an answer that reads "0".
 * Fixed: Reactivating PressPrimer Quiz no longer removes the add-ons' permissions from the PressPrimer Teacher role.
 * Fixed: Deleting PressPrimer Quiz with Remove Data on Uninstall turned on no longer deletes the settings and licenses of add-ons that are still installed.
+* Fixed: On PHP 8.5, a question with no difficulty set wrote a deprecation notice to the debug log.
 * Deprecated: The pressprimer_quiz_search_question_author_ids filter, which is no longer applied, and PressPrimer_Quiz_Upgrade_Page's feature list methods.
 * Removed: The unused admin-ajax actions pressprimer_quiz_get_available_questions, pressprimer_quiz_add_quiz_questions and pressprimer_quiz_remove_quiz_question.
 

@@ -1085,7 +1085,7 @@ class PressPrimer_Quiz_Admin_Banks {
 									'advanced'     => __( 'Advanced', 'pressprimer-quiz' ),
 									'expert'       => __( 'Expert', 'pressprimer-quiz' ),
 								];
-								$difficulty_label  = isset( $difficulty_labels[ $question->difficulty_author ] ) ? $difficulty_labels[ $question->difficulty_author ] : $question->difficulty_author;
+								$difficulty_label  = isset( $question->difficulty_author, $difficulty_labels[ $question->difficulty_author ] ) ? $difficulty_labels[ $question->difficulty_author ] : $question->difficulty_author;
 
 								// Get categories
 								$categories     = $question->get_categories();

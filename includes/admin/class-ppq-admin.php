@@ -951,7 +951,7 @@ class PressPrimer_Quiz_Admin {
 					'advanced'     => __( 'Advanced', 'pressprimer-quiz' ),
 					'expert'       => __( 'Expert', 'pressprimer-quiz' ),
 				];
-				$difficulty_label  = isset( $difficulty_labels[ $row->difficulty_author ] ) ? $difficulty_labels[ $row->difficulty_author ] : $row->difficulty_author;
+				$difficulty_label  = isset( $row->difficulty_author, $difficulty_labels[ $row->difficulty_author ] ) ? $difficulty_labels[ $row->difficulty_author ] : $row->difficulty_author;
 
 				// Get categories for this question.
 				$category_names = [];
@@ -1094,7 +1094,7 @@ class PressPrimer_Quiz_Admin {
 					'advanced'     => __( 'Advanced', 'pressprimer-quiz' ),
 					'expert'       => __( 'Expert', 'pressprimer-quiz' ),
 				];
-				$difficulty_label  = isset( $difficulty_labels[ $row->difficulty_author ] ) ? $difficulty_labels[ $row->difficulty_author ] : $row->difficulty_author;
+				$difficulty_label  = isset( $row->difficulty_author, $difficulty_labels[ $row->difficulty_author ] ) ? $difficulty_labels[ $row->difficulty_author ] : $row->difficulty_author;
 
 				// Get categories for this question
 				$categories     = [];

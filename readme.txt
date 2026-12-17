@@ -3,7 +3,7 @@ Contributors: pressprimer
 Tags: quiz, exam, assessment, lms, learndash
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 3.2.0
+Stable tag: 3.2.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -312,6 +312,9 @@ Dismissing the sign-up is remembered on your own site only.
 
 == Changelog ==
 
+= 3.2.1 =
+* Fixed: A crafted PDF uploaded for AI question generation can no longer stall or crash the upload. The bundled PDF parser is updated to version 2.15.0.
+
 = 3.2.0 =
 * Added: The quiz, question and question bank editors can now open on the front-end dashboard with PressPrimer Quiz Educator 3.2.
 * Added: Draft questions. Mark a question as a draft or publish it from the question editor or the Questions list.
@@ -569,6 +572,9 @@ Dismissing the sign-up is remembered on your own site only.
 * Full internationalization support
 
 == Upgrade Notice ==
+
+= 3.2.1 =
+Security fix for PDF uploads in AI question generation. Recommended for all sites.
 
 = 3.2.0 =
 Adds draft questions, a setup tour, a monthly AI limit per teacher and a Recent Attempts CSV export. A one-time update publishes existing draft questions and corrects stored dates on some hosts. Update PressPrimer Quiz before its add-ons.

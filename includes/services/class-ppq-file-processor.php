@@ -345,7 +345,8 @@ class PressPrimer_Quiz_File_Processor {
 			$text = $this->filter_garbage_text( $text );
 
 			return $text;
-		} catch ( \Exception $e ) {
+		} catch ( \Throwable $e ) {
+			// Throwable, not Exception: a malformed PDF can raise an Error (a TypeError, say) inside the parser.
 			return new WP_Error(
 				'ppq_pdf_parser_error',
 				$e->getMessage()

@@ -957,12 +957,18 @@ class PressPrimer_Quiz_File_Processor {
 		// Suppress XML errors
 		$use_errors = libxml_use_internal_errors( true );
 
+		// Entities are never substituted and nothing is fetched over the network.
 		$dom = new DOMDocument();
-		$dom->loadXML( $xml_content, LIBXML_NOENT | LIBXML_XINCLUDE | LIBXML_NOERROR | LIBXML_NOWARNING );
+		$dom->loadXML( $xml_content, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING );
 
 		// Clear errors
 		libxml_clear_errors();
 		libxml_use_internal_errors( $use_errors );
+
+		// Word never writes a DTD here, so a document that declares one is refused.
+		if ( null !== $dom->doctype ) {
+			return '';
+		}
 
 		$text = '';
 

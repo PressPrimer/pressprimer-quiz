@@ -3,7 +3,7 @@ Contributors: pressprimer
 Tags: quiz, exam, assessment, lms, learndash
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 3.2.1
+Stable tag: 3.2.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -312,6 +312,9 @@ Dismissing the sign-up is remembered on your own site only.
 
 == Changelog ==
 
+= 3.2.2 =
+* Fixed: A Word document uploaded for AI question generation can no longer read files from the server. Reported by amberloop.
+
 = 3.2.1 =
 * Fixed: A crafted PDF uploaded for AI question generation can no longer stall or crash the upload. The bundled PDF parser is updated to version 2.15.0.
 
@@ -572,6 +575,9 @@ Dismissing the sign-up is remembered on your own site only.
 * Full internationalization support
 
 == Upgrade Notice ==
+
+= 3.2.2 =
+Security fix for Word document uploads in AI question generation. Recommended for all sites.
 
 = 3.2.1 =
 Security fix for PDF uploads in AI question generation. Recommended for all sites.

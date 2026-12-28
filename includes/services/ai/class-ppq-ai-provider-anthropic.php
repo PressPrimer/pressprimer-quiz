@@ -54,12 +54,16 @@ class PressPrimer_Quiz_AI_Provider_Anthropic implements PressPrimer_Quiz_AI_Prov
 	const API_VERSION = '2023-06-01';
 
 	/**
-	 * Default model (mirrors PressPrimer Assignment).
+	 * Default model.
+	 *
+	 * Used when the account's model list can't be read. With a list, the
+	 * default is the newest Sonnet model pick_default_model() finds in it.
 	 *
 	 * @since 3.0.0
+	 * @since 3.2.3 claude-sonnet-5-6.
 	 * @var string
 	 */
-	const DEFAULT_MODEL = 'claude-sonnet-4-6';
+	const DEFAULT_MODEL = 'claude-sonnet-5-6';
 
 	/**
 	 * Max output tokens (mirrors PressPrimer Assignment).
@@ -130,10 +134,10 @@ class PressPrimer_Quiz_AI_Provider_Anthropic implements PressPrimer_Quiz_AI_Prov
 	 */
 	public function get_models(): array {
 		$models = array(
-			'claude-sonnet-5',             // newest balanced model.
-			self::DEFAULT_MODEL,           // claude-sonnet-4-6 — balanced (default).
-			'claude-opus-4-8',             // most capable.
-			'claude-haiku-4-5-20251001',   // fastest / lowest cost.
+			self::DEFAULT_MODEL, // claude-sonnet-5-6 — balanced (default).
+			'claude-opus-5-6',   // more capable.
+			'claude-fable-5-2',  // most capable.
+			'claude-haiku-5-5',  // fastest / lowest cost.
 		);
 
 		/**
@@ -150,6 +154,39 @@ class PressPrimer_Quiz_AI_Provider_Anthropic implements PressPrimer_Quiz_AI_Prov
 		}
 
 		return array_values( array_unique( array_filter( $models, 'is_string' ) ) );
+	}
+
+	/**
+	 * Pick the default model from a list of the account's model ids.
+	 *
+	 * Returns the highest-versioned Sonnet model in the list
+	 * (claude-sonnet-5-6 over claude-sonnet-5), so a newly released Sonnet
+	 * becomes the default without a plugin update.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param array $ids Model ids.
+	 * @return string Model id, or '' when the list has no Sonnet model.
+	 */
+	public function pick_default_model( array $ids ): string {
+		$best         = '';
+		$best_version = array( -1, -1 );
+
+		foreach ( $ids as $id ) {
+			// claude-sonnet-5-6, claude-sonnet-5, claude-sonnet-4-20250514.
+			if ( ! is_string( $id ) || ! preg_match( '/^claude-sonnet-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/', $id, $matches ) ) {
+				continue;
+			}
+
+			$version = array( (int) $matches[1], isset( $matches[2] ) && '' !== $matches[2] ? (int) $matches[2] : 0 );
+
+			if ( $version > $best_version ) {
+				$best         = $id;
+				$best_version = $version;
+			}
+		}
+
+		return $best;
 	}
 
 	/**

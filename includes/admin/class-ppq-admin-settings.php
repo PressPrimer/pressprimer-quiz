@@ -1707,6 +1707,7 @@ Good luck with your studies!',
 				$fetched_models = PressPrimer_Quiz_AI_Service::get_available_models( $api_key );
 				if ( ! is_wp_error( $fetched_models ) ) {
 					$available_models = $fetched_models;
+					PressPrimer_Quiz_AI_Service::prime_automatic_model( 'openai', $fetched_models );
 				}
 			}
 		}
@@ -1729,7 +1730,9 @@ Good luck with your studies!',
 				'label'     => $plabel,
 				'status'    => $pstatus,
 				'models'    => $pmodels,
-				'modelPref' => PressPrimer_Quiz_AI_Service::get_site_model( $pid ),
+				// The chosen model ('' = Automatic) and what Automatic uses now.
+				'modelPref' => PressPrimer_Quiz_AI_Service::get_stored_site_model( $pid ),
+				'modelAuto' => $pstatus['configured'] ? PressPrimer_Quiz_AI_Service::get_automatic_model( $pid ) : '',
 			];
 		}
 		$ai_block = [

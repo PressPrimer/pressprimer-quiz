@@ -4845,6 +4845,8 @@ class PressPrimer_Quiz_REST_Controller {
 			if ( is_wp_error( $models ) ) {
 				return new WP_Error( 'fetch_failed', $models->get_error_message(), [ 'status' => 500 ] );
 			}
+
+			PressPrimer_Quiz_AI_Service::prime_automatic_model( 'openai', $models );
 		} elseif ( 'anthropic' === $provider ) {
 			$provider_obj = $providers[ $provider ];
 			$api_key      = PressPrimer_Quiz_AI_Service::get_api_key_for_provider( 'anthropic' );
@@ -4859,6 +4861,7 @@ class PressPrimer_Quiz_REST_Controller {
 
 				if ( ! is_wp_error( $live ) && ! empty( $live ) ) {
 					$models = $live;
+					PressPrimer_Quiz_AI_Service::prime_automatic_model( 'anthropic', $live );
 				}
 			}
 
@@ -4871,9 +4874,11 @@ class PressPrimer_Quiz_REST_Controller {
 
 		return new WP_REST_Response(
 			[
-				'success'  => true,
-				'provider' => $provider,
-				'models'   => $models,
+				'success'   => true,
+				'provider'  => $provider,
+				'models'    => $models,
+				// What the Automatic choice uses now.
+				'automatic' => PressPrimer_Quiz_AI_Service::get_automatic_model( $provider ),
 			],
 			200
 		);

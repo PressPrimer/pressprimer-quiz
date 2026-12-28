@@ -259,12 +259,16 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
  * @param {string}   props.providerId     Active provider id.
  * @param {string}   props.label          Active provider label.
  * @param {Array}    props.models         Available model ids.
- * @param {string}   props.selectedModel  Currently selected model.
- * @param {Function} props.onModelsChange Called with a refreshed model list.
+ * @param {string}   props.selectedModel  Chosen model ('' = Automatic).
+ * @param {string}   props.automaticModel Model the Automatic choice uses now.
+ * @param {Function} props.onModelsChange Called with a refreshed model list (and the automatic model).
  * @param {Function} props.onModelChange  Called when the model selection changes.
  * @return {JSX.Element} The selector.
  */
-const ModelSelector = ( { providerId, label, models, selectedModel, onModelsChange, onModelChange } ) => {
+// Select value for the Automatic choice (saved as no chosen model).
+const AUTOMATIC_MODEL = '__automatic__';
+
+const ModelSelector = ( { providerId, label, models, selectedModel, automaticModel, onModelsChange, onModelChange } ) => {
 	const [ loadingModels, setLoadingModels ] = useState( false );
 
 	const fetchModels = async () => {
@@ -274,7 +278,7 @@ const ModelSelector = ( { providerId, label, models, selectedModel, onModelsChan
 				path: `/ppq/v1/settings/api-models?provider=${ encodeURIComponent( providerId ) }`,
 			} );
 			if ( res.models && Array.isArray( res.models ) ) {
-				onModelsChange( res.models );
+				onModelsChange( res.models, res.automatic || '' );
 			}
 		} catch ( error ) {
 			message.error( error.message || __( 'Failed to fetch models.', 'pressprimer-quiz' ) );
@@ -291,7 +295,8 @@ const ModelSelector = ( { providerId, label, models, selectedModel, onModelsChan
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ providerId ] );
 
-	const handleModelChange = async ( model ) => {
+	const handleModelChange = async ( value ) => {
+		const model = value === AUTOMATIC_MODEL ? '' : value;
 		onModelChange( model );
 		try {
 			await apiFetch( {
@@ -305,6 +310,12 @@ const ModelSelector = ( { providerId, label, models, selectedModel, onModelsChan
 		}
 	};
 
+	// A chosen model stays listed even when the provider's list leaves it out.
+	const modelOptions = [ ...( models || [] ) ];
+	if ( selectedModel && ! modelOptions.includes( selectedModel ) ) {
+		modelOptions.unshift( selectedModel );
+	}
+
 	return (
 		<div style={ { marginBottom: 24 } }>
 			<Form.Item
@@ -317,12 +328,24 @@ const ModelSelector = ( { providerId, label, models, selectedModel, onModelsChan
 			>
 				<Space>
 					<Select
-						value={ selectedModel || undefined }
+						value={ selectedModel || AUTOMATIC_MODEL }
 						onChange={ handleModelChange }
 						style={ { width: 300 } }
 						loading={ loadingModels }
 						placeholder={ __( 'Select a model', 'pressprimer-quiz' ) }
-						options={ ( models || [] ).map( ( model ) => ( { value: model, label: model } ) ) }
+						options={ [
+							{
+								value: AUTOMATIC_MODEL,
+								label: automaticModel
+									? sprintf(
+										/* translators: %s: AI model name. */
+										__( 'Automatic (%s)', 'pressprimer-quiz' ),
+										automaticModel
+									)
+									: __( 'Automatic', 'pressprimer-quiz' ),
+							},
+							...modelOptions.map( ( model ) => ( { value: model, label: model } ) ),
+						] }
 					/>
 					<Button icon={ <ReloadOutlined /> } onClick={ fetchModels } loading={ loadingModels }>
 						{ __( 'Refresh', 'pressprimer-quiz' ) }
@@ -332,7 +355,7 @@ const ModelSelector = ( { providerId, label, models, selectedModel, onModelsChan
 			<Paragraph type="secondary" style={ { marginTop: 4, marginBottom: 0 } }>
 				{ sprintf(
 					/* translators: %s: AI provider name. */
-					__( 'Select the %s model to use for question generation.', 'pressprimer-quiz' ),
+					__( 'Select the %s model to use for question generation. Automatic uses the newest standard model your key can use, so it stays current as models are released and retired.', 'pressprimer-quiz' ),
 					label
 				) }
 			</Paragraph>
@@ -560,7 +583,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 				path: `/ppq/v1/settings/api-models?provider=${ encodeURIComponent( active ) }`,
 			} );
 			if ( res.models && Array.isArray( res.models ) ) {
-				patchProvider( active, { models: res.models } );
+				patchProvider( active, { models: res.models, modelAuto: res.automatic || '' } );
 			}
 		} catch ( error ) {
 			// Non-blocking; the model selector has a manual Refresh.
@@ -615,7 +638,8 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 						label={ activeLabel }
 						models={ activeData.models || [] }
 						selectedModel={ activeData.modelPref || '' }
-						onModelsChange={ ( models ) => patchProvider( active, { models } ) }
+						automaticModel={ activeData.modelAuto || '' }
+						onModelsChange={ ( models, automatic ) => patchProvider( active, { models, modelAuto: automatic } ) }
 						onModelChange={ ( model ) => patchProvider( active, { modelPref: model } ) }
 					/>
 				) }

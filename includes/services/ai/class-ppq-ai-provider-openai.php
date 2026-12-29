@@ -38,10 +38,25 @@ class PressPrimer_Quiz_AI_Provider_OpenAI implements PressPrimer_Quiz_AI_Provide
 	/**
 	 * Default model.
 	 *
+	 * Used when the account's model list can't be read. With a list, the
+	 * default is the newest model pick_default_model() finds in it.
+	 *
 	 * @since 3.0.0
+	 * @since 3.2.3 gpt-6.1-terra (gpt-5-mini was shut down by OpenAI).
 	 * @var string
 	 */
-	const DEFAULT_MODEL = 'gpt-5-mini';
+	const DEFAULT_MODEL = 'gpt-6.1-terra';
+
+	/**
+	 * Model tiers the automatic default is picked from, in order of preference.
+	 *
+	 * "terra" is OpenAI's replacement for the "mini" tier; "sol" is the next
+	 * tier up, used when an account has neither.
+	 *
+	 * @since 3.2.3
+	 * @var string[]
+	 */
+	const DEFAULT_TIERS = array( 'terra', 'mini', 'sol' );
 
 	/**
 	 * Request timeout in seconds (AI generation can take minutes).
@@ -118,6 +133,44 @@ class PressPrimer_Quiz_AI_Provider_OpenAI implements PressPrimer_Quiz_AI_Provide
 	}
 
 	/**
+	 * Pick the default model from a list of the account's model ids.
+	 *
+	 * Returns the highest-versioned model of the first tier in DEFAULT_TIERS
+	 * the list has (gpt-6.1-terra over gpt-5.6-terra), so a newly released
+	 * model becomes the default without a plugin update.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param array $ids Model ids.
+	 * @return string Model id, or '' when the list has no model of a default tier.
+	 */
+	public function pick_default_model( array $ids ): string {
+		foreach ( self::DEFAULT_TIERS as $tier ) {
+			$best         = '';
+			$best_version = array( -1, -1 );
+
+			foreach ( $ids as $id ) {
+				if ( ! is_string( $id ) || ! preg_match( '/^gpt-(\d+)(?:\.(\d+))?-' . $tier . '$/', $id, $matches ) ) {
+					continue;
+				}
+
+				$version = array( (int) $matches[1], isset( $matches[2] ) ? (int) $matches[2] : 0 );
+
+				if ( $version > $best_version ) {
+					$best         = $id;
+					$best_version = $version;
+				}
+			}
+
+			if ( '' !== $best ) {
+				return $best;
+			}
+		}
+
+		return '';
+	}
+
+	/**
 	 * Validate an API key.
 	 *
 	 * Delegates to the existing validator (a models/list probe with no content)
@@ -160,9 +213,9 @@ class PressPrimer_Quiz_AI_Provider_OpenAI implements PressPrimer_Quiz_AI_Provide
 			'max_completion_tokens' => isset( $options['max_tokens'] ) ? (int) $options['max_tokens'] : 64000,
 		);
 
-		// GPT-5.x models don't support the temperature parameter (only the
-		// default value of 1). Only add temperature for older models.
-		if ( isset( $options['temperature'] ) && ! preg_match( '/^gpt-5/', $model ) ) {
+		// GPT-5 and later models only take the default temperature, so the
+		// parameter is sent to the older GPT-3 and GPT-4 models alone.
+		if ( isset( $options['temperature'] ) && preg_match( '/^gpt-[34]/', $model ) ) {
 			$request_body['temperature'] = $options['temperature'];
 		}
 

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PressPrimer Quiz 3.2.2\n"
+"Project-Id-Version: PressPrimer Quiz 3.2.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pressprimer-quiz\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T14:44:42+00:00\n"
+"POT-Creation-Date: 2026-12-29T19:20:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pressprimer-quiz\n"
@@ -429,7 +429,7 @@ msgstr ""
 #: includes/admin/class-ppq-admin-banks.php:1085
 #: includes/admin/class-ppq-admin-questions.php:1072
 #: includes/admin/class-ppq-admin-questions.php:1326
-#: includes/admin/class-ppq-admin-settings.php:1828
+#: includes/admin/class-ppq-admin-settings.php:1833
 #: includes/admin/class-ppq-admin.php:951
 #: includes/admin/class-ppq-admin.php:1094
 #: src/bank-editor/components/BankQuestionsPanel.jsx:183
@@ -557,13 +557,13 @@ msgstr[1] ""
 #: includes/admin/class-ppq-admin-banks.php:1417
 #: includes/admin/class-ppq-admin-categories.php:442
 #: includes/admin/class-ppq-admin-categories.php:515
-#: includes/admin/class-ppq-admin-settings.php:2237
-#: includes/admin/class-ppq-admin-settings.php:2293
-#: includes/admin/class-ppq-admin-settings.php:2328
-#: includes/admin/class-ppq-admin-settings.php:2358
-#: includes/admin/class-ppq-admin-settings.php:2393
-#: includes/admin/class-ppq-admin-settings.php:2446
-#: includes/admin/class-ppq-admin-settings.php:2494
+#: includes/admin/class-ppq-admin-settings.php:2242
+#: includes/admin/class-ppq-admin-settings.php:2298
+#: includes/admin/class-ppq-admin-settings.php:2333
+#: includes/admin/class-ppq-admin-settings.php:2363
+#: includes/admin/class-ppq-admin-settings.php:2398
+#: includes/admin/class-ppq-admin-settings.php:2451
+#: includes/admin/class-ppq-admin-settings.php:2499
 #: includes/admin/class-ppq-admin.php:829
 #: includes/admin/class-ppq-admin.php:1004
 #: includes/admin/class-ppq-admin.php:1146
@@ -1582,12 +1582,12 @@ msgid "Usage This Hour"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:823
-#: src/settings-panel/components/AiProviderSettings.jsx:367
+#: src/settings-panel/components/AiProviderSettings.jsx:394
 msgid "Requests"
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:827
-#: src/settings-panel/components/AiProviderSettings.jsx:371
+#: src/settings-panel/components/AiProviderSettings.jsx:398
 msgid "Remaining"
 msgstr ""
 
@@ -1602,8 +1602,8 @@ msgid "Your API key is encrypted using AES-256-CBC before storage and is only ac
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:1037
-#: includes/admin/class-ppq-admin-settings.php:2253
-#: includes/admin/class-ppq-admin-settings.php:2462
+#: includes/admin/class-ppq-admin-settings.php:2258
+#: includes/admin/class-ppq-admin-settings.php:2467
 msgid "Invalid API key format. Keys should start with \"sk-\"."
 msgstr ""
 
@@ -1625,8 +1625,8 @@ msgid "Are you sure you want to remove your API key? You will not be able to use
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:1043
-#: includes/admin/class-ppq-admin-settings.php:2277
-#: includes/api/class-ppq-rest-controller.php:4901
+#: includes/admin/class-ppq-admin-settings.php:2282
+#: includes/api/class-ppq-rest-controller.php:4906
 msgid "Model preference saved."
 msgstr ""
 
@@ -1635,8 +1635,8 @@ msgid "Models refreshed."
 msgstr ""
 
 #: includes/admin/class-ppq-admin-settings.php:1045
-#: includes/services/class-ppq-ai-service.php:442
-#: src/settings-panel/components/AiProviderSettings.jsx:280
+#: includes/services/class-ppq-ai-service.php:664
+#: src/settings-panel/components/AiProviderSettings.jsx:285
 msgid "Failed to fetch models."
 msgstr ""
 
@@ -1705,57 +1705,57 @@ msgstr ""
 msgid "OpenAI API key saved successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1781
+#: includes/admin/class-ppq-admin-settings.php:1786
 #: includes/api/class-ppq-rest-controller.php:4309
 #: includes/frontend/class-ppq-quiz-renderer.php:668
 msgid "Add me to the newsletter. I understand that I can unsubscribe at any time."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1808
+#: includes/admin/class-ppq-admin-settings.php:1813
 #: src/settings-panel/components/SettingsPage.jsx:73
 msgid "General"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1812
+#: includes/admin/class-ppq-admin-settings.php:1817
 #: src/settings-panel/components/SettingsPage.jsx:80
 msgid "Appearance"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1816
+#: includes/admin/class-ppq-admin-settings.php:1821
 #: includes/services/class-ppq-statistics-service.php:1070
 #: src/reports/components/AttemptDetailModal.jsx:319
 #: src/settings-panel/components/SettingsPage.jsx:87
 msgid "Email"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1820
+#: includes/admin/class-ppq-admin-settings.php:1825
 msgid "AI"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:1824
+#: includes/admin/class-ppq-admin-settings.php:1829
 #: includes/admin/class-ppq-premium-catalog.php:165
 #: src/settings-panel/components/SettingsPage.jsx:101
 msgid "Integrations"
 msgstr ""
 
 #. translators: %d: page ID.
-#: includes/admin/class-ppq-admin-settings.php:2024
+#: includes/admin/class-ppq-admin-settings.php:2029
 #, php-format
 msgid "(no title) #%d"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2142
-#: includes/admin/class-ppq-admin-settings.php:2157
-#: includes/admin/class-ppq-admin-settings.php:2166
-#: includes/admin/class-ppq-admin-settings.php:2177
-#: includes/admin/class-ppq-admin-settings.php:2188
+#: includes/admin/class-ppq-admin-settings.php:2147
+#: includes/admin/class-ppq-admin-settings.php:2162
+#: includes/admin/class-ppq-admin-settings.php:2171
+#: includes/admin/class-ppq-admin-settings.php:2182
+#: includes/admin/class-ppq-admin-settings.php:2193
 msgid "Theme Font"
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2242
-#: includes/admin/class-ppq-admin-settings.php:2298
-#: includes/admin/class-ppq-admin-settings.php:2333
-#: includes/admin/class-ppq-admin-settings.php:2363
+#: includes/admin/class-ppq-admin-settings.php:2247
+#: includes/admin/class-ppq-admin-settings.php:2303
+#: includes/admin/class-ppq-admin-settings.php:2338
+#: includes/admin/class-ppq-admin-settings.php:2368
 #: includes/admin/class-ppq-review-notice.php:287
 #: includes/database/class-ppq-migrator.php:1463
 #: includes/integrations/class-ppq-learndash.php:1470
@@ -1767,69 +1767,69 @@ msgstr ""
 msgid "Permission denied."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2270
+#: includes/admin/class-ppq-admin-settings.php:2275
 #: includes/api/class-ppq-rest-controller.php:4749
 msgid "API key saved and validated successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2280
+#: includes/admin/class-ppq-admin-settings.php:2285
 msgid "No data provided."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2305
-#: includes/admin/class-ppq-admin-settings.php:2370
+#: includes/admin/class-ppq-admin-settings.php:2310
+#: includes/admin/class-ppq-admin-settings.php:2375
 #: includes/api/class-ppq-rest-controller.php:4798
 #: includes/api/class-ppq-rest-controller.php:4840
 msgid "No API key configured."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2315
+#: includes/admin/class-ppq-admin-settings.php:2320
 #: src/settings-panel/components/AiProviderSettings.jsx:154
 msgid "API key is valid and working correctly."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2345
+#: includes/admin/class-ppq-admin-settings.php:2350
 #: includes/api/class-ppq-rest-controller.php:4775
 msgid "API key removed successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2398
-#: includes/admin/class-ppq-admin-settings.php:2451
-#: includes/admin/class-ppq-admin-settings.php:2499
+#: includes/admin/class-ppq-admin-settings.php:2403
+#: includes/admin/class-ppq-admin-settings.php:2456
+#: includes/admin/class-ppq-admin-settings.php:2504
 msgid "Permission denied. Administrator access required."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2403
+#: includes/admin/class-ppq-admin-settings.php:2408
 msgid "Migrator class not available."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2411
+#: includes/admin/class-ppq-admin-settings.php:2416
 msgid "Some tables could not be repaired. Please check your database permissions."
 msgstr ""
 
 #. translators: %d: number of tables repaired
-#: includes/admin/class-ppq-admin-settings.php:2422
+#: includes/admin/class-ppq-admin-settings.php:2427
 #, php-format
 msgid "%d table was successfully created."
 msgid_plural "%d tables were successfully created."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-ppq-admin-settings.php:2455
+#: includes/admin/class-ppq-admin-settings.php:2460
 msgid "No API key provided."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2481
+#: includes/admin/class-ppq-admin-settings.php:2486
 msgid "Site-wide API key saved and validated successfully."
 msgstr ""
 
-#: includes/admin/class-ppq-admin-settings.php:2504
+#: includes/admin/class-ppq-admin-settings.php:2509
 msgid "Site-wide API key removed successfully."
 msgstr ""
 
 #: includes/admin/class-ppq-admin.php:124
 #: includes/admin/class-ppq-admin.php:125
-#: includes/api/class-ppq-rest-controller.php:5328
+#: includes/api/class-ppq-rest-controller.php:5333
 #: src/settings-panel/components/GeneralTab.jsx:99
 #: src/settings-panel/components/GeneralTab.jsx:340
 msgid "Dashboard"
@@ -2687,8 +2687,8 @@ msgid "No file was uploaded."
 msgstr ""
 
 #: includes/api/class-ppq-rest-ai-controller.php:343
-#: includes/services/class-ppq-ai-service.php:644
-#: includes/services/class-ppq-ai-service.php:1210
+#: includes/services/class-ppq-ai-service.php:859
+#: includes/services/class-ppq-ai-service.php:1443
 msgid "No AI API key is configured. Add one in Settings → Integrations."
 msgstr ""
 
@@ -2895,7 +2895,7 @@ msgid "Please provide an API key."
 msgstr ""
 
 #: includes/api/class-ppq-rest-controller.php:4729
-#: includes/api/class-ppq-rest-controller.php:4920
+#: includes/api/class-ppq-rest-controller.php:4925
 msgid "Unknown AI provider."
 msgstr ""
 
@@ -2903,7 +2903,7 @@ msgstr ""
 msgid "API key is valid."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5149
+#: includes/api/class-ppq-rest-controller.php:5154
 #: includes/frontend/class-ppq-ajax-handler.php:415
 #: includes/frontend/class-ppq-ajax-handler.php:545
 #: includes/frontend/class-ppq-ajax-handler.php:618
@@ -2914,48 +2914,48 @@ msgstr ""
 msgid "Attempt not found."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5230
+#: includes/api/class-ppq-rest-controller.php:5235
 #: includes/models/class-ppq-attempt.php:586
 msgid "Please provide a valid email address."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5240
+#: includes/api/class-ppq-rest-controller.php:5245
 msgid "Test email sent successfully."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5245
+#: includes/api/class-ppq-rest-controller.php:5250
 msgid "Failed to send test email. Please check your email configuration."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5262
-#: includes/api/class-ppq-rest-controller.php:5289
+#: includes/api/class-ppq-rest-controller.php:5267
+#: includes/api/class-ppq-rest-controller.php:5294
 msgid "Schema verifier is unavailable."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5318
+#: includes/api/class-ppq-rest-controller.php:5323
 msgid "You do not have permission to create pages."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5384
+#: includes/api/class-ppq-rest-controller.php:5389
 msgid "The user_id parameter is not allowed on this endpoint."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5406
+#: includes/api/class-ppq-rest-controller.php:5411
 msgid "Invalid status filter."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5421
+#: includes/api/class-ppq-rest-controller.php:5426
 msgid "Invalid orderby value."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5713
-#: includes/api/class-ppq-rest-controller.php:5771
+#: includes/api/class-ppq-rest-controller.php:5718
+#: includes/api/class-ppq-rest-controller.php:5776
 #: includes/models/class-ppq-quiz-template.php:245
 msgid "Template name is required."
 msgstr ""
 
-#: includes/api/class-ppq-rest-controller.php:5763
-#: includes/api/class-ppq-rest-controller.php:5818
+#: includes/api/class-ppq-rest-controller.php:5768
+#: includes/api/class-ppq-rest-controller.php:5823
 msgid "Template not found."
 msgstr ""
 
@@ -3228,7 +3228,7 @@ msgstr ""
 #. translators: 1: attempts used, 2: max attempts
 #. translators: 1: items used, 2: monthly limit.
 #: includes/frontend/class-ppq-quiz-renderer.php:475
-#: src/settings-panel/components/AiProviderSettings.jsx:437
+#: src/settings-panel/components/AiProviderSettings.jsx:464
 #, php-format,js-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -4667,242 +4667,242 @@ msgstr ""
 msgid "Failed to load duplicated quiz."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:173
-#: includes/services/class-ppq-ai-service.php:419
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:210
+#: includes/services/class-ppq-ai-service.php:641
 msgid "API key is required."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:198
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:235
 #, php-format
 msgid "Anthropic returned HTTP %d while listing models."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:209
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:246
 msgid "Unexpected response while listing Anthropic models."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:343
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:380
 msgid "This API key is invalid. Please check and try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:350
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:387
 msgid "Rate limited by Anthropic. The key may still be valid — try again later."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:358
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:395
 #, php-format
 msgid "Anthropic returned HTTP %d during validation."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:437
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:474
 msgid "The request to Anthropic timed out. This can happen with large content or many questions. Please try again with less content or fewer questions."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:445
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:482
 #, php-format
 msgid "Failed to connect to Anthropic API: %s"
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:466
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:503
 msgid "Anthropic rejected the API key. Check the key in Settings → Integrations."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:473
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:510
 msgid "Your Anthropic account is out of credit or has a billing problem. Add credit or update billing in your Anthropic account, then try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:480
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:517
 msgid "Anthropic is rate limiting requests right now. Please wait a moment and try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:487
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:524
 msgid "The selected Anthropic model is unavailable. Choose a different model in Settings → Integrations and try again."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:496
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:533
 #, php-format
 msgid "Anthropic server error (HTTP %d). This is usually temporary. Please try again in a few moments."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:509
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:546
 #, php-format
 msgid "Anthropic returned HTTP %d."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:522
-#: includes/services/ai/class-ppq-ai-provider-openai.php:284
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:559
+#: includes/services/ai/class-ppq-ai-provider-openai.php:337
 msgid "The AI response was truncated because it exceeded the maximum output length. Please try again with less content or fewer questions."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-anthropic.php:547
+#: includes/services/ai/class-ppq-ai-provider-anthropic.php:584
 msgid "Invalid response format from Anthropic."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:190
+#: includes/services/ai/class-ppq-ai-provider-openai.php:243
 msgid "The request to OpenAI timed out. This can happen with large content or many questions. Please try again with less content or fewer questions."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/services/ai/class-ppq-ai-provider-openai.php:198
+#: includes/services/ai/class-ppq-ai-provider-openai.php:251
 #, php-format
 msgid "Failed to connect to OpenAI API: %s"
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:215
+#: includes/services/ai/class-ppq-ai-provider-openai.php:268
 msgid "OpenAI rejected the API key. Check the key in Settings → Integrations."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:222
+#: includes/services/ai/class-ppq-ai-provider-openai.php:275
 msgid "Your OpenAI account is out of credit or has a billing problem. Add credit or update billing in your OpenAI account, then try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:229
+#: includes/services/ai/class-ppq-ai-provider-openai.php:282
 msgid "OpenAI is rate limiting requests right now. Please wait a moment and try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:236
+#: includes/services/ai/class-ppq-ai-provider-openai.php:289
 msgid "The selected OpenAI model is unavailable. Choose a different model in Settings → Integrations and try again."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:246
+#: includes/services/ai/class-ppq-ai-provider-openai.php:299
 msgid "Server timeout (502 Bad Gateway). This is not an OpenAI issue — your hosting server closed the connection before the AI response was received. OpenAI can take 1-3 minutes for complex requests, but many hosting servers timeout after 30-60 seconds. To fix this, contact your hosting provider about increasing the proxy timeout (nginx: proxy_read_timeout, Apache: ProxyTimeout). As a workaround, try generating fewer questions at once or using shorter content."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:254
+#: includes/services/ai/class-ppq-ai-provider-openai.php:307
 msgid "Server timeout (504 Gateway Timeout). Your hosting server closed the connection before the AI response was received. OpenAI can take 1-3 minutes for complex requests, but many hosting servers timeout after 30-60 seconds. To fix this, contact your hosting provider about increasing the proxy timeout. As a workaround, try generating fewer questions at once or using shorter content."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/services/ai/class-ppq-ai-provider-openai.php:263
+#: includes/services/ai/class-ppq-ai-provider-openai.php:316
 #, php-format
 msgid "OpenAI server error (HTTP %d). This is usually temporary. Please try again in a few moments."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:274
+#: includes/services/ai/class-ppq-ai-provider-openai.php:327
 msgid "OpenAI API error occurred."
 msgstr ""
 
-#: includes/services/ai/class-ppq-ai-provider-openai.php:291
+#: includes/services/ai/class-ppq-ai-provider-openai.php:344
 msgid "Invalid response format from OpenAI."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:352
+#: includes/services/class-ppq-ai-service.php:574
 msgid "API key cannot be empty."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/services/class-ppq-ai-service.php:371
+#: includes/services/class-ppq-ai-service.php:593
 #, php-format
 msgid "Failed to connect to OpenAI: %s"
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:382
+#: includes/services/class-ppq-ai-service.php:604
 msgid "Invalid API key. Please check your key and try again."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:389
+#: includes/services/class-ppq-ai-service.php:611
 msgid "API rate limit exceeded. Please try again later."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:397
+#: includes/services/class-ppq-ai-service.php:619
 msgid "Unknown error occurred."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:451
+#: includes/services/class-ppq-ai-service.php:673
 msgid "Invalid response from OpenAI."
 msgstr ""
 
 #. translators: %d: rate limit
-#: includes/services/class-ppq-ai-service.php:566
+#: includes/services/class-ppq-ai-service.php:781
 #, php-format
 msgid "AI generation limit reached (%d requests per hour). Please wait and try again later."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:662
+#: includes/services/class-ppq-ai-service.php:877
 msgid "Content is required for question generation."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:1093
-#: includes/services/class-ppq-ai-service.php:1204
+#: includes/services/class-ppq-ai-service.php:1308
+#: includes/services/class-ppq-ai-service.php:1437
 msgid "No AI provider is available."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/services/class-ppq-ai-service.php:1511
+#: includes/services/class-ppq-ai-service.php:1744
 #, php-format
 msgid "Failed to parse AI response: %s. The AI may have returned an invalid format. Please try again."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:1532
+#: includes/services/class-ppq-ai-service.php:1765
 msgid "The AI response did not contain any questions. Please try again with different content."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:1614
+#: includes/services/class-ppq-ai-service.php:1847
 msgid "AI response does not contain questions in a recognized format. Please try again."
 msgstr ""
 
 #. translators: %s: list of validation errors
-#: includes/services/class-ppq-ai-service.php:1671
+#: includes/services/class-ppq-ai-service.php:1904
 #, php-format
 msgid "No valid questions could be generated. Issues: %s"
 msgstr ""
 
 #. translators: 1: question number, 2: field name
-#: includes/services/class-ppq-ai-service.php:1859
+#: includes/services/class-ppq-ai-service.php:2092
 #, php-format
 msgid "Question %1$d is missing required field: %2$s"
 msgstr ""
 
 #. translators: %d: question number
-#: includes/services/class-ppq-ai-service.php:1875
+#: includes/services/class-ppq-ai-service.php:2108
 #, php-format
 msgid "Question %d has an invalid type."
 msgstr ""
 
 #. translators: %d: question number
-#: includes/services/class-ppq-ai-service.php:1887
+#: includes/services/class-ppq-ai-service.php:2120
 #, php-format
 msgid "Question %d must have at least 2 answers."
 msgstr ""
 
 #. translators: %d: question number
-#: includes/services/class-ppq-ai-service.php:1908
+#: includes/services/class-ppq-ai-service.php:2141
 #, php-format
 msgid "Question %d must have exactly one correct answer."
 msgstr ""
 
 #. translators: %d: question number
-#: includes/services/class-ppq-ai-service.php:1919
+#: includes/services/class-ppq-ai-service.php:2152
 #, php-format
 msgid "Question %d must have at least one correct answer."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:2010
+#: includes/services/class-ppq-ai-service.php:2243
 msgid "API key not configured."
 msgstr ""
 
 #. translators: %s: masked API key
-#: includes/services/class-ppq-ai-service.php:2022
+#: includes/services/class-ppq-ai-service.php:2255
 #, php-format
 msgid "API key configured: %s"
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:2146
+#: includes/services/class-ppq-ai-service.php:2379
 msgid "No content provided for question generation."
 msgstr ""
 
 #. translators: %d: minimum character count
-#: includes/services/class-ppq-ai-service.php:2173
+#: includes/services/class-ppq-ai-service.php:2406
 #, php-format
 msgid "Content is too short for question generation. Please provide at least %d characters."
 msgstr ""
 
-#: includes/services/class-ppq-ai-service.php:2183
+#: includes/services/class-ppq-ai-service.php:2416
 msgid "The provided content does not appear to contain meaningful text for question generation."
 msgstr ""
 
@@ -9487,108 +9487,118 @@ msgstr ""
 msgid "Get your API key from"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:302
+#: src/settings-panel/components/AiProviderSettings.jsx:308
 msgid "Model updated."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:304
+#: src/settings-panel/components/AiProviderSettings.jsx:310
 msgid "Failed to save model preference."
 msgstr ""
 
 #. translators: %s: AI provider name.
-#: src/settings-panel/components/AiProviderSettings.jsx:313
+#: src/settings-panel/components/AiProviderSettings.jsx:328
 #, js-format
 msgid "%s Model:"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:324
+#: src/settings-panel/components/AiProviderSettings.jsx:339
 msgid "Select a model"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:328
+#. translators: %s: AI model name.
+#: src/settings-panel/components/AiProviderSettings.jsx:347
+#, js-format
+msgid "Automatic (%s)"
+msgstr ""
+
+#: src/settings-panel/components/AiProviderSettings.jsx:350
+msgid "Automatic"
+msgstr ""
+
+#: src/settings-panel/components/AiProviderSettings.jsx:355
 msgid "Refresh"
 msgstr ""
 
 #. translators: %s: AI provider name.
-#: src/settings-panel/components/AiProviderSettings.jsx:335
+#: src/settings-panel/components/AiProviderSettings.jsx:362
 #, js-format
-msgid "Select the %s model to use for question generation."
+msgid "Select the %s model to use for question generation. Automatic uses the newest standard model your key can use, so it stays current as models are released and retired."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:362
+#: src/settings-panel/components/AiProviderSettings.jsx:389
 msgid "API Usage This Hour"
 msgstr ""
 
 #. translators: %d: rate limit per hour.
-#: src/settings-panel/components/AiProviderSettings.jsx:378
+#: src/settings-panel/components/AiProviderSettings.jsx:405
 #, js-format
 msgid "Rate limit: %d requests per hour (shared across all users)"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:423
+#: src/settings-panel/components/AiProviderSettings.jsx:450
 #: src/settings-panel/components/DataToolsTab.jsx:384
 msgid "User"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:428
+#: src/settings-panel/components/AiProviderSettings.jsx:455
 msgid "Used this month"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:448
+#: src/settings-panel/components/AiProviderSettings.jsx:475
 msgid "Monthly Limit per Teacher"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:454
-#: src/settings-panel/components/AiProviderSettings.jsx:456
+#: src/settings-panel/components/AiProviderSettings.jsx:481
+#: src/settings-panel/components/AiProviderSettings.jsx:483
 msgid "Limit each teacher's AI use"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:463
+#: src/settings-panel/components/AiProviderSettings.jsx:490
 msgid "items per month"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:469
+#: src/settings-panel/components/AiProviderSettings.jsx:496
 msgid "Limits how many AI items each teacher can use per month on this site's AI key: one per question generated, and one per question given AI feedback or wrong answers. Administrators aren't limited."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:473
+#: src/settings-panel/components/AiProviderSettings.jsx:500
 msgid "This month's usage couldn't be loaded."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:483
+#: src/settings-panel/components/AiProviderSettings.jsx:510
 msgid "No one has used AI generation this month."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:542
+#: src/settings-panel/components/AiProviderSettings.jsx:569
 msgid "Provider updated."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:550
+#: src/settings-panel/components/AiProviderSettings.jsx:577
 msgid "Failed to update provider."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:573
-#: src/settings-panel/components/AiProviderSettings.jsx:580
+#: src/settings-panel/components/AiProviderSettings.jsx:600
+#: src/settings-panel/components/AiProviderSettings.jsx:607
 msgid "AI Provider"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:576
+#: src/settings-panel/components/AiProviderSettings.jsx:603
 msgid "Configure an AI provider to enable AI-powered question generation. Keys are encrypted at rest and never sent to the browser in plaintext."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:596
+#: src/settings-panel/components/AiProviderSettings.jsx:623
 msgid "The active provider is used for all AI requests across the site."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:631
+#: src/settings-panel/components/AiProviderSettings.jsx:660
 msgid "Your data, your account"
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:634
+#: src/settings-panel/components/AiProviderSettings.jsx:663
 msgid "API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features."
 msgstr ""
 
-#: src/settings-panel/components/AiProviderSettings.jsx:635
+#: src/settings-panel/components/AiProviderSettings.jsx:664
 msgid "API keys are encrypted using AES-256-CBC before storage. Generation content is sent only to the provider you configure — review each provider’s privacy policy and terms before enabling AI features. PressPrimer never receives your key or content."
 msgstr ""
 

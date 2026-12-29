@@ -3,7 +3,7 @@ Contributors: pressprimer
 Tags: quiz, exam, assessment, lms, learndash
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 3.2.2
+Stable tag: 3.2.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -312,6 +312,11 @@ Dismissing the sign-up is remembered on your own site only.
 
 == Changelog ==
 
+= 3.2.3 =
+* Changed: Updated the default AI models for OpenAI and Anthropic.
+* Added: An Automatic model setting that uses the newest standard OpenAI or Anthropic model your key can use.
+* Fixed: The quiz picker on LearnDash content in the Classic Editor showed "undefined" instead of a list of quizzes.
+
 = 3.2.2 =
 * Fixed: A Word document uploaded for AI question generation can no longer read files from the server. Reported by amberloop.
 
@@ -575,6 +580,9 @@ Dismissing the sign-up is remembered on your own site only.
 * Full internationalization support
 
 == Upgrade Notice ==
+
+= 3.2.3 =
+Updates the default AI models for OpenAI and Anthropic. Recommended for sites that use AI generation.
 
 = 3.2.2 =
 Security fix for Word document uploads in AI question generation. Recommended for all sites.

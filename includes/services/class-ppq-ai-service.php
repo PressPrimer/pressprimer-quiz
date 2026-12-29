@@ -47,7 +47,23 @@ class PressPrimer_Quiz_AI_Service {
 	 *
 	 * @var string
 	 */
-	const DEFAULT_MODEL = 'gpt-5-mini';
+	const DEFAULT_MODEL = 'gpt-6.1-terra';
+
+	/**
+	 * Transient prefix for a provider's automatic default model.
+	 *
+	 * @since 3.2.3
+	 * @var string
+	 */
+	const AUTO_MODEL_TRANSIENT = 'pressprimer_quiz_ai_auto_model_';
+
+	/**
+	 * Stored model value for the Automatic choice.
+	 *
+	 * @since 3.2.3
+	 * @var string
+	 */
+	const AUTOMATIC_MODEL = 'automatic';
 
 	/**
 	 * Maximum content length for generation (250,000 characters)
@@ -135,7 +151,7 @@ class PressPrimer_Quiz_AI_Service {
 		if ( $api_key ) {
 			$this->api_key = $api_key;
 		}
-		$this->model = self::DEFAULT_MODEL;
+		$this->model = '';
 	}
 
 	/**
@@ -201,6 +217,9 @@ class PressPrimer_Quiz_AI_Service {
 	public static function save_site_api_key( $provider, $api_key ) {
 		$provider = sanitize_key( $provider );
 		$option   = 'pressprimer_quiz_site_' . $provider . '_api_key';
+
+		// Another key can reach other models.
+		self::clear_automatic_model( $provider );
 
 		if ( empty( $api_key ) ) {
 			delete_option( $option );
@@ -284,22 +303,225 @@ class PressPrimer_Quiz_AI_Service {
 	}
 
 	/**
-	 * Get the site-level model preference for a provider.
+	 * Get the model a provider's requests use.
 	 *
-	 * Falls back to the provider's default model when none is stored.
+	 * The model chosen in Settings. With none chosen, the provider's built-in
+	 * default; with Automatic chosen, the automatic model.
 	 *
 	 * @since 3.0.0
+	 * @since 3.2.3 Resolves the Automatic choice (get_automatic_model()).
 	 *
 	 * @param string $provider Provider id (defaults to the active provider).
 	 * @return string Model identifier.
 	 */
 	public static function get_site_model( $provider = '' ) {
-		$provider  = ( is_string( $provider ) && '' !== $provider ) ? sanitize_key( $provider ) : self::resolve_provider_id();
-		$model     = get_option( 'pressprimer_quiz_site_' . $provider . '_model', '' );
-		$providers = self::get_providers();
-		$default   = isset( $providers[ $provider ] ) ? $providers[ $provider ]->get_default_model() : self::DEFAULT_MODEL;
+		$provider = ( is_string( $provider ) && '' !== $provider ) ? sanitize_key( $provider ) : self::resolve_provider_id();
+		$model    = self::get_stored_site_model( $provider );
 
-		return ( is_string( $model ) && '' !== $model ) ? $model : $default;
+		if ( self::AUTOMATIC_MODEL === $model ) {
+			return self::get_automatic_model( $provider );
+		}
+
+		return '' !== $model ? $model : self::get_default_site_model( $provider );
+	}
+
+	/**
+	 * Get the model a provider uses when none is chosen in Settings.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $provider Provider id.
+	 * @return string Model identifier.
+	 */
+	public static function get_default_site_model( $provider ) {
+		$provider  = sanitize_key( $provider );
+		$providers = self::get_providers();
+		$model     = isset( $providers[ $provider ] ) ? $providers[ $provider ]->get_default_model() : self::DEFAULT_MODEL;
+
+		return self::filter_default_model( $model, $provider );
+	}
+
+	/**
+	 * Get the model chosen in Settings for a provider.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $provider Provider id.
+	 * @return string Model identifier, AUTOMATIC_MODEL for the Automatic choice,
+	 *                or '' when none is chosen.
+	 */
+	public static function get_stored_site_model( $provider ) {
+		$model = get_option( 'pressprimer_quiz_site_' . sanitize_key( $provider ) . '_model', '' );
+
+		return is_string( $model ) ? $model : '';
+	}
+
+	/**
+	 * Get the model the Automatic choice uses for a provider.
+	 *
+	 * The newest model of the provider's default line (Sonnet for Anthropic,
+	 * the standard GPT tier for OpenAI) that the site's key can use, read from
+	 * the provider's model list and remembered for 12 hours. Falls back to the
+	 * provider's built-in default when the list can't be read.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $provider Provider id (defaults to the active provider).
+	 * @return string Model identifier.
+	 */
+	public static function get_automatic_model( $provider = '' ) {
+		$provider  = ( is_string( $provider ) && '' !== $provider ) ? sanitize_key( $provider ) : self::resolve_provider_id();
+		$providers = self::get_providers();
+		$fallback  = isset( $providers[ $provider ] ) ? $providers[ $provider ]->get_default_model() : self::DEFAULT_MODEL;
+		$cached    = get_transient( self::AUTO_MODEL_TRANSIENT . $provider );
+
+		if ( is_string( $cached ) && '' !== $cached ) {
+			return $cached;
+		}
+
+		$model = '';
+
+		if ( isset( $providers[ $provider ] ) && method_exists( $providers[ $provider ], 'pick_default_model' ) ) {
+			$api_key = self::get_api_key_for_provider( $provider );
+			$models  = null;
+
+			if ( ! empty( $api_key ) && ! is_wp_error( $api_key ) ) {
+				if ( 'openai' === $provider ) {
+					$models = self::get_available_models( $api_key );
+				} elseif ( method_exists( $providers[ $provider ], 'fetch_models' ) ) {
+					$models = $providers[ $provider ]->fetch_models( $api_key );
+				}
+			}
+
+			if ( is_array( $models ) ) {
+				$model = (string) $providers[ $provider ]->pick_default_model( $models );
+			}
+		}
+
+		if ( '' === $model ) {
+			// The list couldn't be read: use the built-in default, and look
+			// again soon.
+			set_transient( self::AUTO_MODEL_TRANSIENT . $provider, $fallback, 15 * MINUTE_IN_SECONDS );
+
+			return $fallback;
+		}
+
+		set_transient( self::AUTO_MODEL_TRANSIENT . $provider, $model, 12 * HOUR_IN_SECONDS );
+
+		return $model;
+	}
+
+	/**
+	 * Get the Automatic model for display, without a request to the provider
+	 * unless the site is on Automatic.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $provider Provider id.
+	 * @return string Model identifier, or '' when it isn't known yet.
+	 */
+	public static function get_automatic_model_label( $provider ) {
+		$provider = sanitize_key( $provider );
+
+		if ( self::AUTOMATIC_MODEL === self::get_stored_site_model( $provider ) ) {
+			return self::get_automatic_model( $provider );
+		}
+
+		$cached = get_transient( self::AUTO_MODEL_TRANSIENT . $provider );
+
+		return is_string( $cached ) ? $cached : '';
+	}
+
+	/**
+	 * Remember the automatic default from a model list that was just fetched.
+	 *
+	 * Saves get_automatic_model() a second request for the same list.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $provider Provider id.
+	 * @param array  $models   Model ids from the provider's live list.
+	 */
+	public static function prime_automatic_model( $provider, $models ) {
+		$provider  = sanitize_key( $provider );
+		$providers = self::get_providers();
+
+		if ( ! is_array( $models ) || ! isset( $providers[ $provider ] ) || ! method_exists( $providers[ $provider ], 'pick_default_model' ) ) {
+			return;
+		}
+
+		$model = (string) $providers[ $provider ]->pick_default_model( $models );
+
+		if ( '' !== $model ) {
+			set_transient( self::AUTO_MODEL_TRANSIENT . $provider, $model, 12 * HOUR_IN_SECONDS );
+		}
+	}
+
+	/**
+	 * Get a model to use in place of one the provider no longer offers.
+	 *
+	 * The built-in default, or the automatic model when the built-in default is
+	 * the one that failed. A site on Automatic looks at the provider's list
+	 * again first.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $provider     Provider id.
+	 * @param string $failed_model The model the provider refused.
+	 * @return string Model identifier, or '' when there is nothing else to try.
+	 */
+	public static function get_replacement_model( $provider, $failed_model ) {
+		$provider = sanitize_key( $provider );
+		$default  = self::get_default_site_model( $provider );
+
+		if ( self::AUTOMATIC_MODEL !== self::get_stored_site_model( $provider ) && '' !== $default && $default !== $failed_model ) {
+			return $default;
+		}
+
+		self::clear_automatic_model( $provider );
+		$automatic = self::get_automatic_model( $provider );
+
+		if ( '' !== $automatic && $automatic !== $failed_model ) {
+			return $automatic;
+		}
+
+		return ( '' !== $default && $default !== $failed_model ) ? $default : '';
+	}
+
+	/**
+	 * Forget the remembered automatic default for a provider.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $provider Provider id.
+	 */
+	public static function clear_automatic_model( $provider ) {
+		delete_transient( self::AUTO_MODEL_TRANSIENT . sanitize_key( $provider ) );
+	}
+
+	/**
+	 * Apply the pressprimer_quiz_ai_default_model filter.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $model    Model identifier.
+	 * @param string $provider Provider id.
+	 * @return string Model identifier.
+	 */
+	private static function filter_default_model( $model, $provider ) {
+		/**
+		 * Filters the model used when no model is chosen in Settings.
+		 *
+		 * The Automatic choice and a chosen model are not filtered.
+		 *
+		 * @since 3.2.3
+		 *
+		 * @param string $model    Model identifier.
+		 * @param string $provider Provider id ('openai', 'anthropic').
+		 */
+		$filtered = apply_filters( 'pressprimer_quiz_ai_default_model', $model, $provider );
+
+		return ( is_string( $filtered ) && '' !== $filtered ) ? $filtered : $model;
 	}
 
 	/**
@@ -495,29 +717,22 @@ class PressPrimer_Quiz_AI_Service {
 			return [ $major, $minor ];
 		};
 
-		// Find the latest mini model (excluding codex) to put at top
-		$latest_mini    = null;
-		$latest_version = [ 0, 0 ];
-		foreach ( $gpt_models as $model ) {
-			if ( strpos( $model, 'mini' ) !== false && stripos( $model, 'codex' ) === false ) {
-				$version = $get_version( $model );
-				if ( $version[0] > $latest_version[0] ||
-					( $version[0] === $latest_version[0] && $version[1] > $latest_version[1] ) ) {
-					$latest_mini    = $model;
-					$latest_version = $version;
-				}
-			}
+		// The default model goes first.
+		$default_model = '';
+		$providers     = self::get_providers();
+		if ( isset( $providers['openai'] ) && method_exists( $providers['openai'], 'pick_default_model' ) ) {
+			$default_model = (string) $providers['openai']->pick_default_model( $gpt_models );
 		}
 
 		// Sort models
 		usort(
 			$gpt_models,
-			function ( $a, $b ) use ( $latest_mini, $get_version ) {
-				// Latest mini model always first
-				if ( $a === $latest_mini ) {
+			function ( $a, $b ) use ( $default_model, $get_version ) {
+				// Default model always first
+				if ( $a === $default_model ) {
 					return -1;
 				}
-				if ( $b === $latest_mini ) {
+				if ( $b === $default_model ) {
 					return 1;
 				}
 
@@ -1105,16 +1320,8 @@ class PressPrimer_Quiz_AI_Service {
 			],
 		];
 
-		// Resolve the model to send. OpenAI behavior is unchanged. For other
-		// providers, fall back to that provider's default when the configured
-		// model is empty or is still the OpenAI default (i.e. not an explicit
-		// choice for this provider) — per-provider model selection arrives with
-		// the Settings UI (Prompt 4.4), which will set an appropriate model.
-		$model = $this->model;
-		if ( 'openai' !== $provider->get_id()
-			&& ( '' === (string) $model || self::DEFAULT_MODEL === $model ) ) {
-			$model = $provider->get_default_model();
-		}
+		// The model set on this instance, else the provider's configured model.
+		$model = '' !== (string) $this->model ? $this->model : self::get_site_model( $provider->get_id() );
 
 		$options = [
 			'api_key'     => $this->api_key,
@@ -1136,6 +1343,9 @@ class PressPrimer_Quiz_AI_Service {
 	 * callers (call_api, generate_text) so each can apply its own policy.
 	 *
 	 * @since 3.0.0
+	 * @since 3.2.3 A request for a model the provider no longer offers is sent
+	 *              once more with a replacement (get_replacement_model()); a
+	 *              chosen model that is gone goes back to the default.
 	 *
 	 * @param PressPrimer_Quiz_AI_Provider_Interface $provider Provider instance.
 	 * @param array                                  $messages Neutral message array.
@@ -1143,7 +1353,8 @@ class PressPrimer_Quiz_AI_Service {
 	 * @return string|WP_Error Response content, or WP_Error on failure.
 	 */
 	private function dispatch_to_provider( $provider, $messages, $options ) {
-		$last_error = null;
+		$last_error     = null;
+		$model_replaced = false;
 
 		// Retry loop for transient failures (provider-neutral).
 		for ( $attempt = 0; $attempt <= self::MAX_RETRIES; $attempt++ ) {
@@ -1153,6 +1364,28 @@ class PressPrimer_Quiz_AI_Service {
 			}
 
 			$result = $provider->send( $messages, $options );
+
+			// The provider no longer offers the model (a retired model, say):
+			// send the request once more with a replacement.
+			if ( is_wp_error( $result ) && 'ppq_model_not_found' === $result->get_error_code() && ! $model_replaced ) {
+				$model_replaced = true;
+				$failed_model   = isset( $options['model'] ) ? (string) $options['model'] : '';
+				$replacement    = self::get_replacement_model( $provider->get_id(), $failed_model );
+
+				if ( '' !== $replacement ) {
+					$options['model'] = $replacement;
+					$retry            = $provider->send( $messages, $options );
+
+					if ( ! is_wp_error( $retry ) ) {
+						// A chosen model that is gone goes back to the default.
+						if ( '' !== $failed_model && self::get_stored_site_model( $provider->get_id() ) === $failed_model ) {
+							self::save_site_model( $provider->get_id(), '' );
+						}
+					}
+
+					$result = $retry;
+				}
+			}
 
 			// If successful, retain debugging/usage state and return the content.
 			if ( ! is_wp_error( $result ) ) {

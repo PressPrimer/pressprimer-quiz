@@ -332,7 +332,7 @@ class PressPrimer_Quiz_LearnDash {
 
 		// Meta box script.
 		$inline_script = 'jQuery(document).ready(function($) {' .
-			'var config = window.ppqLearnDash || {};' .
+			'var config = window.pressprimerQuizLearnDash || {};' .
 			'var nonce = config.nonce || "";' .
 			'var strings = config.strings || {};' .
 			'var searchTimeout;' .

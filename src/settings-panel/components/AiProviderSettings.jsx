@@ -259,16 +259,17 @@ const ApiKeyCard = ( { providerId, label, ui, status, onStatusChange, onConfigur
  * @param {string}   props.providerId     Active provider id.
  * @param {string}   props.label          Active provider label.
  * @param {Array}    props.models         Available model ids.
- * @param {string}   props.selectedModel  Chosen model ('' = Automatic).
+ * @param {string}   props.selectedModel  Chosen model ('' = none chosen, 'automatic' = Automatic).
+ * @param {string}   props.defaultModel   Model used when none is chosen.
  * @param {string}   props.automaticModel Model the Automatic choice uses now.
  * @param {Function} props.onModelsChange Called with a refreshed model list (and the automatic model).
  * @param {Function} props.onModelChange  Called when the model selection changes.
  * @return {JSX.Element} The selector.
  */
-// Select value for the Automatic choice (saved as no chosen model).
-const AUTOMATIC_MODEL = '__automatic__';
+// Stored value for the Automatic choice.
+const AUTOMATIC_MODEL = 'automatic';
 
-const ModelSelector = ( { providerId, label, models, selectedModel, automaticModel, onModelsChange, onModelChange } ) => {
+const ModelSelector = ( { providerId, label, models, selectedModel, defaultModel, automaticModel, onModelsChange, onModelChange } ) => {
 	const [ loadingModels, setLoadingModels ] = useState( false );
 
 	const fetchModels = async () => {
@@ -296,7 +297,7 @@ const ModelSelector = ( { providerId, label, models, selectedModel, automaticMod
 	}, [ providerId ] );
 
 	const handleModelChange = async ( value ) => {
-		const model = value === AUTOMATIC_MODEL ? '' : value;
+		const model = value;
 		onModelChange( model );
 		try {
 			await apiFetch( {
@@ -310,10 +311,13 @@ const ModelSelector = ( { providerId, label, models, selectedModel, automaticMod
 		}
 	};
 
-	// A chosen model stays listed even when the provider's list leaves it out.
+	// With no model chosen, the built-in default is in use.
+	const currentModel = selectedModel || defaultModel || undefined;
+
+	// The model in use stays listed even when the provider's list leaves it out.
 	const modelOptions = [ ...( models || [] ) ];
-	if ( selectedModel && ! modelOptions.includes( selectedModel ) ) {
-		modelOptions.unshift( selectedModel );
+	if ( currentModel && currentModel !== AUTOMATIC_MODEL && ! modelOptions.includes( currentModel ) ) {
+		modelOptions.unshift( currentModel );
 	}
 
 	return (
@@ -328,12 +332,13 @@ const ModelSelector = ( { providerId, label, models, selectedModel, automaticMod
 			>
 				<Space>
 					<Select
-						value={ selectedModel || AUTOMATIC_MODEL }
+						value={ currentModel }
 						onChange={ handleModelChange }
 						style={ { width: 300 } }
 						loading={ loadingModels }
 						placeholder={ __( 'Select a model', 'pressprimer-quiz' ) }
 						options={ [
+							...modelOptions.map( ( model ) => ( { value: model, label: model } ) ),
 							{
 								value: AUTOMATIC_MODEL,
 								label: automaticModel
@@ -344,7 +349,6 @@ const ModelSelector = ( { providerId, label, models, selectedModel, automaticMod
 									)
 									: __( 'Automatic', 'pressprimer-quiz' ),
 							},
-							...modelOptions.map( ( model ) => ( { value: model, label: model } ) ),
 						] }
 					/>
 					<Button icon={ <ReloadOutlined /> } onClick={ fetchModels } loading={ loadingModels }>
@@ -638,6 +642,7 @@ const AiProviderSettings = ( { ai = {}, onChange, usageData = {}, settings = {},
 						label={ activeLabel }
 						models={ activeData.models || [] }
 						selectedModel={ activeData.modelPref || '' }
+						defaultModel={ activeData.modelDefault || '' }
 						automaticModel={ activeData.modelAuto || '' }
 						onModelsChange={ ( models, automatic ) => patchProvider( active, { models, modelAuto: automatic } ) }
 						onModelChange={ ( model ) => patchProvider( active, { modelPref: model } ) }

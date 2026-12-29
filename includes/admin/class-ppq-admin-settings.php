@@ -1727,12 +1727,14 @@ Good luck with your studies!',
 				$pmodels = isset( $ai_instances[ $pid ] ) ? $ai_instances[ $pid ]->get_models() : [];
 			}
 			$ai_provider_data[ $pid ] = [
-				'label'     => $plabel,
-				'status'    => $pstatus,
-				'models'    => $pmodels,
-				// The chosen model ('' = Automatic) and what Automatic uses now.
-				'modelPref' => PressPrimer_Quiz_AI_Service::get_stored_site_model( $pid ),
-				'modelAuto' => $pstatus['configured'] ? PressPrimer_Quiz_AI_Service::get_automatic_model( $pid ) : '',
+				'label'        => $plabel,
+				'status'       => $pstatus,
+				'models'       => $pmodels,
+				// The chosen model ('' = none, 'automatic' = Automatic), the
+				// model used when none is chosen, and what Automatic uses now.
+				'modelPref'    => PressPrimer_Quiz_AI_Service::get_stored_site_model( $pid ),
+				'modelDefault' => PressPrimer_Quiz_AI_Service::get_default_site_model( $pid ),
+				'modelAuto'    => $pstatus['configured'] ? PressPrimer_Quiz_AI_Service::get_automatic_model_label( $pid ) : '',
 			];
 		}
 		$ai_block = [

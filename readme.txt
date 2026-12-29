@@ -314,7 +314,7 @@ Dismissing the sign-up is remembered on your own site only.
 
 = 3.2.3 =
 * Changed: Updated the default AI models for OpenAI and Anthropic.
-* Added: An Automatic model setting, on by default, that uses the newest standard OpenAI or Anthropic model your key can use.
+* Added: An Automatic model setting that uses the newest standard OpenAI or Anthropic model your key can use.
 * Fixed: The quiz picker on LearnDash content in the Classic Editor showed "undefined" instead of a list of quizzes.
 
 = 3.2.2 =
